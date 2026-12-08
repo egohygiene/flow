@@ -81,7 +81,9 @@ fn main() -> std::process::ExitCode {
         {
             return std::process::ExitCode::from(8);
         }
-        help_branding::write_if_selected(&[std::ffi::OsString::from("--help")]);
+        if help_branding::write_if_selected(&[std::ffi::OsString::from("--help")]).is_err() {
+            return std::process::ExitCode::from(8);
+        }
     }
     if std::io::stdout().lock().write_all(&bytes).is_err() {
         return std::process::ExitCode::from(8);
