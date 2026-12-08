@@ -101,6 +101,7 @@ mod tests {
         assert!(!WORDMARK.contains('\u{1b}'));
         assert!(WORDMARK.lines().all(|l| l.len() <= 72));
     }
+
     struct FailingWriter {
         bytes: Vec<u8>,
         remaining: usize,
@@ -112,6 +113,9 @@ mod tests {
         fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
             self.attempts += 1;
             if self.remaining == 0 {
+                // A later write can succeed: losing this error could otherwise
+                // be hidden by the subsequent ordinary help-body write.
+                self.remaining = usize::MAX;
                 return Err(std::io::Error::new(self.kind, "synthetic output failure"));
             }
             let count = bytes.len().min(self.remaining);
@@ -146,7 +150,7 @@ mod tests {
     }
 
     #[test]
-    fn partial_wordmark_write_preserves_broken_pipe_and_other_errors() {
+    fn partial_wordmark_error_is_not_masked_by_a_later_successful_write() {
         for kind in [
             std::io::ErrorKind::BrokenPipe,
             std::io::ErrorKind::PermissionDenied,
@@ -161,7 +165,11 @@ mod tests {
             assert_eq!(error.kind(), kind);
             assert_eq!(output.bytes, &WORDMARK.as_bytes()[..7]);
             assert_eq!(output.attempts, 2);
+            output.write_all(b"following body would succeed").unwrap();
+            assert_eq!(
+                &output.bytes[7..],
+                b"following body would succeed",
+            );
         }
     }
-
 }
