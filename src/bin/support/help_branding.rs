@@ -45,10 +45,15 @@ pub(super) fn selected(args: &[OsString]) -> Option<&'static str> {
     )
     .then_some(WORDMARK)
 }
-pub(super) fn write_if_selected(args: &[OsString]) {
-    if let Some(mark) = selected(args) {
-        let _ = std::io::stdout().lock().write_all(mark.as_bytes());
+pub(super) fn write_if_selected(args: &[OsString]) -> std::io::Result<()> {
+    write_selected_to(&mut std::io::stdout().lock(), selected(args))
+}
+
+fn write_selected_to(output: &mut impl Write, mark: Option<&str>) -> std::io::Result<()> {
+    if let Some(mark) = mark {
+        output.write_all(mark.as_bytes())?;
     }
+    Ok(())
 }
 #[cfg(test)]
 mod tests {
@@ -95,5 +100,76 @@ mod tests {
         assert!(WORDMARK.is_ascii());
         assert!(!WORDMARK.contains('\u{1b}'));
         assert!(WORDMARK.lines().all(|l| l.len() <= 72));
+    }
+
+    struct FailingWriter {
+        bytes: Vec<u8>,
+        remaining: usize,
+        attempts: usize,
+        kind: std::io::ErrorKind,
+    }
+
+    impl Write for FailingWriter {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.attempts += 1;
+            if self.remaining == 0 {
+                // A later write can succeed: losing this error could otherwise
+                // be hidden by the subsequent ordinary help-body write.
+                self.remaining = usize::MAX;
+                return Err(std::io::Error::new(self.kind, "synthetic output failure"));
+            }
+            let count = bytes.len().min(self.remaining);
+            self.bytes.extend_from_slice(&bytes[..count]);
+            self.remaining -= count;
+            Ok(count)
+        }
+
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn selected_wordmark_preserves_exact_success_bytes() {
+        let mut output = Vec::new();
+        write_selected_to(&mut output, Some(WORDMARK)).unwrap();
+        assert_eq!(output, WORDMARK.as_bytes());
+    }
+
+    #[test]
+    fn suppressed_wordmark_does_not_touch_a_failing_writer() {
+        let mut output = FailingWriter {
+            bytes: Vec::new(),
+            remaining: 0,
+            attempts: 0,
+            kind: std::io::ErrorKind::BrokenPipe,
+        };
+        write_selected_to(&mut output, None).unwrap();
+        assert_eq!(output.attempts, 0);
+        assert!(output.bytes.is_empty());
+    }
+
+    #[test]
+    fn partial_wordmark_error_is_not_masked_by_a_later_successful_write() {
+        for kind in [
+            std::io::ErrorKind::BrokenPipe,
+            std::io::ErrorKind::PermissionDenied,
+        ] {
+            let mut output = FailingWriter {
+                bytes: Vec::new(),
+                remaining: 7,
+                attempts: 0,
+                kind,
+            };
+            let error = write_selected_to(&mut output, Some(WORDMARK)).unwrap_err();
+            assert_eq!(error.kind(), kind);
+            assert_eq!(output.bytes, &WORDMARK.as_bytes()[..7]);
+            assert_eq!(output.attempts, 2);
+            output.write_all(b"following body would succeed").unwrap();
+            assert_eq!(
+                &output.bytes[7..],
+                b"following body would succeed",
+            );
+        }
     }
 }
