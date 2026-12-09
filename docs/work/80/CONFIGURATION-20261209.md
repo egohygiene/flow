@@ -16,3 +16,9 @@ evidence. Compiler/tests/format/lint/official schema/native/model/service/host
 checks remain NOT RUN. No installation, inference, credential access, authority,
 shared runtime adoption or release. Proposed ADR-0015 remains proposed; #80
 and final #88 stay open.
+
+## Draft handoff — 2026-12-09
+
+Draft: https://github.com/egohygiene/flow/pull/163, stacked on
+https://github.com/egohygiene/flow/pull/162. Both are open/unmerged. Current
+main is independently unchanged; native/model/host/release checks remain deferred.

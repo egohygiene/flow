@@ -1,3 +1,51 @@
+## Five optional preparation/evidence checkpoints — December 9, 2026
+
+These are **draft source checkpoints**, not merged or executed qualification.
+Independently observed main remains b118a6961b0d3155b868c857fc3d463389fbd103.
+The selected Cloud environment failed startup; implementation used GitHub source
+and Git object APIs. Earlier dated receipts below retain their original subjects,
+clocks and approval limits; this sprint does not rerun or promote them.
+
+Review order within Flow:
+[162](https://github.com/egohygiene/flow/pull/162) (issue78 per-project resource
+limits) → [163](https://github.com/egohygiene/flow/pull/163) (issue80 nonsecret AI
+profile precedence). Pre-handoff implementation tips are 00ed2026 and 068fcf4c;
+this final handoff adds only documentation. Re-query actual heads before review
+or merge.
+
+- Issue78 adds an explicit closed v2 selection wrapping unchanged v1 settings
+  plus optional complete native limits. Existing project validation/identities
+  and preparation/run owners retain authority. V1 dispatch/results stay unchanged.
+  Six authored controls are NOT RUN; see
+  [the checkpoint](../78/PROJECT-LIMITS-20261209.md).
+- Issue80 resolves complete base < explicit user < project < recognized nonsecret
+  environment < explicit patch, returning per-field origins and ordered layer/
+  effective-profile identities. It contacts no runtime/service and grants no
+  invocation authority. Nine authored controls are NOT RUN; see
+  [the checkpoint](../80/CONFIGURATION-20261209.md).
+- The same sprint supplies independent
+  [Optiflow255](https://github.com/egohygiene/optiflow/pull/255) for explicit
+  path-free MP4 comparison explanations (issue133), plus
+  [Renderflow538](https://github.com/egohygiene/renderflow/pull/538) →
+  [539](https://github.com/egohygiene/renderflow/pull/539) for selected native
+  Sonic statistics (issue397) then optional pinned synthetic Docling (issue530).
+  Those experiments are not automatically installed/selected by Flow.
+- New native-signal facts do not invent qualified meters; Docling adoption stays
+  deferred with RSS unavailable and runtime/offline/release flags false. Flow's
+  existing Renderflow run/artifact-manifest/verification contract is unchanged.
+- Source-only inspection covered JSON syntax/local literal refs, owner/API/CLI
+  wiring and exact changed Git blobs/unrelated-tree preservation. Compiler,
+  tests, formatter/linter/schema engines, provider/model/native/host comparisons,
+  CI and releases are **NOT RUN**. User-deferred final qualification remains
+  owned by the existing broader issues; none of these five issues is closed.
+
+All main branches remain unchanged. Seven unrelated Optiflow Dependabot PRs
+248–254 remain open and untouched. The next step is source review of the draft
+stacks, followed by the existing scoped native/model/host checks when authorized.
+Continue selecting non-gated checkpoints from the live roadmap independently.
+
+---
+
 ## Audio precision and operator readiness — November 15, 2026
 
 The previous five checkpoints are merged: Flow #155–157, Aniflow #246 and

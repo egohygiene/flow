@@ -17,3 +17,9 @@ resource enforcement and host/release checks are **NOT RUN**.
 No provider/media/approval/upload or release is created. #78's broader
 orchestration/recovery/review and final #88 criteria remain open. Proposed
 ADR-0019 is extended without ratification.
+
+## Draft handoff — 2026-12-09
+
+Draft: https://github.com/egohygiene/flow/pull/162. Review this checkpoint before
+stacked https://github.com/egohygiene/flow/pull/163. Both remain unmerged;
+implementation, authored controls and broader issue acceptance remain separate.
