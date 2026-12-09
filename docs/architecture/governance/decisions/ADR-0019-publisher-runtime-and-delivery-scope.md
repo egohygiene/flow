@@ -133,3 +133,18 @@ than guessed from profile names. A locale label is not translation evidence.
 Preview and preparation grant no approval or runtime authority; existing native
 approval/run/resume owners remain unchanged. Creative/accessibility/rights and
 release/publication acceptance remain separate. This extension is proposed.
+
+## Proposed per-project resource selection — December 9, 2026
+
+An explicitly versioned selection v2 wraps the existing closed v1 selection
+and may replace the complete native limits value. Omission inherits; null,
+partial or positional limits refuse. Existing native/project validation,
+semantic project identity and subsequent preparation/approval own the bounds
+and invalidation. Equal effective settings keep equal project identity even
+when explicit selection provenance differs. The preset itself is unchanged.
+
+The current library/CLI resolver admits either version without widening v1,
+adding effects or treating a selected budget as actual resource enforcement
+or reservation. V2 resolution/command data declare their distinct version.
+Source authoring is not contract ratification, native qualification or approval;
+this extension remains proposed with #78 and final #88.

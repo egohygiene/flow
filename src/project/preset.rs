@@ -1,5 +1,7 @@
 //! Explicit reusable settings; no new workflow engine or inference defaults.
 use super::*;
+mod limits;
+pub use limits::{SelectionV2, resolve_selection, resolve_v2};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -270,4 +272,111 @@ mod tests {
         raw["upload"] = json!(true);
         assert!(Preset::from_json_slice(&serde_json::to_vec(&raw).unwrap()).is_err());
     }
+
+    #[test]
+    fn v1_dispatch_retains_exact_existing_resolution_bytes() {
+        let p = preset();
+        let s = selection();
+        let before = serde_json::to_vec(&resolve(&p, &s).unwrap()).unwrap();
+        let after = resolve_selection(&p, &serde_json::to_vec(&s).unwrap()).unwrap();
+        assert_eq!(before, serde_json::to_vec(&after).unwrap());
+    }
+    #[test]
+    fn project_limits_override_is_complete_and_changes_effective_identity() {
+        let p = preset();
+        let s = selection();
+        let before = resolve(&p, &s).unwrap();
+        let mut limits = p.limits.clone();
+        limits.timeout_ms = 12_345;
+        limits.max_input_bytes = 4_096;
+        let selected = SelectionV2 {
+            schema_version: "flow.publishing-project-selection/v2".into(),
+            selection: s,
+            limits: Some(limits.clone()),
+        };
+        let after = resolve_v2(&p, &selected).unwrap();
+        assert_eq!(after.project.limits, limits);
+        assert_eq!(after.preset_sha256, before.preset_sha256);
+        assert_ne!(after.selection_sha256, before.selection_sha256);
+        assert_ne!(after.project_sha256, before.project_sha256);
+        assert!(after.overridden.contains(&"limits"));
+        assert!(!after.inherited.contains(&"limits"));
+        assert!(!after.media_inspected && !after.provider_invoked && !after.approvals_generated);
+        assert_eq!(p.limits, native::Limits::default());
+    }
+    #[test]
+    fn absent_v2_limits_inherit_without_changing_effective_project() {
+        let p = preset();
+        let s = selection();
+        let before = resolve(&p, &s).unwrap();
+        let selected = SelectionV2 {
+            schema_version: "flow.publishing-project-selection/v2".into(),
+            selection: s,
+            limits: None,
+        };
+        let raw = serde_json::to_vec(&selected).unwrap();
+        assert!(!serde_json::from_slice::<Value>(&raw).unwrap().as_object().unwrap().contains_key("limits"));
+        let after = resolve_selection(&p, &raw).unwrap();
+        assert_eq!(after.project_sha256, before.project_sha256);
+        assert!(after.inherited.contains(&"limits"));
+        assert!(!after.overridden.contains(&"limits"));
+    }
+    #[test]
+    fn typed_v2_invalid_limits_and_versions_are_refused() {
+        let p = preset();
+        let mut s = SelectionV2 {
+            schema_version: "flow.publishing-project-selection/v2".into(),
+            selection: selection(),
+            limits: Some(native::Limits::default()),
+        };
+        s.limits.as_mut().unwrap().max_total_output_bytes = 1;
+        assert!(resolve_v2(&p, &s).is_err());
+        s.limits = None;
+        s.selection.schema_version = "flow.publishing-project-selection/v3".into();
+        assert!(resolve_v2(&p, &s).is_err());
+        s.selection = selection();
+        s.schema_version = "flow.publishing-project-selection/v3".into();
+        assert!(resolve_v2(&p, &s).is_err());
+    }
+    #[test]
+    fn v2_partial_null_positional_or_effectful_limits_refuse() {
+        let valid = json!({
+            "schema_version":"flow.publishing-project-selection/v2",
+            "selection":selection(),
+            "limits":native::Limits::default()
+        });
+        for replacement in [json!(null), json!([]), json!({"timeout_ms":50}),
+            json!([10,20,30,40,1])]
+        {
+            let mut raw = valid.clone();
+            raw["limits"] = replacement;
+            assert!(SelectionV2::from_json_slice(&serde_json::to_vec(&raw).unwrap()).is_err());
+        }
+        let mut raw = valid.clone();
+        raw["limits"]["upload"] = json!(true);
+        assert!(SelectionV2::from_json_slice(&serde_json::to_vec(&raw).unwrap()).is_err());
+        let mut raw = valid;
+        raw["selection"] = json!([]);
+        assert!(SelectionV2::from_json_slice(&serde_json::to_vec(&raw).unwrap()).is_err());
+    }
+    #[test]
+    fn v1_rejects_resource_field_and_v2_keeps_manual_srt_required() {
+        let mut old = serde_json::to_value(selection()).unwrap();
+        old["limits"] = json!(native::Limits::default());
+        assert!(Selection::from_json_slice(&serde_json::to_vec(&old).unwrap()).is_err());
+        let mut selected = SelectionV2 {
+            schema_version: "flow.publishing-project-selection/v2".into(),
+            selection: selection(),
+            limits: None,
+        };
+        selected.selection.manual_srt = path("/synthetic/automatic.json");
+        assert!(resolve_v2(&preset(), &selected).is_err());
+        let duplicate = format!(
+            "{{\"schema_version\":\"flow.publishing-project-selection/v2\",\"selection\":{},\"limits\":null,\"limits\":{}}}",
+            serde_json::to_string(&selection()).unwrap(),
+            serde_json::to_string(&native::Limits::default()).unwrap()
+        );
+        assert!(SelectionV2::from_json_slice(duplicate.as_bytes()).is_err());
+    }
+
 }

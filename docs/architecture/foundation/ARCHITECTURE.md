@@ -69,6 +69,14 @@ inherited/overridden fields without inspecting media or invoking providers.
 Existing project preview/preparation, native approval, execution and recovery
 remain the owners of current pins and effects; a preset grants no authority.
 
+The additive selection-v2 resource envelope can replace a complete per-project
+native limits record while preserving v1 selection and ordinary project bytes.
+The existing project/native validators own supported bounds. Effective limits
+enter project identity; explicit selection provenance and inherited/overridden
+fields remain distinct. No budget grants authority or measures enforcement.
+See [publishing presets](../../integrations/publishing-presets.md) and the
+proposed ADR-0019 extension.
+
 ## Static publication artifact catalog
 
 The static project owner joins fresh retained branch status with the existing
