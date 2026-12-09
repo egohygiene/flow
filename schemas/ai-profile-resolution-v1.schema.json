@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/flow/schemas/ai-profile-resolution-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "flow.ai-profile-resolution/v1"
+    },
+    "profile": {
+      "$ref": "ai-preparation-profile-v1.schema.json"
+    },
+    "profile_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "resolution_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "origin": {
+            "enum": [
+              "base",
+              "user",
+              "project",
+              "environment",
+              "explicit"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        },
+        "required": [
+          "origin",
+          "sha256"
+        ]
+      }
+    },
+    "field_sources": {
+      "type": "array",
+      "minItems": 20,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "enum": [
+              "profile_id",
+              "mode",
+              "provider_id",
+              "model_id",
+              "runtime_revision",
+              "model_revision",
+              "template_sha256",
+              "output_schema_sha256",
+              "modality",
+              "structured_output",
+              "budgets.input_bytes",
+              "budgets.output_bytes",
+              "budgets.context_tokens",
+              "budgets.output_tokens",
+              "budgets.deadline_ms",
+              "budgets.memory_mib",
+              "budgets.working_bytes",
+              "budgets.attempts",
+              "budgets.concurrency",
+              "budgets.hard_cost_microunits"
+            ]
+          },
+          "origin": {
+            "enum": [
+              "base",
+              "user",
+              "project",
+              "environment",
+              "explicit"
+            ]
+          }
+        },
+        "required": [
+          "field",
+          "origin"
+        ]
+      }
+    },
+    "runtime_or_service_contacted": {
+      "const": false
+    },
+    "invocation_authority": {
+      "const": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "profile",
+    "profile_sha256",
+    "resolution_sha256",
+    "layers",
+    "field_sources",
+    "runtime_or_service_contacted",
+    "invocation_authority"
+  ]
+}

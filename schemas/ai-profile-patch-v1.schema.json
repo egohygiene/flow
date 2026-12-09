@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/flow/schemas/ai-profile-patch-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "flow.ai-profile-patch/v1"
+    },
+    "profile_id": {
+      "$ref": "ai-preparation-profile-v1.schema.json#/properties/profile_id"
+    },
+    "mode": {
+      "$ref": "ai-preparation-profile-v1.schema.json#/properties/mode"
+    },
+    "provider_id": {
+      "$ref": "ai-preparation-profile-v1.schema.json#/properties/provider_id",
+      "not": {
+        "pattern": "://"
+      }
+    },
+    "model_id": {
+      "$ref": "ai-preparation-profile-v1.schema.json#/properties/model_id",
+      "not": {
+        "pattern": "://"
+      }
+    },
+    "runtime_revision": {
+      "$ref": "ai-preparation-profile-v1.schema.json#/properties/runtime_revision",
+      "not": {
+        "pattern": "://"
+      }
+    },
+    "model_revision": {
+      "$ref": "ai-preparation-profile-v1.schema.json#/properties/model_revision",
+      "not": {
+        "pattern": "://"
+      }
+    },
+    "template_sha256": {
+      "$ref": "ai-preparation-profile-v1.schema.json#/properties/template_sha256"
+    },
+    "output_schema_sha256": {
+      "$ref": "ai-preparation-profile-v1.schema.json#/properties/output_schema_sha256"
+    },
+    "modality": {
+      "$ref": "ai-preparation-profile-v1.schema.json#/properties/modality"
+    },
+    "structured_output": {
+      "$ref": "ai-preparation-profile-v1.schema.json#/properties/structured_output"
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "input_bytes": {
+          "$ref": "ai-preparation-profile-v1.schema.json#/properties/budgets/properties/input_bytes"
+        },
+        "output_bytes": {
+          "$ref": "ai-preparation-profile-v1.schema.json#/properties/budgets/properties/output_bytes"
+        },
+        "context_tokens": {
+          "$ref": "ai-preparation-profile-v1.schema.json#/properties/budgets/properties/context_tokens"
+        },
+        "output_tokens": {
+          "$ref": "ai-preparation-profile-v1.schema.json#/properties/budgets/properties/output_tokens"
+        },
+        "deadline_ms": {
+          "$ref": "ai-preparation-profile-v1.schema.json#/properties/budgets/properties/deadline_ms"
+        },
+        "memory_mib": {
+          "$ref": "ai-preparation-profile-v1.schema.json#/properties/budgets/properties/memory_mib"
+        },
+        "working_bytes": {
+          "$ref": "ai-preparation-profile-v1.schema.json#/properties/budgets/properties/working_bytes"
+        }
+      }
+    }
+  }
+}

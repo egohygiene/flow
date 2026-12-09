@@ -2,8 +2,9 @@
 
 This maps **existing** Renderflow source fields to Flow concerns for #80.
 It neither defines a second runtime-profile format nor adopts the native
-Renderflow proposal as a suite standard. Exact released adapter calls and
-configuration precedence remain later contract work.
+Renderflow proposal as a suite standard. Exact released adapter calls remain later contract work. The additive
+[nonsecret preparation-profile resolver](configuration.md) supplies explicit
+configuration precedence without adopting a domain runtime or granting authority.
 
 | Existing owner/field | Flow concern | Preserved limit |
 | --- | --- | --- |

@@ -43,6 +43,39 @@ pub(super) fn execute(
 ) -> Result<Option<Envelope>, Error> {
     let cancel = || token.is_cancelled();
     match args.command.as_str() {
+        "ai-profile-resolve" => {
+            cancelled(token)?;
+            let base = ai::Profile::from_json_slice(
+                &documents::read(&path(args, "--profile")?, 32_768).map_err(refusal)?
+            ).map_err(refusal)?;
+            let read_patch = |key: &str| -> Result<Option<ai::configuration::Patch>, Error> {
+                args.options.get(key).map(|_| {
+                    documents::read(&path(args, key)?, 16_384).map_err(refusal)
+                        .and_then(|raw| ai::configuration::Patch::from_json_slice(&raw).map_err(refusal))
+                }).transpose()
+            };
+            let user = read_patch("--user-config")?;
+            let project = read_patch("--project-config")?;
+            let explicit = read_patch("--explicit-config")?;
+            let mut selected_environment = Vec::new();
+            for &key in ai::configuration::ENVIRONMENT_KEYS {
+                if let Some(value) = std::env::var_os(key) {
+                    if value.len() > 256 {
+                        return Err(error(Code::InvalidInput, "recognized AI environment exceeds bound"));
+                    }
+                    selected_environment.push((
+                        key.to_owned(),
+                        value.into_string().map_err(|_| error(Code::InvalidInput, "recognized AI environment must be UTF-8"))?,
+                    ));
+                }
+            }
+            let environment = ai::configuration::Patch::from_environment(&selected_environment).map_err(refusal)?;
+            let value = ai::configuration::resolve(
+                &base, user.as_ref(), project.as_ref(), Some(&environment), explicit.as_ref()
+            ).map_err(refusal)?;
+            cancelled(token)?;
+            success(&args.command, value, Outcome::Complete).map(Some)
+        }
         "ai-prepare" => {
             let input = path(args, "--request")?;
             let root = path(args, "--output-directory")?;
@@ -145,4 +178,13 @@ mod tests {
         );
         assert!(parse(argv(&["ai-setup-status", "--directory", "d"])).is_err());
     }
+    #[test]
+    fn profile_resolution_has_only_nonsecret_selected_configuration_options() {
+        let argv = |s: &[&str]| -> Vec<OsString> { s.iter().map(|v| OsString::from(*v)).collect() };
+        assert!(parse(argv(&["ai-profile-resolve", "--profile", "p", "--project-config", "c"])).is_ok());
+        assert!(parse(argv(&["ai-profile-resolve", "--profile", "p", "--endpoint", "http://invalid"])).is_err());
+        assert!(parse(argv(&["ai-profile-resolve", "--profile", "p", "--api-key", "private"])).is_err());
+        assert!(parse(argv(&["ai-profile-resolve", "--project-config", "c"])).is_err());
+    }
+
 }

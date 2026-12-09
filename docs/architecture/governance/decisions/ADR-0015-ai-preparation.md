@@ -31,7 +31,7 @@ report native model identity, hardware, license review and offline enforcement
 as unverified. Matched bytes grant no extension, launch or publication authority.
 
 Reuse existing extension locks, exact subjects, per-invocation effects and secret
-handles. No new router, gateway, installer, model format, configuration resolver
+handles. No new router, gateway, installer, model format
 or shared dependency is justified. Domain adapters retain their own contracts
 and adopt only through reviewed immutable releases. Local inspection refuses
 remote execution; missing local subjects never imply fallback or acquisition.
@@ -53,3 +53,20 @@ portable doctor projects fixed manual actions. A provisional delivery utility
 may persist only new private documents; no service/model/native check or
 installation is implied. This remains a proposal and does not adopt the suite
 profile in a domain holon or create a second configuration resolver.
+
+## Proposed nonsecret configuration selection — December 9, 2026
+
+A narrowly owned pure resolver can supply the existing complete preparation
+profile from an explicit base, user/project patches, recognized environment
+and explicit invocation settings. It is the one owner for this profile's
+precedence, not a general application configuration framework or a competing
+domain runtime format. Layer and effective-profile identities remain distinct.
+Deployment endpoints/paths, credentials and invocation authority remain in
+their existing separate owners.
+
+New command delivery reads only the recognized bounded environment keys and
+selected bounded patch documents. The SDK reads no environment/files. Existing
+setup/doctor and exact preparation pin validation consume the resolved profile
+without rewriting old requests or live locks. No model/service is discovered,
+installed or invoked; this remains proposed source with qualification and
+released domain adoption pending under #80/#88.
