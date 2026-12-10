@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.54.0
+version: 0.55.0
 status: draft
 owners:
   - egohygiene
@@ -20,6 +20,17 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Explicit upscale command journey
+
+Thin product commands expose project resolution/preview/configuration, selected
+managed preparation approval/run/status, then an exact upscale plan/media
+approval/run/status/resume. The upscale wrapper hash binds the preparation
+receipt and the unchanged ordinary native plan. Current owner preparation
+readback occurs before and after native operations. Existing native execution,
+locking, temporal/domain acceptance, output hashes and explicit native resume
+locator remain authoritative; no second runner or inferred retries are added.
+Preparation and media approval families are intentionally incompatible.
 
 ## Upscale-only project authoring
 

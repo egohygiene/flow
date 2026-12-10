@@ -13,6 +13,8 @@ mod delivery_package_delivery;
 mod diagnostics_delivery;
 #[path = "distribution_delivery.rs"]
 mod distribution_delivery;
+#[path = "upscale_delivery.rs"]
+mod upscale_delivery;
 #[path = "native_delivery.rs"]
 mod native_delivery;
 #[path = "pilot_delivery.rs"]
@@ -32,6 +34,18 @@ mod released_pilot_delivery;
 #[path = "static_project_delivery.rs"]
 mod static_project_delivery;
 pub const COMMANDS: &[&str] = &[
+    "upscale-resolve",
+    "upscale-preview",
+    "upscale-prepare",
+    "upscale-project-status",
+    "managed-approve",
+    "managed-run",
+    "managed-status",
+    "upscale-plan",
+    "upscale-approve",
+    "upscale-run",
+    "upscale-status",
+    "upscale-resume",
     "diagnostics-preview",
     "diagnostics-bundle",
     "diagnostics-inspect",
@@ -146,6 +160,8 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             if ack
                 || ![
                     "approve",
+                    "managed-approve",
+                    "upscale-approve",
                     "pilot-approve",
                     "approve-released",
                     "pilot-approve-released",
@@ -162,7 +178,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
         }
         if key == "--acknowledge-unqualified-candidate" {
             if candidate_ack
-                || !["approve", "pilot-approve", "suite-install"].contains(&command.as_str())
+                || !["approve", "pilot-approve", "suite-install", "managed-approve", "upscale-approve"].contains(&command.as_str())
             {
                 return Err(error(
                     Code::Usage,
@@ -215,6 +231,17 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             continue;
         }
         let allowed: &[&str] = match command.as_str() {
+            "upscale-resolve" => &["--preset","--selection","--output"],
+            "upscale-preview" | "upscale-prepare" => &["--project"],
+            "upscale-project-status" => &["--workspace","--record-sha256"],
+            "managed-approve" => &["--plan","--approved-by","--allow-managed-download","--output"],
+            "managed-run" => &["--plan","--approval"],
+            "managed-status" => &["--directory","--receipt-sha256"],
+            "upscale-plan" => &["--preparation-directory","--preparation-sha256","--output"],
+            "upscale-approve" => &["--plan","--approved-by","--output"],
+            "upscale-run" => &["--plan","--approval"],
+            "upscale-status" => &["--plan"],
+            "upscale-resume" => &["--plan","--native-run-directory"],
             "diagnostics-preview" => &["--request"],
             "diagnostics-bundle" => &["--request", "--output"],
             "diagnostics-inspect" => &["--bundle"],
@@ -415,6 +442,17 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
         }
     }
     let required: &[&str] = match command.as_str() {
+            "upscale-resolve" => &["--preset","--selection","--output"],
+            "upscale-preview" | "upscale-prepare" => &["--project"],
+            "upscale-project-status" => &["--workspace","--record-sha256"],
+            "managed-approve" => &["--plan","--approved-by","--allow-managed-download","--output"],
+            "managed-run" => &["--plan","--approval"],
+            "managed-status" => &["--directory","--receipt-sha256"],
+            "upscale-plan" => &["--preparation-directory","--preparation-sha256","--output"],
+            "upscale-approve" => &["--plan","--approved-by","--output"],
+            "upscale-run" => &["--plan","--approval"],
+            "upscale-status" => &["--plan"],
+            "upscale-resume" => &["--plan","--native-run-directory"],
         "diagnostics-preview" => &["--request"],
         "diagnostics-bundle" => &["--request", "--output"],
         "diagnostics-inspect" => &["--bundle"],
@@ -902,6 +940,9 @@ pub fn execute(args: &Arguments, token: &dyn CancellationSignal) -> Envelope {
             return Ok(value);
         }
         if let Some(value) = released_pilot_delivery::execute(args, token)? {
+            return Ok(value);
+        }
+        if let Some(value) = upscale_delivery::execute(args, token)? {
             return Ok(value);
         }
         if let Some(value) = project_delivery::execute(args, token)? {

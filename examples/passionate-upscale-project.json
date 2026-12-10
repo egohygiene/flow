@@ -23,7 +23,7 @@
       "offline": false,
       "no_download": false,
       "upscayl": {
-        "model_id": "digital-art-4x"
+        "model": "realesr-animevideov3"
       }
     },
     "source_selection": {

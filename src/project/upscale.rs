@@ -1,6 +1,7 @@
 //! Explicit upscale-only authoring over installed selection and managed/native owners.
 //! Publishing project v1 still requires its supplied manual SRT.
 use super::*;
+pub mod journey;
 const PROJECT_SCHEMA:&str="flow.upscale-project/v1";
 const RECORD_SCHEMA:&str="flow.upscale-project-record/v1";
 #[derive(Debug,Clone,PartialEq,Eq,Serialize,Deserialize)]
