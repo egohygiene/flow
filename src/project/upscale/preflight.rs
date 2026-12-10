@@ -101,6 +101,7 @@ fn resources(value:&Value,source:&FilePin,probe:&Value,compatible:&Value)->Resul
     schema(value,"aniflow.managed-source-resource-review/v1")?;
     for field in ["processing_authorized","output_reuse_authorized","configuration_changed","native_qualified"]{false_field(value,field)?;}
     let policy=&value["native_policy"];let storage=&value["inspection"]["storage"];
+    for field in ["acquisition_performed","processing_authorized","application_outputs_created","native_qualified"]{false_field(storage,field)?;}
     let selected=&storage["operator"]["source_observation"];
     source_matches(selected,source)?;
     if selected["ffprobe_sha256"]!=probe["sha256"]{return Err(refuse("resource observation used changed probe bytes"));}

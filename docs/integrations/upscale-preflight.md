@@ -25,9 +25,10 @@ upscale-preview keep their previous nonlaunching effects.
 The private packet retains owner-request.json and bounded raw stdout/stderr/exit
 evidence per fixed phase. On successful observation delivery, preflight.json
 contains compact notes and exact raw-envelope FilePins. Full frame/source
-reports stay in their separate files. Failures retain partial evidence and no
-completed summary; select a fresh output for another attempt, preserving old
-work. No automatic retry, cleanup, source conversion or backend fallback occurs.
+reports stay in their separate files. Operational/contract/cancellation failures retain partial evidence without a
+completed summary. A delivered negative observation may write a summary with
+blocked/unavailable state and all readiness/qualification flags false. Select
+a fresh output for another attempt, preserving old work. No automatic retry, cleanup, source conversion or backend fallback occurs.
 
 States are unavailable, blocked or pending_native_checks. Exit4 represents
 unavailable/blocked observations; exit9 is a partial result with native checks

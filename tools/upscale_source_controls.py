@@ -247,9 +247,15 @@ def run(args):
     session.invoke("preflight-missing-ack", [flow, "upscale-preflight", "--project", root / "project.json",
         "--output-directory", root / "unacknowledged-preflight", "--format", "json"], "refused")
     require(not (root / "unacknowledged-preflight").exists(), "preflight wrote before read-effect acknowledgement")
-    session.invoke("preflight-refuses-nonmedia", [flow, "upscale-preflight", "--project", root / "project.json",
+    refused = session.invoke("preflight-refuses-nonmedia", [flow, "upscale-preflight", "--project", root / "project.json",
         "--output-directory", root / "refused-preflight", "--acknowledge-trusted-unconfined", "--format", "json"], "refused")
-    require(not (root / "refused-preflight/preflight.json").exists(), "failed source scan wrote a completed preflight")
+    if isinstance(refused.get("result"), dict) and refused["result"].get("schema_version") == "flow.upscale-preflight/v1":
+        negative = refused["result"]
+        require(negative["state"] in {"blocked", "unavailable"} and negative["ready_to_process"] is False
+                and negative["native_qualified"] is False and negative["media_processing_performed"] is False,
+                "negative owner observations became media readiness")
+    else:
+        require(not (root / "refused-preflight/preflight.json").exists(), "operationally failed scan wrote a completed preflight")
     require(source.read_bytes() == original and not (root / "unused-managed-cache").exists()
             and not (root / "project").exists(), "preflight mutated source/cache or reserved media workspace")
     session.invoke("project-preview", [flow, "upscale-preview", "--project", root / "project.json", "--format", "json"])
