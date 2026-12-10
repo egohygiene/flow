@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-roadmap
 title: Flow Roadmap
 kind: architecture-document
-version: 1.3.11
+version: 1.3.12
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-10-28
+updated: 2026-12-10
 governed_by:
   - architecture-roadmap
 depends_on:
@@ -22,6 +22,19 @@ supersedes: []
 ---
 
 # Flow Roadmap
+
+## Current upscale and Homebrew source milestone
+
+The December10 [ten-checkpoint sprint](docs/work/71/UPSCALE-HOMEBREW-SPRINT-20261210.md)
+connects exact managed dependency preparation to a separate upscale-only project,
+explicit media approvals/current readback and a future reviewed Homebrew channel.
+These are draft source interfaces. Compiler/tests/native/Mac/model/media/
+Homebrew/CI execution remains deferred, and no release/tap is published.
+The current open census is49 (Flow27, Renderflow6, Optiflow11, Aniflow5).
+Later dated snapshots below retain history rather than a live issue count.
+Actual passionate native verification and final coordinated suite publication
+remain explicit owner gates.
+
 
 ## Maintained suite dependency view
 

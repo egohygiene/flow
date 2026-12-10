@@ -1,6 +1,59 @@
 version: '3'
 
 tasks:
+  upscale:paths:
+    desc: Resolve local/XDG workspace paths without creating directories
+    requires:
+      vars: [PROJECT_DIRECTORY, PROJECT_ID]
+    env:
+      FLOW_UPSCALE_PROJECT_DIRECTORY: '{{.PROJECT_DIRECTORY}}'
+      FLOW_UPSCALE_PROJECT_ID: '{{.PROJECT_ID}}'
+    cmds:
+      - flow upscale-paths --project-directory "$FLOW_UPSCALE_PROJECT_DIRECTORY" --project-id "$FLOW_UPSCALE_PROJECT_ID" --format json
+
+  upscale:readiness:
+    desc: Read-only source/install prerequisites; exit9 retains pending native checks
+    requires:
+      vars: [PROJECT]
+    env:
+      FLOW_UPSCALE_PROJECT: '{{.PROJECT}}'
+    cmds:
+      - flow upscale-readiness --project "$FLOW_UPSCALE_PROJECT" --format json
+
+  upscale:prepare:
+    desc: Write only a fresh private upscale configuration bundle
+    requires:
+      vars: [PROJECT]
+    env:
+      FLOW_UPSCALE_PROJECT: '{{.PROJECT}}'
+    cmds:
+      - flow upscale-prepare --project "$FLOW_UPSCALE_PROJECT" --format json
+
+  test:upscale:source:
+    desc: Explicit synthetic source-contract/fault controls with already-built exact binaries
+    requires:
+      vars: [FLOW_BINARY, ANIFLOW_BINARY, FLOW_SOURCE_REVISION, ANIFLOW_SOURCE_REVISION, TARGET, WORK]
+    env:
+      FLOW_UPSCALE_CONTROL_FLOW: '{{.FLOW_BINARY}}'
+      FLOW_UPSCALE_CONTROL_ANIFLOW: '{{.ANIFLOW_BINARY}}'
+      FLOW_UPSCALE_CONTROL_FLOW_SOURCE: '{{.FLOW_SOURCE_REVISION}}'
+      FLOW_UPSCALE_CONTROL_ANIFLOW_SOURCE: '{{.ANIFLOW_SOURCE_REVISION}}'
+      FLOW_UPSCALE_CONTROL_TARGET: '{{.TARGET}}'
+      FLOW_UPSCALE_CONTROL_WORK: '{{.WORK}}'
+    cmds:
+      - python3 -B tools/upscale_source_controls.py --flow "$FLOW_UPSCALE_CONTROL_FLOW" --aniflow "$FLOW_UPSCALE_CONTROL_ANIFLOW" --flow-source-revision "$FLOW_UPSCALE_CONTROL_FLOW_SOURCE" --aniflow-source-revision "$FLOW_UPSCALE_CONTROL_ANIFLOW_SOURCE" --target "$FLOW_UPSCALE_CONTROL_TARGET" --work-directory "$FLOW_UPSCALE_CONTROL_WORK"
+
+  release:homebrew:
+    desc: Derive formula archives from exact owned packages; no publication
+    requires:
+      vars: [REQUEST, OUTPUT]
+    env:
+      PYTHONPATH: '{{.ROOT_DIR}}/scripts'
+      FLOW_HOMEBREW_PACKAGES: '{{.REQUEST}}'
+      FLOW_HOMEBREW_OUTPUT: '{{.OUTPUT}}'
+    cmds:
+      - python3 -B -m release.homebrew --request "$FLOW_HOMEBREW_PACKAGES" --output "$FLOW_HOMEBREW_OUTPUT"
+
   macos:trial:preflight:
     desc: Read-only native Mac trial plan/prerequisite/byte matrix through existing owners
     requires:

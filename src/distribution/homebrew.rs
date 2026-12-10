@@ -14,7 +14,7 @@ pub struct Registration {
 impl Registration {
     pub fn from_json_slice(raw:&[u8])->Result<Self,Error>{
         if raw.len()>131_072{return Err(error(Code::InvalidInput,"Homebrew registration request bound"));}
-        let value:Self=serde_json::from_slice(raw).map_err(|_|error(Code::InvalidInput,"closed Homebrew registration request required"))?;
+        let value:Self=command::strict_json::decode(raw,131_072)?;
         if value.schema_version!=REGISTRATION_SCHEMA||Some(value.target.as_str())!=native::host_target(){
             return Err(error(Code::Unavailable,"registration target must be this supported native host"));
         }
@@ -26,7 +26,7 @@ impl Registration {
 fn bad()->Error{error(Code::InvalidInput,"Homebrew adapter, descriptor or target identity differs")}
 fn value(pin:&FilePin,token:&dyn CancellationSignal)->Result<Value,Error>{
     pin.current(1_048_576,token)?;
-    serde_json::from_slice(&command::read_document(&path(&pin.path)?,1_048_576)?).map_err(|_|bad())
+    command::strict_json::decode(&command::read_document(&path(&pin.path)?,1_048_576)?,1_048_576)
 }
 fn string<'a>(v:&'a Value,key:&str)->Result<&'a str,Error>{v[key].as_str().ok_or_else(bad)}
 fn revision(v:&Value)->Result<String,Error>{
@@ -153,7 +153,7 @@ pub fn status(directory:&NativePath,receipt_sha256:&str,token:&dyn CancellationS
     if !release_cohort::is_digest(receipt_sha256){return Err(bad());}
     let root=path(directory)?;let raw=command::read_document(&root.join("registration.json"),MAX_JSON)?;
     if hash(&raw)!=receipt_sha256{return Err(error(Code::StalePlan,"registration marker changed"));}
-    let record:Record=serde_json::from_slice(&raw).map_err(|_|bad())?;
+    let record:Record=command::strict_json::decode(&raw,16_777_216).map_err(|_|bad())?;
     if record.schema_version!="flow.homebrew-registration/v1"||record.registration.output_directory!=*directory
         ||path(&record.cohort.path)?!=root.join("cohort.json")||path(&record.request.path)?!=root.join("suite-install-request.json")
         ||record.sources.len()>64{return Err(bad());}

@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.57.0
+version: 0.58.0
 status: draft
 owners:
   - egohygiene
@@ -20,6 +20,23 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Unambiguous upscale source controls
+
+The new upscale, managed preparation and Homebrew registration readers reject
+duplicate object keys before normalization into owner configuration Values or
+typed records. The shared bounded JSON reader also covers current Aniflow
+machine envelope decoding. Existing byte limits and nesting bounds remain in
+force; no new execution authority follows from a parsed document.
+
+A separate explicit synthetic control harness consumes already-built candidate
+binaries. It creates one fresh private fixture workspace, uses fake nonmedia
+source/tool/model bytes, disables all acquisition, captures bounded direct argv
+with deadlines and observes stale source/model/configuration, extra packet
+members, wrong receipt and mismatched approval refusals. It never invokes
+FFmpeg/inference or treats synthetic status as native qualification. Compiler,
+controls and actual native/platform/media/release checks remain deferred.
+Operator navigation is in the [sprint ledger](../../work/71/UPSCALE-HOMEBREW-SPRINT-20261210.md).
 
 ## Homebrew artifact and suite-copy handoff
 

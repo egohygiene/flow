@@ -38,3 +38,12 @@ explicit, and resolution performs no provider launch.
 Compiler, schema and executable/native/Mac controls are **NOT RUN** under the
 user's execution deferral. This template is an authoring aid, not an installation
 or qualified media result. CLI delivery follows in the next checkpoint.
+
+## Offline schema authoring
+
+The original managed-settings and temporal-selection schema resources are
+retained under schemas/provider-snapshots/aniflow with their source revision/
+Git blob identities. Register both local resources by their original $id before
+validating these schemas; no implicit schema network fetch is required.
+Aniflow still owns complete runtime/domain validation. These snapshots and
+the current project schemas were not executed through a schema engine here.

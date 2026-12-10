@@ -12,6 +12,8 @@ pub fn describe() -> Value {
         "managed_source_preparation_profile":crate::native::managed::PROFILE,
         "distribution_adapters":{"homebrew":"authored_source; no publication or native qualification","registration":"exact_candidate_copies_through_existing_suite_install"},
         "contracts":[
+            pin("aniflow.managed-music-video/v1",include_bytes!("../schemas/provider-snapshots/aniflow/managed-source-settings-v1.schema.json")),
+            pin("aniflow.temporal-inspection/v1",include_bytes!("../schemas/provider-snapshots/aniflow/temporal-inspection-v1.schema.json")),
             pin("flow.homebrew-registration-request/v1",include_bytes!("../schemas/homebrew-registration-request-v1.schema.json")),
             pin("flow.homebrew-package-selection/v1",include_bytes!("../schemas/homebrew-package-selection-v1.schema.json")),
             pin("flow.upscale-readiness/v1",include_bytes!("../schemas/upscale-readiness-v1.schema.json")),

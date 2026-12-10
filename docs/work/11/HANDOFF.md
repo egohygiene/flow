@@ -1,3 +1,26 @@
+## Current ten-checkpoint upscale/Homebrew source sprint — December10,2026
+
+The new [review ledger](../71/UPSCALE-HOMEBREW-SPRINT-20261210.md) supersedes
+earlier dated next-step snapshots for current navigation. It records independent
+Aniflow307 →308 →309 →310 and Flow164 →165 →166 →167 →168 → the final
+source-control checkpoint. All are ordered drafts; no sprint merge or executed
+compiler/native/Homebrew/media qualification is claimed. Main was reobserved at
+Flowd459f6ef and Aniflow4a6f6399.
+
+The [Mac walkthrough](../../integrations/passionate-mac-walkthrough.md) connects
+a retained exact installation, no-SRT upscale project, separate dependency
+preparation/media approvals and current status/recovery. Exact FFmpeg8.0.1 and
+actual Mac/GPU/model/storage/media checks remain pending. Live suite count is49
+issues (Flow27, Renderflow6, Optiflow11, Aniflow5), including broad final gates.
+The selected cloud computer failed startup; source work continued through
+connected GitHub tools. All execution remains explicitly deferred.
+
+The prior Optiflow258 →259 →260 and Aniflow305 →306 source sprint is merged.
+Earlier dated records below remain historical and retain their original
+subjects, states and evidence limits; their draft/main counts are not live.
+
+---
+
 ## Five optional preparation/evidence checkpoints — December 9, 2026
 
 These are **draft source checkpoints**, not merged or executed qualification.

@@ -61,8 +61,7 @@ pub(super) fn execute(args:&Arguments,token:&dyn CancellationSignal)->Result<Opt
         },
         "managed-run"=>{
             let plan=managed_plan(args)?;
-            let approval:native::managed::Approval=serde_json::from_slice(&read_document(&path(args,"--approval")?,16_384)?)
-                .map_err(|_|error(Code::InvalidInput,"closed supplied managed approval required"))?;
+            let approval:native::managed::Approval=strict_json::decode(&read_document(&path(args,"--approval")?,16_384)?,16_384)?;
             success(&args.command,native::managed::run(&plan,&approval,token)?,Outcome::Complete)?
         },
         "managed-status"=>success(&args.command,native::managed::status(&pin(args,"--directory","--receipt-sha256")?,token)?,Outcome::Complete)?,
@@ -79,8 +78,7 @@ pub(super) fn execute(args:&Arguments,token:&dyn CancellationSignal)->Result<Opt
         },
         "upscale-run"=>{
             let plan=upscale_plan(args)?;
-            let approval:upscale::journey::Approval=serde_json::from_slice(&read_document(&path(args,"--approval")?,16_384)?)
-                .map_err(|_|error(Code::InvalidInput,"closed supplied upscale approval required"))?;
+            let approval:upscale::journey::Approval=strict_json::decode(&read_document(&path(args,"--approval")?,16_384)?,16_384)?;
             success(&args.command,upscale::journey::run(&plan,&approval,token)?,Outcome::Complete)?
         },
         "upscale-status"=>{

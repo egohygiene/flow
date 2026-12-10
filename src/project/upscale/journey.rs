@@ -11,7 +11,7 @@ pub struct Plan {
 impl Plan {
     pub fn from_json_slice(raw:&[u8])->Result<Self,Error>{
         if raw.len()>16_777_216{return Err(error(Code::InvalidInput,"upscale plan bound"));}
-        let value:Self=serde_json::from_slice(raw).map_err(|_|error(Code::InvalidInput,"closed upscale plan required"))?;
+        let value:Self=command::strict_json::decode(raw,16_777_216)?;
         value.validate()?;Ok(value)
     }
     pub fn validate(&self)->Result<(),Error>{
