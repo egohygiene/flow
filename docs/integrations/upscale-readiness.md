@@ -81,3 +81,9 @@ maximum_source_pixels is separate from output pixels. Actual native working
 formulas and validator temporary storage are surfaced by the owner resource
 review; declared allowances, tiny inference and full native acceptance remain
 distinct. Cache/repeated failure/native measurement work is still open.
+
+The separate [upscale-preflight command](upscale-preflight.md) explicitly invokes
+the installed pinned owner for tool/source/resource observations. It requires
+read-effect acknowledgement and a new private output, and never creates media
+or acquisition approvals. Target settings stay declaration-only here until the
+owner observes source geometry. No source report changes native qualification.

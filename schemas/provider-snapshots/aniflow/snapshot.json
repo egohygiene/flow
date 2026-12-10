@@ -1,14 +1,14 @@
 {
   "schema_version": "flow.provider-schema-snapshot/v1",
   "owner": "egohygiene/aniflow",
-  "source_revision": "d83da9f6bdaa17dc6df115d82153e6a09ce0a80f",
+  "source_revision": "4c5ea827bdd03fbbbba3bb27a3e50b00268e2b7f",
   "source_state": "draft_source_not_publication",
   "resources": [
     {
       "id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-source-settings-v1.schema.json",
       "path": "schemas/provider-snapshots/aniflow/managed-source-settings-v1.schema.json",
       "source_path": "docs/contracts/managed-source-settings-v1.schema.json",
-      "git_blob_sha": "2a07a71319b89b077cb654f69f50cd289a963992",
+      "git_blob_sha": "a888f67595eee202e6da4c19afa479eb4a8a5774",
       "payload_family": "aniflow.managed-music-video/v1"
     },
     {

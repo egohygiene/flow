@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.58.2
+version: 0.58.3
 status: draft
 owners:
   - egohygiene
@@ -20,6 +20,24 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Explicit project owner preflight
+
+The project preflight adapter composes fixed read-only Aniflow observations over
+the existing pinned native runner. Installed source/preparation rows select one
+physical provider and descriptor; current source/request/report identities are
+rechecked. An explicit trusted-unconfined acknowledgement selects these bounded
+read effects. Ordinary readiness/preview stay nonlaunching; dependency/media
+approvals and acquisition/processing remain separate.
+
+Complete source/frame reports remain private pinned owner envelopes. The public
+summary carries bounded notes, declared target geometry and unavailable/blocked/
+pending-native states, never processing readiness. Resume observations consume
+the existing exact preparation/recipe/native remaining owner. Cache/pool and
+accepted-copy placement uncertainty remain visible. No domain geometry, media,
+checkpoint, acquisition or trust engine is copied into Flow. See proposed
+[ADR-0020](../governance/decisions/ADR-0020-frozen-managed-upscale-journey.md).
+
 
 ## Owner readiness authoring before installation
 

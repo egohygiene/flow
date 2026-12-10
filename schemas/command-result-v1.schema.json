@@ -98,7 +98,8 @@
         "upscale-readiness",
         "brew-register",
         "brew-registration-status",
-        "upscale-owner-request"
+        "upscale-owner-request",
+        "upscale-preflight"
       ]
     },
     "outcome": {

@@ -232,3 +232,16 @@ Actual pinned build/Mac/GPU/full-video/storage/recovery acceptance, unintegrated
 CPU/conversion work and all retained production scope remain in
 [Flow171](https://github.com/egohygiene/flow/issues/171). Final fresh-clone
 testing/audit and coordinated release owners remain Flow88 and Aniflow302.
+
+## Current cache/resume/target and one-command preflight drafts
+
+The [five-checkpoint continuation](../work/171/CACHE-RESUME-TARGET-20261210.md)
+adds managed-cache capacity, exact retained-run remaining demand, optional target
+selection and source-bound no-model bypass with actual native frame rechecks.
+The [project preflight guide](upscale-preflight.md) connects these through one
+explicit pinned-provider command. Its output must be a fresh private sibling
+of the reserved workspace. Ordinary readiness/preview still start no provider.
+Targets, cache/recovery and all intended-video results remain unqualified until
+the final test/operator pass. For an admitted target bypass, no spatial GPU
+probe is applicable; selected mandatory tools/import/assembly and RIFE still
+retain their own native acceptance.

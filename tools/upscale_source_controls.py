@@ -242,6 +242,16 @@ def run(args):
     require(source.read_bytes() == original and not (root / "project").exists()
             and not (root / "missing-installation").exists() and not (root / "missing-source.mp4").exists(),
             "owner export mutated protected or unavailable selections")
+    # Read-only preflight may execute only the selected owner/tool observations.
+    # These shims refuse every media scan, so a refused partial packet is expected.
+    session.invoke("preflight-missing-ack", [flow, "upscale-preflight", "--project", root / "project.json",
+        "--output-directory", root / "unacknowledged-preflight", "--format", "json"], "refused")
+    require(not (root / "unacknowledged-preflight").exists(), "preflight wrote before read-effect acknowledgement")
+    session.invoke("preflight-refuses-nonmedia", [flow, "upscale-preflight", "--project", root / "project.json",
+        "--output-directory", root / "refused-preflight", "--acknowledge-trusted-unconfined", "--format", "json"], "refused")
+    require(not (root / "refused-preflight/preflight.json").exists(), "failed source scan wrote a completed preflight")
+    require(source.read_bytes() == original and not (root / "unused-managed-cache").exists()
+            and not (root / "project").exists(), "preflight mutated source/cache or reserved media workspace")
     session.invoke("project-preview", [flow, "upscale-preview", "--project", root / "project.json", "--format", "json"])
     configured = session.invoke("project-prepare", [flow, "upscale-prepare", "--project", root / "project.json", "--format", "json"])["result"]
     dependency_plan = Path(configured["preparation_plan"]["value"])
