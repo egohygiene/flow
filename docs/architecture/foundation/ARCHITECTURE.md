@@ -931,3 +931,14 @@ private locations and deployment metadata stay in local preparation records.
 A thin provisional setup utility uses this library boundary without becoming
 the supported Flow orchestration CLI. Preparation never owns installation,
 service startup, runtime-native model verification or invocation authority.
+
+## Nonsecret AI configuration precedence
+
+The preparation owner resolves explicitly supplied base/user/project/recognized
+environment/invocation profile settings through a single pure typed resolver.
+Field origins and semantic layer/effective identities explain selection without
+including deployment paths/endpoints or credentials. Thin command delivery
+alone reads the allowlisted environment. Existing complete-profile validation,
+setup/doctor and exact preparation pin checks remain unchanged; configuration
+resolution grants no execution, installation or readiness.
+See [configuration](../../ai/configuration.md) and proposed ADR-0015.
