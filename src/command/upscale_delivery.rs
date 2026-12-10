@@ -16,6 +16,18 @@ fn pin(args:&Arguments,directory:&str,hash:&str)->Result<native::managed::Pin,Er
 }
 pub(super) fn execute(args:&Arguments,token:&dyn CancellationSignal)->Result<Option<Envelope>,Error>{
     let value=match args.command.as_str(){
+        "upscale-paths"=>{
+            let optional=|key:&str|if args.options.contains_key(key){path(args,key).map(Some)}else{Ok(None)};
+            let settings=upscale::paths::Settings{workspace:optional("--workspace")?,managed_cache_directory:optional("--managed-cache-directory")?,
+                config_directory:optional("--config-directory")?,state_directory:optional("--state-directory")?};
+            success(&args.command,upscale::paths::resolve(&path(args,"--project-directory")?,&text(args,"--project-id")?,&settings,&upscale::paths::environment())?,Outcome::Complete)?
+        },
+        "upscale-readiness"=>{
+            let project=upscale::Project::from_json_slice(&read_document(&path(args,"--project")?,262_144)?)?;
+            let report=upscale::readiness::observe(&project,token)?;
+            let outcome=if report.can_review_dependency_preparation{Outcome::Partial}else{Outcome::Unavailable};
+            success(&args.command,report,outcome)?
+        },
         "upscale-resolve"=>{
             let preset_path=path(args,"--preset")?;let selection_path=path(args,"--selection")?;
             let preset=read_document(&preset_path,262_144)?;let selection=read_document(&selection_path,262_144)?;
@@ -23,6 +35,7 @@ pub(super) fn execute(args:&Arguments,token:&dyn CancellationSignal)->Result<Opt
             let output=path(args,"--output")?;let workspace=native::path(&resolution.project.workspace)?;
             let mut protected=vec![preset_path.clone(),selection_path.clone(),workspace,
                 native::path(&resolution.project.video)?,native::path(&resolution.project.installation.root)?];
+            protected.extend(upscale::configuration(&resolution.project.aniflow_configuration)?);
             protected.extend(resolution.project.tool_directories.iter().map(native::path).collect::<Result<Vec<_>,_>>()?);
             for selected in protected {
                 if output.starts_with(&selected)||selected.starts_with(&output){return Err(error(Code::InvalidInput,"resolved project output overlaps selected input or reserved workspace"));}
