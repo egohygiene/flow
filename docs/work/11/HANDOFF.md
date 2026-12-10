@@ -2,8 +2,8 @@
 
 The new [review ledger](../71/UPSCALE-HOMEBREW-SPRINT-20261210.md) supersedes
 earlier dated next-step snapshots for current navigation. It records independent
-Aniflow307 →308 →309 →310 and Flow164 →165 →166 →167 →168 → the final
-source-control checkpoint. All are ordered drafts; no sprint merge or executed
+Aniflow307 →308 →309 →310 and Flow164 →165 →166 →167 →168 →169.
+The final source-control checkpoint is draft169. All are ordered drafts; no sprint merge or executed
 compiler/native/Homebrew/media qualification is claimed. Main was reobserved at
 Flowd459f6ef and Aniflow4a6f6399.
 

@@ -17,7 +17,7 @@ This is **draft source implementation**, not executed validation or a release.
 | 7 | flow [#167](https://github.com/egohygiene/flow/pull/167) | Mac prerequisites and deterministic XDG paths | `7ee6b4919f31` |
 | 8 | aniflow [#310](https://github.com/egohygiene/aniflow/pull/310) | Aniflow exact signed-bundle Homebrew adapter | `4ef47a1c7a23` |
 | 9 | flow [#168](https://github.com/egohygiene/flow/pull/168) | Flow Homebrew archives and retained suite registration | `e50e1eeb7583` |
-| 10 | This checkpoint | Bounded synthetic fault controls, unambiguous JSON, tasks and Mac walkthrough | Intentionally not self-embedded |
+| 10 | Flow [#169](https://github.com/egohygiene/flow/pull/169) | Bounded synthetic fault controls, unambiguous JSON, tasks and Mac walkthrough | Intentionally not self-embedded |
 
 Base main observations on2026-12-10:
 Flow `d459f6ef4bd918f63044433f825b7c9f2ab499ce`;

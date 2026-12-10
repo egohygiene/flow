@@ -31,7 +31,7 @@ explicit media approvals/current readback and a future reviewed Homebrew channel
 These are draft source interfaces. Compiler/tests/native/Mac/model/media/
 Homebrew/CI execution remains deferred, and no release/tap is published.
 The current open census is49 (Flow27, Renderflow6, Optiflow11, Aniflow5).
-Later dated snapshots below retain history rather than a live issue count.
+Older dated snapshots below retain history rather than a live issue count.
 Actual passionate native verification and final coordinated suite publication
 remain explicit owner gates.
 
