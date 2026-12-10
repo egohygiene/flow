@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://egohygiene.github.io/flow/schemas/upscale-preflight-request-v1.schema.json",
+  "$comment": "Explicit trusted-unconfined owner observation. No acquisition, inference or media approval; current pins/cross-path constraints remain Rust-owned.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project",
+    "output_directory",
+    "trusted_unconfined"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "flow.upscale-preflight-request/v1"
+    },
+    "project": {
+      "$ref": "upscale-project-v1.schema.json"
+    },
+    "output_directory": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "encoding",
+            "value"
+          ],
+          "properties": {
+            "encoding": {
+              "const": "utf8"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "encoding",
+            "base64"
+          ],
+          "properties": {
+            "encoding": {
+              "const": "unix_bytes"
+            },
+            "base64": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "trusted_unconfined": {
+      "const": true
+    },
+    "source_capture_bytes": {
+      "type": "integer",
+      "minimum": 8192,
+      "maximum": 268435456,
+      "default": 67108864
+    },
+    "resume": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "plan",
+            "native_run_directory"
+          ],
+          "properties": {
+            "plan": {
+              "$ref": "upscale-plan-v1.schema.json"
+            },
+            "native_run_directory": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "encoding",
+                    "value"
+                  ],
+                  "properties": {
+                    "encoding": {
+                      "const": "utf8"
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "encoding",
+                    "base64"
+                  ],
+                  "properties": {
+                    "encoding": {
+                      "const": "unix_bytes"
+                    },
+                    "base64": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

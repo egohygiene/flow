@@ -22,6 +22,34 @@ pub(super) fn execute(args:&Arguments,token:&dyn CancellationSignal)->Result<Opt
                 config_directory:optional("--config-directory")?,state_directory:optional("--state-directory")?};
             success(&args.command,upscale::paths::resolve(&path(args,"--project-directory")?,&text(args,"--project-id")?,&settings,&upscale::paths::environment())?,Outcome::Complete)?
         },
+        "upscale-preflight"=>{
+            let input=path(args,"--project")?;let raw=read_document(&input,262_144)?;
+            let project=upscale::Project::from_json_slice(&raw)?;
+            let root=path(args,"--output-directory")?;
+            if root.starts_with(&input)||input.starts_with(&root){
+                return Err(error(Code::InvalidInput,"preflight output overlaps project input"));
+            }
+            let resume=match(args.options.contains_key("--upscale-plan"),args.options.contains_key("--native-run-directory")){
+                (false,false)=>None,
+                (true,true)=>Some(upscale::preflight::Resume{
+                    plan:upscale::journey::Plan::from_json_slice(&read_document(&path(args,"--upscale-plan")?,16_777_216)?)?,
+                    native_run_directory:NativePath::from_path(&path(args,"--native-run-directory")?),
+                }),
+                _=>return Err(error(Code::Usage,"preflight resume requires both exact upscale plan and native run directory")),
+            };
+            let source_capture_bytes=match args.options.get("--source-capture-bytes"){
+                None=>67_108_864,
+                Some(value)=>value.to_str().and_then(|s|s.parse::<u64>().ok())
+                    .ok_or_else(||error(Code::Usage,"bounded source capture bytes required"))?,
+            };
+            let request=upscale::preflight::Request{schema_version:upscale::preflight::REQUEST_SCHEMA.into(),
+                project,output_directory:NativePath::from_path(&root),
+                trusted_unconfined:args.acknowledge_trusted_unconfined,source_capture_bytes,resume};
+            let report=upscale::preflight::observe(&request,token)?;
+            if read_document(&input,262_144)?!=raw{return Err(error(Code::StalePlan,"project file changed during preflight"));}
+            let outcome=if report.state=="pending_native_checks"{Outcome::Partial}else{Outcome::Unavailable};
+            success(&args.command,report,outcome)?
+        },
         "upscale-readiness"=>{
             let project=upscale::Project::from_json_slice(&read_document(&path(args,"--project")?,262_144)?)?;
             let report=upscale::readiness::observe(&project,token)?;
@@ -136,4 +164,20 @@ mod tests {
         assert!(parse_values(&["upscale-owner-request","--project","/project.json","--output","/owner.json","--acknowledge-trusted-unconfined"]).is_err());
     }
 
+}
+
+#[cfg(test)]
+mod preflight_arguments{
+    use super::*;
+    fn selected(values:&[&str])->Result<Arguments,Error>{parse(values.iter().map(OsString::from).collect())}
+    #[test]fn preflight_requires_output_and_accepts_only_its_selected_read_effect_acknowledgement(){
+        assert!(selected(&["upscale-preflight","--project","/project.json"]).is_err());
+        assert!(selected(&["upscale-preflight","--project","/project.json","--output-directory","/new",
+            "--acknowledge-trusted-unconfined"]).is_ok());
+        assert!(selected(&["upscale-readiness","--project","/project.json","--acknowledge-trusted-unconfined"]).is_err());
+        assert!(selected(&["upscale-preflight","--project","/project.json","--output-directory","/new",
+            "--allow-managed-download","true"]).is_err());
+        assert!(selected(&["upscale-preflight","--project","/project.json","--output-directory","/new",
+            "--acknowledge-unqualified-candidate"]).is_err());
+    }
 }

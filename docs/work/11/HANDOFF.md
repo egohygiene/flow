@@ -1,3 +1,24 @@
+## Managed cache/resume/target continuation — December10,2026
+
+Previous Aniflow319 →320 →321 →322 and Flow173 are merged in order.
+Observed source baselines: Aniflowe89d71fe and Flow98d6a56a.
+The [new five-checkpoint ledger](../171/CACHE-RESUME-TARGET-20261210.md) owns
+current navigation; dated snapshots below remain historical.
+
+Current drafts: Aniflow323 →324 →325 →326, then [Flow174](https://github.com/egohygiene/flow/pull/174).
+They add managed-cache capacity composition, accepted-checkpoint remaining
+storage, managed target selection and no-model source bypass with actual native
+frame rechecks, followed by explicit pinned-provider Flow project preflight.
+No compiler/native/model/media or release qualification is claimed.
+
+All builds/tests/fmt/lint/schema engines/native/GPU/Mac/host/CI/install/release
+work remains NOT RUN. CPU integration, physical/conditional storage limits and
+all other retained Flow171 A/B scope remain open. Final fresh-clone/operator
+testing, audit and polish roadmap remain after implementation in Flow88 before
+actual coordinated releases.
+
+---
+
 ## Flow171 P1–P4 source continuation — December10,2026
 
 The previous five drafts Aniflow315 →316 →317 →318, then Flow172, are merged.

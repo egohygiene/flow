@@ -24,8 +24,11 @@ fn selected_limit(value:&Value,field:&str,default:u64,zero_allowed:bool)->Option
 fn resource_checks(project:&Project)->Vec<Check>{
     let value=&project.aniflow_configuration;
     let scale=value.get("output_scale").and_then(Value::as_u64).unwrap_or(4);
-    let mut checks=vec![check("spatial_scale","pending_execution",&format!(
-        "selected {scale}x width and height ({}x pixels); source dimensions, complete native admission and GPU support remain unobserved; select output_scale=2 explicitly for 2x dimensions",scale*scale),None)];
+    let mut checks=vec![if value.get("upscale_target").is_some_and(|target|!target.is_null()){
+        check("spatial_scale","pending_execution",
+            "Explicit target policy selected; Aniflow owns oriented dimensions/exact-or-minimum/integer scale or source-bound bypass. Current source geometry is unobserved; no neural asset/device need is inferred.",None)
+    }else{check("spatial_scale","pending_execution",&format!(
+        "selected {scale}x width and height ({}x pixels); source dimensions, complete native admission and GPU support remain unobserved; select output_scale=2 explicitly for 2x dimensions",scale*scale),None)}];
     match selected_limit(value,"maximum_video_output_bytes",536_870_912,false) {
         Some(limit)=>checks.push(check("video_output_limit","pending_execution",&format!(
             "selected per-generated-video cap {limit} bytes; a lossless master may exceed it. Flow separately limits each output to {} bytes and selected outputs together to {} bytes. Review both policies using Aniflow source/storage inspection; actual encoded sizes are unknown",
@@ -95,7 +98,7 @@ pub fn observe(project:&Project,token:&dyn CancellationSignal)->Result<Report,Er
         if project.allow_download&&!offline{"explicit preparation may acquire only selected pinned assets after exact approval; no acquisition has occurred"}
         else{"transport is not permitted by this selection; complete exact managed/manual assets must already be available"},None));
     checks.push(check("native_runtime","pending_execution",
-        "curated managed Upscayl Mac objectives: arm64 macOS14+, Intel macOS13+; selected Vulkan/MoltenVK runtime, GPU and tile require actual qualification; a tiny probe is not full-video qualification and no CPU backend is integrated",None));
+        "When neural work is selected, curated Upscayl Mac objectives are arm64 macOS14+, Intel macOS13+; Vulkan/MoltenVK, GPU/tile and workload require native qualification. An observed target bypass needs no spatial GPU; no CPU backend is integrated",None));
     checks.push(check("media_and_storage","pending_execution",
         "Aniflow owns stream selection, decoded timing/audio, geometry, working-byte/free-space admission and output bounds; declarations are not available disk/RAM or a reservation",None));
     checks.push(check("owner_settings","pending_execution",

@@ -343,3 +343,20 @@ mod tests {
 #[cfg(test)]
 #[path="managed_controls.rs"]
 mod controls;
+
+/// Project preflight reuses current owner readback and the exact retained input;
+/// callers cannot substitute a new project selection for a retained preparation.
+pub(crate) fn owner_packet_for_preflight(pin:&Pin,expected_owner:&Value,token:&dyn CancellationSignal)
+    ->Result<(PathBuf,String),Error>{
+    read_status(pin,Instant::now(),token)?;
+    let root=path(&pin.directory)?;
+    let bytes=command::read_document(&root.join("receipt.json"),MAX_DOCUMENT)?;
+    if release_cohort::sha256(&bytes)!=pin.receipt_sha256{return Err(error(Code::StalePlan,"preparation marker changed"));}
+    let receipt:Receipt=command::strict_json::decode(&bytes,16_777_216)?;
+    let owner:Value=command::strict_json::decode(&command::read_document(&path(&receipt.plan.owner_request.path)?,262_144)?,262_144)?;
+    if owner!=*expected_owner{return Err(error(Code::StalePlan,"project selection differs from the retained preparation"));}
+    let sha=receipt.owner["artifact"]["receipt_sha256"].as_str()
+        .filter(|sha|release_cohort::is_digest(sha)).ok_or_else(||error(Code::ProviderRefused,"exact owner marker missing"))?;
+    receipt.plan.require_current(token)?;
+    Ok((packet_root(&receipt.plan)?,sha.into()))
+}
