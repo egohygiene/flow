@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.58.0
+version: 0.58.1
 status: draft
 owners:
   - egohygiene
@@ -34,7 +34,9 @@ binaries. It creates one fresh private fixture workspace, uses fake nonmedia
 source/tool/model bytes, disables all acquisition, captures bounded direct argv
 with deadlines and observes stale source/model/configuration, extra packet
 members, wrong receipt and mismatched approval refusals. It never invokes
-FFmpeg/inference or treats synthetic status as native qualification. Compiler,
+real FFmpeg/inference or treats synthetic status as native qualification.
+Its version-only synthetic shims satisfy the explicit prerequisite protocol
+while refusing source/filter/decode/encode calls. Compiler,
 controls and actual native/platform/media/release checks remain deferred.
 Operator navigation is in the [sprint ledger](../../work/71/UPSCALE-HOMEBREW-SPRINT-20261210.md).
 
@@ -57,6 +59,16 @@ copies and current receipt readback. Running the retained installed Flow binary
 keeps both registered tools outside later Homebrew keg cleanup. Changed tools,
 contracts or cohort require another installation/project/approval; caches and
 private project runs retain their separate owners.
+
+## Resource-policy diagnostics and owner observations
+
+Flow readiness displays selected dimensional scale, per-video and per-frame
+limits alongside its own output collection policy. Invalid numeric declarations
+are blocked; well-shaped limits remain pending native observations. It never
+copies source/storage/GPU algorithms or converts a cap into a measured cost.
+Actual version and source/storage inspection remain explicit Aniflow commands,
+with byte-bound private requests handed across the independent CLI boundary.
+No new provider execution is added to Flow readiness or configuration preview.
 
 ## Read-only upscale readiness and explicit path resolution
 

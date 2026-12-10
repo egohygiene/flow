@@ -35,7 +35,7 @@
     },
     "ffmpeg": "/REPLACE_WITH_VERIFIED_FFMPEG_8_0_1/bin/ffmpeg",
     "ffprobe": "/REPLACE_WITH_VERIFIED_FFMPEG_8_0_1/bin/ffprobe",
-    "output_scale": 4,
+    "output_scale": 2,
     "interpolation": null,
     "delivery_crf": 18,
     "preset": "slow"

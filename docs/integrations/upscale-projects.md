@@ -13,8 +13,9 @@ workspace. An installation location or descriptor by itself does not establish
 native support or a published release. Explicit FFmpeg/ffprobe must satisfy
 Aniflow's exact8.0.1 owner requirement. Model/cache selection remains Aniflow's.
 
-The managed owner configuration is inline. Output scale defaults to4 and accepts
-2–4; CRF defaults to18 and the selected encoding preset defaults to slow.
+The managed owner configuration is inline. Its generic output-scale default is4
+and accepts2–4; the current Passionate template explicitly selects2 for an
+initial upscale. CRF defaults to18 and the encoding preset defaults to slow.
 Upscale-only v1 keeps interpolation null. Select source video/audio stream
 indices explicitly; the template's0/1 is only an example. Use the owner's
 no-audio/discard selection when appropriate, rather than assuming every file

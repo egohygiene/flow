@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Explicit synthetic source-contract checks with already-built Flow and Aniflow.
 
-No real media, inference, FFmpeg probe, model download, brew or publication.
+No real media, inference, real FFmpeg probe, model download, brew or publication.
+Only synthetic version-banner shims may execute during dependency preparation.
 Every fixture file is created below one fresh private directory. Real executables
 are supplied explicitly; their source revisions are operator declarations.
 This file is authored for a later authorized session and has not been run here.
@@ -189,9 +190,16 @@ def run(args):
     installation_sha = installed["receipt_sha256"]
     manual = root / "manual-models"
     manual.mkdir(mode=0o700)
-    for name in ["ffmpeg", "ffprobe", "upscayl-bin", "realesr-animevideov3-x4.param", "realesr-animevideov3-x4.bin"]:
+    for name in ["ffmpeg", "ffprobe"]:
+        # Only the exact early prerequisite protocol is admitted. Any source,
+        # filter, decode or encode invocation fails; these are not FFmpeg.
+        script = ("#!/bin/sh\n"
+                  '[ "$#" -eq 1 ] && [ "$1" = -version ] || exit 19\n'
+                  f"printf '%s\\n' '{name} version 8.0.1'\n")
+        put(manual / name, script.encode(), 0o700)
+    for name in ["upscayl-bin", "realesr-animevideov3-x4.param", "realesr-animevideov3-x4.bin"]:
         put(manual / name, ("synthetic fixture " + name + "; never executed").encode(),
-            0o700 if name in {"ffmpeg", "ffprobe", "upscayl-bin"} else 0o600)
+            0o700 if name == "upscayl-bin" else 0o600)
     source = root / "synthetic source 曲.mp4"
     original = b"synthetic source identity only; not decodable video"
     put(source, original)

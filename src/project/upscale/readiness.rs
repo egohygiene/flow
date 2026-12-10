@@ -12,6 +12,49 @@ pub struct Report {
 fn check(id:&str,state:&str,detail:&str,file:Option<FilePin>)->Check{
     Check{id:id.into(),state:state.into(),detail:detail.into(),file}
 }
+
+fn selected_limit(value:&Value,field:&str,default:u64,zero_allowed:bool)->Option<u64>{
+    match value.get(field) {
+        None=>Some(default),
+        Some(value)=>value.as_u64().filter(|number|zero_allowed||*number>0),
+    }
+}
+/// Display overlapping owner/Flow policies without observing media or duplicating
+/// the complete native validator. Pending observations never become readiness.
+fn resource_checks(project:&Project)->Vec<Check>{
+    let value=&project.aniflow_configuration;
+    let scale=value.get("output_scale").and_then(Value::as_u64).unwrap_or(4);
+    let mut checks=vec![check("spatial_scale","pending_execution",&format!(
+        "selected {scale}x width and height ({}x pixels); source dimensions, complete native admission and GPU support remain unobserved; select output_scale=2 explicitly for 2x dimensions",scale*scale),None)];
+    match selected_limit(value,"maximum_video_output_bytes",536_870_912,false) {
+        Some(limit)=>checks.push(check("video_output_limit","pending_execution",&format!(
+            "selected per-generated-video cap {limit} bytes; a lossless master may exceed it. Flow separately limits each output to {} bytes and selected outputs together to {} bytes. Review both policies using Aniflow source/storage inspection; actual encoded sizes are unknown",
+            project.limits.max_output_bytes,project.limits.max_total_output_bytes),None)),
+        None=>checks.push(check("video_output_limit","blocked",
+            "maximum_video_output_bytes must be a positive unsigned integer; complete finite range/admission remains Aniflow-owned",None)),
+    }
+    let fields=[
+        ("maximum_source_bytes",1_073_741_824,false),
+        ("maximum_input_frame_bytes",67_108_864,false),
+        ("maximum_output_frame_bytes",67_108_864,false),
+        ("maximum_output_pixels",134_217_728,false),
+        ("maximum_frames",100_000,false),
+        ("maximum_total_frame_bytes",274_877_906_944,false),
+        ("maximum_working_bytes",274_877_906_944,false),
+        ("minimum_free_bytes",67_108_864,true),
+    ];
+    let selected:Option<Vec<_>>=fields.into_iter().map(|(field,default,zero_allowed)|
+        selected_limit(value,field,default,zero_allowed).map(|number|format!("{field}={number}"))).collect();
+    checks.push(match selected {
+        Some(selected)=>check("frame_and_workspace_limits","pending_execution",&format!(
+            "{}. These are policies, not observed sizes/free space or reservations. Complete owner bounds, native frame/codec/GPU admission and independent cache/retry occupancy still require Aniflow.",
+            selected.join("; ")),None),
+        None=>check("frame_and_workspace_limits","blocked",
+            "source/frame/pixel/count/work limits must be unsigned integers, positive except minimum_free_bytes; complete finite bounds remain Aniflow-owned",None),
+    });
+    checks
+}
+
 pub fn observe(project:&Project,token:&dyn CancellationSignal)->Result<Report,Error>{
     project.validate()?;cancelled(token)?;let mut checks=vec![];
     let host=native::host_target();
@@ -26,14 +69,15 @@ pub fn observe(project:&Project,token:&dyn CancellationSignal)->Result<Report,Er
         let selected=absolute_value(&project.aniflow_configuration[role])?;
         let observed=FilePin::observe(&NativePath::from_path(&selected),536_870_912,token);
         checks.push(match observed {
-            Ok(pin)=>check(role,"observed","local bytes observed only; exact8.0.1 identity/capabilities and runtime behavior still require the Aniflow native owner",Some(pin)),
+            Ok(pin)=>check(role,"observed","local bytes observed only; use Aniflow prepare-source doctor for exact8.0.1 banners before acquisition; codecs/filters/GPU and media still require native admission",Some(pin)),
             Err(e) if e.code==Code::Cancelled=>return Err(e),
             Err(_)=>check(role,"blocked","select an existing bounded regular canonical file; a current Homebrew ffmpeg formula does not guarantee exact8.0.1",None),
         });
     }
+    checks.extend(resource_checks(project));
     if let Ok(source)=FilePin::observe(&project.video,project.limits.max_input_bytes,token){
-        let configured=project.aniflow_configuration.get("maximum_source_bytes").and_then(Value::as_u64).unwrap_or(1_073_741_824);
-        checks.push(check("source_byte_limit",if source.byte_count<=configured{"observed"}else{"blocked"},
+        let configured=selected_limit(&project.aniflow_configuration,"maximum_source_bytes",1_073_741_824,false);
+        checks.push(check("source_byte_limit",if configured.is_some_and(|limit|source.byte_count<=limit){"observed"}else{"blocked"},
             "compares selected file size with the owner-declared limit only; no geometry/stream/timing probe",Some(source)));
     }else{cancelled(token)?;}
     let tools=&project.aniflow_configuration["tools"];
@@ -51,4 +95,50 @@ pub fn observe(project:&Project,token:&dyn CancellationSignal)->Result<Report,Er
     Ok(Report{schema_version:"flow.upscale-readiness/v1".into(),project_sha256:hash(project)?,host_target:host.map(str::to_owned),
         checks,can_review_dependency_preparation,ready_to_process:false,native_qualified:false,provider_invoked:false,
         media_inspected:false,selected_download:project.allow_download,cache_written:false})
+}
+
+#[cfg(test)]
+mod resource_policy_tests {
+    use super::*;
+    fn project()->Project{
+        let path=|value:&str|NativePath::from_path(std::path::Path::new(value));
+        Project{
+            schema_version:"flow.upscale-project/v1".into(),project_id:"synthetic-resource-advice".into(),
+            installation:Installation{root:path("/missing-installation"),receipt_sha256:"a".repeat(64)},
+            video:path("/missing-source.mp4"),workspace:path("/project/.cache/flow/pilot"),
+            aniflow_configuration:json!({"schema":"aniflow.managed-music-video/v1",
+                "tools":{"cache_directory":"/missing-cache"},"ffmpeg":"/missing-tools/ffmpeg","ffprobe":"/missing-tools/ffprobe"}),
+            allow_download:false,tool_directories:vec![],limits:native::Limits::default(),
+            rows:Rows{source:None,preparation:None},
+        }
+    }
+    #[test]
+    fn default_scale_and_video_cap_stay_pending_without_any_files(){
+        let checks=resource_checks(&project());
+        assert_eq!(checks.len(),3);
+        assert!(checks.iter().all(|check|check.state=="pending_execution"&&check.file.is_none()));
+        assert!(checks[0].detail.contains("4x width and height (16x pixels)"));
+        assert!(checks[1].detail.contains("536870912"));
+    }
+    #[test]
+    fn explicit_limits_are_reported_without_changing_owner_settings(){
+        let mut selected=project();
+        selected.aniflow_configuration["output_scale"]=json!(2);
+        selected.aniflow_configuration["maximum_video_output_bytes"]=json!(8_589_934_592_u64);
+        selected.aniflow_configuration["maximum_output_pixels"]=json!(8_294_400);
+        let before=serde_json::to_vec(&selected.aniflow_configuration).unwrap();
+        let checks=resource_checks(&selected);
+        assert!(checks[0].detail.contains("2x width and height (4x pixels)"));
+        assert!(checks[1].detail.contains("8589934592"));
+        assert!(checks[2].detail.contains("maximum_output_pixels=8294400"));
+        assert_eq!(before,serde_json::to_vec(&selected.aniflow_configuration).unwrap());
+    }
+    #[test]
+    fn malformed_or_zero_limits_do_not_appear_ready(){
+        let mut selected=project();
+        selected.aniflow_configuration["maximum_video_output_bytes"]=json!(0);
+        selected.aniflow_configuration["maximum_working_bytes"]=json!("unlimited");
+        let checks=resource_checks(&selected);
+        assert_eq!(checks[1].state,"blocked");assert_eq!(checks[2].state,"blocked");
+    }
 }

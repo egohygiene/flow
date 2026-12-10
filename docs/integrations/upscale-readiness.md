@@ -49,3 +49,18 @@ The run workspace must stay separate from managed cache/config/state, originals
 and installed tools. Preparing the project requires an existing canonical
 workspace parent. Source/model byte limits are not available disk/RAM or a
 reservation. Keep generated private working records out of Git and public Pages.
+
+## Selected resource policies and later owner observations
+
+Readiness now shows selected dimensional scale (4x means 16x pixels), per-video
+cap and per-frame/pixel/frame-set/work limits. It also displays Flow's independent
+per-output and total-output ceilings. Malformed or zero positive-only limits
+are blockers; well-shaped declarations remain pending execution. No finite
+range/codec/GPU/disk or output-size qualification is inferred.
+
+The current Aniflow usability drafts add explicit `video prepare-source doctor`
+and `inspect` commands using the same private owner request. Doctor observes
+exact tool banners; inspection uses native read-only source/storage observation
+and advisory arithmetic. Flow readiness itself remains free of provider launch.
+See the [updated walkthrough](passionate-mac-walkthrough.md) for exact scope and
+the draft requirement. The new synthetic controls are authored, NOT RUN.
