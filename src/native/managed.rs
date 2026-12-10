@@ -20,7 +20,7 @@ pub struct Request {
 impl Request {
     pub fn from_json_slice(bytes:&[u8])->Result<Self,Error>{
         if bytes.len()>262_144{return Err(error(Code::InvalidInput,"managed preparation request bound"));}
-        let value:Self=serde_json::from_slice(bytes).map_err(|_|error(Code::InvalidInput,"closed managed preparation request required"))?;
+        let value:Self=command::strict_json::decode(bytes,262_144)?;
         value.validate()?;Ok(value)
     }
     pub fn validate(&self)->Result<(),Error>{
@@ -57,7 +57,7 @@ pub struct Plan {
 impl Plan {
     pub fn from_json_slice(bytes:&[u8])->Result<Self,Error>{
         if bytes.len() as u64>MAX_DOCUMENT{return Err(error(Code::InvalidInput,"managed plan bound"));}
-        let value:Self=serde_json::from_slice(bytes).map_err(|_|error(Code::InvalidInput,"closed managed plan required"))?;
+        let value:Self=command::strict_json::decode(bytes,16_777_216)?;
         value.validate()?;Ok(value)
     }
     pub fn validate(&self)->Result<(),Error>{
@@ -109,7 +109,7 @@ fn absolute_string(value:&Value)->Result<PathBuf,Error>{
 }
 fn owner_selection(request:&Request)->Result<bool,Error>{
     let bytes=command::read_document(&path(&request.owner_request)?,262_144)?;
-    let owner:Value=serde_json::from_slice(&bytes).map_err(|_|error(Code::InvalidInput,"Aniflow preparation JSON required"))?;
+    let owner:Value=command::strict_json::decode(&bytes,262_144)?;
     if owner["schema"]!="aniflow.managed-source-preparation-request/v1"
         ||owner["configuration"]["schema"]!="aniflow.managed-music-video/v1"
         ||absolute_string(&owner["source_video"])?!=path(&request.source)?
@@ -271,7 +271,7 @@ fn read_status(pin:&Pin,started:Instant,token:&dyn CancellationSignal)->Result<S
     let root=path(&pin.directory)?;directory(&root)?;
     let bytes=command::read_document(&root.join("receipt.json"),MAX_DOCUMENT)?;
     if release_cohort::sha256(&bytes)!=pin.receipt_sha256{return Err(error(Code::StalePlan,"Flow preparation receipt changed"));}
-    let receipt:Receipt=serde_json::from_slice(&bytes).map_err(|_|error(Code::RecoveryRequired,"retained managed preparation receipt malformed"))?;
+    let receipt:Receipt=command::strict_json::decode(&bytes,16_777_216).map_err(|_|error(Code::RecoveryRequired,"retained managed preparation receipt malformed"))?;
     receipt.plan.require_current(token)?;receipt.approval.validate(&receipt.plan)?;
     if receipt.schema_version!="flow.managed-source-preparation-receipt/v1"||path(&receipt.plan.request.workspace)?!=root {
         return Err(error(Code::StalePlan,"Flow preparation receipt scope differs"));
@@ -339,3 +339,7 @@ mod tests {
         assert!(super::super::Request::from_json_slice(br#"{"schema_version":"flow.managed-source-preparation-request/v1"}"#).is_err());
     }
 }
+
+#[cfg(test)]
+#[path="managed_controls.rs"]
+mod controls;

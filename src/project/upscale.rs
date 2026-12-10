@@ -63,7 +63,7 @@ pub(crate) fn configuration(value:&Value)->Result<Vec<std::path::PathBuf>,Error>
 impl Project {
     pub fn from_json_slice(raw:&[u8])->Result<Self,Error>{
         if raw.len()>262_144{return Err(error(Code::InvalidInput,"upscale project exceeds256KiB"));}
-        let value:Self=serde_json::from_slice(raw).map_err(|_|error(Code::InvalidInput,"closed upscale-only project required"))?;
+        let value:Self=command::strict_json::decode(raw,262_144)?;
         value.validate()?;Ok(value)
     }
     pub fn validate(&self)->Result<(),Error>{
@@ -108,8 +108,8 @@ pub struct Resolution {
 }
 pub fn resolve(preset_bytes:&[u8],selection_bytes:&[u8])->Result<Resolution,Error>{
     if preset_bytes.len()>262_144||selection_bytes.len()>262_144{return Err(error(Code::InvalidInput,"upscale preset/selection bound"));}
-    let preset:Preset=serde_json::from_slice(preset_bytes).map_err(|_|error(Code::InvalidInput,"closed upscale preset required"))?;
-    let selection:Selection=serde_json::from_slice(selection_bytes).map_err(|_|error(Code::InvalidInput,"closed upscale selection required"))?;
+    let preset:Preset=command::strict_json::decode(preset_bytes,262_144)?;
+    let selection:Selection=command::strict_json::decode(selection_bytes,262_144)?;
     if preset.schema_version!="flow.upscale-project-preset/v1"||selection.schema_version!="flow.upscale-project-selection/v1"{
         return Err(error(Code::InvalidInput,"upscale preset/selection family mismatch"));
     }
@@ -192,7 +192,7 @@ pub fn status(workspace:&NativePath,record_sha256:&str,token:&dyn CancellationSi
     if !release_cohort::is_digest(record_sha256){return Err(error(Code::InvalidInput,"exact upscale record digest required"));}
     let root=native::path(workspace)?;let raw=command::read_document(&root.join("record.json"),16_777_216)?;
     if release_cohort::sha256(&raw)!=record_sha256{return Err(error(Code::StalePlan,"upscale record changed"));}
-    let record:Record=serde_json::from_slice(&raw).map_err(|_|error(Code::RecoveryRequired,"upscale record malformed"))?;
+    let record:Record=command::strict_json::decode(&raw,16_777_216).map_err(|_|error(Code::RecoveryRequired,"upscale record malformed"))?;
     record.project.validate()?;
     if record.schema_version!=RECORD_SCHEMA||record.project.workspace!=*workspace||hash(&record.project)?!=record.project_sha256
         ||native::path(&record.owner_request.path)?!=root.join("owner-request.json")

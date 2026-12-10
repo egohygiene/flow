@@ -10,3 +10,6 @@ dist/
 
 # Private cache owned by the selected local act launcher.
 /.cache/realm/local-ci/
+
+# Private upscale configuration, preparation, controls and retained media work.
+/.cache/flow/

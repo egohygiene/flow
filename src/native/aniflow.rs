@@ -63,7 +63,7 @@ pub(super) fn decode_capture(
         result: Option<Value>,
         error: Option<Value>,
     }
-    let envelope: Envelope = serde_json::from_slice(&captured.stdout).map_err(|_| {
+    let envelope: Envelope = command::strict_json::decode(&captured.stdout, 16_777_216).map_err(|_| {
         error(
             Code::ProviderRefused,
             "Aniflow native envelope is malformed",

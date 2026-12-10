@@ -1,0 +1,24 @@
+{
+  "schema_version": "flow.provider-schema-snapshot/v1",
+  "owner": "egohygiene/aniflow",
+  "source_revision": "4ef47a1c7a23e9b560db2558810011ad1f4347e4",
+  "source_state": "draft_source_not_publication",
+  "resources": [
+    {
+      "id": "https://github.com/egohygiene/aniflow/docs/contracts/managed-source-settings-v1.schema.json",
+      "path": "schemas/provider-snapshots/aniflow/managed-source-settings-v1.schema.json",
+      "source_path": "docs/contracts/managed-source-settings-v1.schema.json",
+      "git_blob_sha": "2d7c50672bdeaaa1b7d5a7b41fbde43e1562919e",
+      "payload_family": "aniflow.managed-music-video/v1"
+    },
+    {
+      "id": "https://github.com/egohygiene/aniflow/docs/contracts/temporal-inspection-v1.schema.json",
+      "path": "schemas/provider-snapshots/aniflow/temporal-inspection-v1.schema.json",
+      "source_path": "docs/contracts/temporal-inspection-v1.schema.json",
+      "git_blob_sha": "772846b35e8dae5abb3004859b140f712dcd3525",
+      "payload_family": "aniflow.temporal-inspection/v1"
+    }
+  ],
+  "scope": "offline schema registry resources; no sibling Rust or runtime validator dependency; Aniflow remains the complete domain/admission owner",
+  "schema_execution": "not_run"
+}

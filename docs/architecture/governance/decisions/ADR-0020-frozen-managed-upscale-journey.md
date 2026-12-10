@@ -77,3 +77,12 @@ both Flow and Aniflow; projects use the installed Flow binary and receipt. This
 protects the copies from Homebrew keg cleanup without granting cleanup authority
 over managed assets or prior runs. Native/candidate/released approval owners
 remain separate. This elaboration does not ratify the proposed ADR.
+
+## Source controls and parser boundary
+
+New upscale/configuration/approval/registration readers reject duplicate keys
+before normalizing opaque owner settings. Synthetic controls exercise current
+file and effect boundaries without using real media, invoking FFmpeg/inference
+or acquiring models. Those authored/executed synthetic facts, actual native
+qualification and real publication are distinct evidence classes. This source
+checkpoint does not ratify the proposed ADR or establish a passing test.
