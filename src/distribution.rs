@@ -16,6 +16,7 @@ use std::{
     path::{Path, PathBuf},
     time::Instant,
 };
+pub mod homebrew;
 pub const REQUEST_SCHEMA: &str = "flow.suite-install-request/v1";
 const RECEIPT: &str = "installation.json";
 const MAX_FILE: u64 = 536_870_912;

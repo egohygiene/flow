@@ -12,6 +12,12 @@ pub(super) fn execute(
     token: &dyn CancellationSignal,
 ) -> Result<Option<Envelope>, Error> {
     let value = match args.command.as_str() {
+        "brew-register" => {
+            let request=distribution::homebrew::Registration::from_json_slice(&read_document(&path(args,"--request")?,131_072)?)?;
+            success(&args.command,distribution::homebrew::prepare(&request,token)?,Outcome::Complete)?
+        }
+        "brew-registration-status" => success(&args.command,distribution::homebrew::status(
+            &NativePath::from_path(&path(args,"--directory")?),text(args,"--receipt-sha256")?,token)?,Outcome::Complete)?,
         "suite-install" => {
             let request = if args.options.contains_key("--request") {
                 distribution::Request::from_json_slice(&read_document(

@@ -55,3 +55,16 @@ package tasks, tests/compiler/dependencies/validators/CLI/SDK/CI and publication
 were not run. #54/#71/#72 remain open. Flow #88 stays last with its original ledger
 unchanged; known alignment cancellation/start-marker failure remains unresolved,
 cause unproven. ADRs remain proposed.
+
+## Source Homebrew adapter and registration
+
+A repository-owned adapter now derives formula archives from exact verified
+owned Flow packages. It leaves those packages unchanged and establishes no
+publisher trust, actual publication or native qualification. Product
+`brew-register` freezes selected installed Homebrew file identities into the
+existing candidate suite-copy request; it does not create another installer.
+See [the complete handoff](integrations/homebrew-upscale.md).
+
+The source implementation remains uncompiled/unexecuted. All release, Python,
+Ruby, Homebrew, signature, schema, native/Mac/media/model and CI checks are
+**NOT RUN**. Final tap/asset publication remains in #78/#88 with the suite release.

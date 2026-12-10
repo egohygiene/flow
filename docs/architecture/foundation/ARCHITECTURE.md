@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.56.0
+version: 0.57.0
 status: draft
 owners:
   - egohygiene
@@ -20,6 +20,26 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Homebrew artifact and suite-copy handoff
+
+The repository-owned Homebrew generator consumes exact existing Flow package
+manifests and unchanged owned package verification. It derives new normalized
+native formula archives and an adapter record without editing the original
+packages, downloading, building or publishing. Archive/tag/source/checksum
+identity remains explicit; package byte verification does not authenticate a
+publisher or establish native qualification.
+
+The thin `distribution::homebrew` source owner freezes explicitly selected
+Homebrew prefix resolution to physical executable/descriptor/license bytes and
+exact adapter pins. It writes a source-candidate cohort and ordinary
+suite-install request, with source and managed-preparation rows sharing one
+Aniflow artifact. It grants no installation or media authority. The existing
+suite installer performs explicit candidate acknowledgement, bounded private
+copies and current receipt readback. Running the retained installed Flow binary
+keeps both registered tools outside later Homebrew keg cleanup. Changed tools,
+contracts or cohort require another installation/project/approval; caches and
+private project runs retain their separate owners.
 
 ## Read-only upscale readiness and explicit path resolution
 
