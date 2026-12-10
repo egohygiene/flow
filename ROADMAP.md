@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-roadmap
 title: Flow Roadmap
 kind: architecture-document
-version: 1.3.12
+version: 1.3.13
 status: draft
 owners:
   - egohygiene
@@ -764,3 +764,12 @@ immutable released consumer and explicit hardware/model proofs remain open;
 no source, native, provider, model or CI checks ran. #88 stays the final deep
 acceptance owner, scheduled last. This checkpoint does not accept any ADR,
 adopt Identity, enable AI or authorize inference, release or publication.
+
+## First-group source checkpoint — December10,2026
+
+The requested12-owner source sprint is saved in ordered drafts with a
+[complete current ledger](docs/work/FIRST-GROUP-20261210.md). It adds concrete
+preparation/LUT/signing/Docling/SVG/explanation changes and maps already-existing
+Sonic/viewport source. Original owner criteria remain open where source,
+private inspection, execution or selection is incomplete. Final qualification
+and coordinated tags/releases retain their existing end-of-roadmap order.
