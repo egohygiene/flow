@@ -24,8 +24,8 @@ includes flow.rb, exact adapter metadata and SHA256SUMS. There are no downloads,
 builds, signatures, Homebrew commands or publication. Review/publish the new
 archive subjects through the existing final release gates.
 
-Aniflow's separate adapter in draft310 requires its existing verified signed
-bundle. Both formulas install only their exact archives and retained contracts;
+Aniflow's separate adapter, merged in PR310, requires its existing verified
+signed bundle. Both formulas install only their exact archives and retained contracts;
 neither fetches models, selects a moving FFmpeg dependency or deletes user
 caches/runs. Future Homebrew tests read the compiled contract only.
 
