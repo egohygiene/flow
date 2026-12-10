@@ -1,5 +1,7 @@
 # Optional AI integration inventory
 
+Current source reconciliation: [December10 consumer handoff](../work/80/CONSUMER-CLOSEOUT-20261210.md). The dated absence/release observations below remain historical; current domain consumers exist, while released Flow summary interoperability and actual runtime qualification remain unfinished.
+
 Source continuation: [main command setup delivery](cli.md) exposes the existing
 selected-file preparation/doctor/readback owner without invoking a runtime.
 The dated inventory below remains historical; source delivery is not release,
