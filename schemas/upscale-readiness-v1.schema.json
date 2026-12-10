@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://egohygiene.github.io/flow/schemas/upscale-readiness-v1.schema.json",
+  "$comment": "Read-only declaration/file diagnostics or pure path resolution. No native/media/provider/installation validation is implied.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_sha256",
+    "host_target",
+    "checks",
+    "can_review_dependency_preparation",
+    "ready_to_process",
+    "native_qualified",
+    "provider_invoked",
+    "media_inspected",
+    "selected_download",
+    "cache_written"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "flow.upscale-readiness/v1"
+    },
+    "project_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "host_target": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "state",
+          "detail",
+          "file"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "observed",
+              "blocked",
+              "pending_execution"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "sha256",
+                  "byte_count"
+                ],
+                "properties": {
+                  "path": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "encoding",
+                          "value"
+                        ],
+                        "properties": {
+                          "encoding": {
+                            "const": "utf8"
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "encoding",
+                          "base64"
+                        ],
+                        "properties": {
+                          "encoding": {
+                            "const": "unix_bytes"
+                          },
+                          "base64": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "byte_count": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "can_review_dependency_preparation": {
+      "type": "boolean"
+    },
+    "ready_to_process": {
+      "const": false
+    },
+    "native_qualified": {
+      "const": false
+    },
+    "provider_invoked": {
+      "const": false
+    },
+    "media_inspected": {
+      "const": false
+    },
+    "selected_download": {
+      "type": "boolean"
+    },
+    "cache_written": {
+      "const": false
+    }
+  }
+}

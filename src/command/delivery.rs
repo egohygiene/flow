@@ -34,6 +34,8 @@ mod released_pilot_delivery;
 #[path = "static_project_delivery.rs"]
 mod static_project_delivery;
 pub const COMMANDS: &[&str] = &[
+    "upscale-paths",
+    "upscale-readiness",
     "upscale-resolve",
     "upscale-preview",
     "upscale-prepare",
@@ -231,6 +233,8 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             continue;
         }
         let allowed: &[&str] = match command.as_str() {
+            "upscale-paths" => &["--project-directory","--project-id","--workspace","--managed-cache-directory","--config-directory","--state-directory"],
+            "upscale-readiness" => &["--project"],
             "upscale-resolve" => &["--preset","--selection","--output"],
             "upscale-preview" | "upscale-prepare" => &["--project"],
             "upscale-project-status" => &["--workspace","--record-sha256"],
@@ -442,6 +446,8 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
         }
     }
     let required: &[&str] = match command.as_str() {
+        "upscale-paths" => &["--project-directory","--project-id"],
+        "upscale-readiness" => &["--project"],
             "upscale-resolve" => &["--preset","--selection","--output"],
             "upscale-preview" | "upscale-prepare" => &["--project"],
             "upscale-project-status" => &["--workspace","--record-sha256"],

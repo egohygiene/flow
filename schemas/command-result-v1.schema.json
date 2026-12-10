@@ -93,7 +93,9 @@
         "publication-project-prepare",
         "publication-project-catalog",
         "publication-project-status",
-        "project-resolve"
+        "project-resolve",
+        "upscale-paths",
+        "upscale-readiness"
       ]
     },
     "outcome": {

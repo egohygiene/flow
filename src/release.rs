@@ -11,6 +11,8 @@ pub fn describe() -> Value {
         "released_optiflow_version":crate::optiflow::PROVIDER_VERSION,
         "managed_source_preparation_profile":crate::native::managed::PROFILE,
         "contracts":[
+            pin("flow.upscale-readiness/v1",include_bytes!("../schemas/upscale-readiness-v1.schema.json")),
+            pin("flow.upscale-path-resolution/v1",include_bytes!("../schemas/upscale-path-resolution-v1.schema.json")),
             pin("flow.upscale-plan/v1",include_bytes!("../schemas/upscale-plan-v1.schema.json")),
             pin("flow.upscale-approval/v1",include_bytes!("../schemas/upscale-approval-v1.schema.json")),
             pin("flow.managed-source-preparation-approval/v1",include_bytes!("../schemas/managed-source-preparation-approval-v1.schema.json")),

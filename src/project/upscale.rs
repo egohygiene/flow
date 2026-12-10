@@ -2,6 +2,8 @@
 //! Publishing project v1 still requires its supplied manual SRT.
 use super::*;
 pub mod journey;
+pub mod readiness;
+pub mod paths;
 const PROJECT_SCHEMA:&str="flow.upscale-project/v1";
 const RECORD_SCHEMA:&str="flow.upscale-project-record/v1";
 #[derive(Debug,Clone,PartialEq,Eq,Serialize,Deserialize)]
@@ -24,7 +26,7 @@ fn absolute_value(value:&Value)->Result<std::path::PathBuf,Error>{
     let text=value.as_str().ok_or_else(||error(Code::InvalidInput,"explicit absolute FFmpeg/cache path required"))?;
     native::path(&NativePath::from_path(Path::new(text)))
 }
-fn configuration(value:&Value)->Result<Vec<std::path::PathBuf>,Error>{
+pub(crate) fn configuration(value:&Value)->Result<Vec<std::path::PathBuf>,Error>{
     let object=value.as_object().ok_or_else(||error(Code::InvalidInput,"managed source configuration object required"))?;
     let allowed=["schema","tools","source_selection","ffmpeg","ffprobe","output_scale","interpolation","delivery_crf","preset",
         "maximum_source_bytes","maximum_video_output_bytes","maximum_capture_bytes","maximum_output_frame_bytes","maximum_output_pixels",
@@ -36,6 +38,18 @@ fn configuration(value:&Value)->Result<Vec<std::path::PathBuf>,Error>{
         ||value.get("delivery_crf").is_some_and(|v|!v.as_u64().is_some_and(|n|n<=51))
         ||value.get("preset").is_some_and(|v|!v.as_str().is_some_and(|s|["slow","medium","fast"].contains(&s))) {
         return Err(error(Code::InvalidInput,"upscale-only v1 selects the closed managed family without interpolation"));
+    }
+    let tools=value["tools"].as_object().ok_or_else(||error(Code::InvalidInput,"explicit managed tool settings required"))?;
+    if tools.keys().any(|k|!["cache_directory","offline","no_download","upscayl","rife"].contains(&k.as_str())){
+        return Err(error(Code::InvalidInput,"unknown managed tool settings"));
+    }
+    for role in ["upscayl","rife"] {
+        if let Some(selected)=tools.get(role) {
+            let selected=selected.as_object().ok_or_else(||error(Code::InvalidInput,"managed role object required"))?;
+            if selected.keys().any(|k|!["executable","model_directory","model_param","model_weights","version","model"].contains(&k.as_str())){
+                return Err(error(Code::InvalidInput,"unknown managed role setting; use the owner model key"));
+            }
+        }
     }
     let mut protected=vec![absolute_value(&value["ffmpeg"])?,absolute_value(&value["ffprobe"])?,absolute_value(&value["tools"]["cache_directory"])?];
     for role in ["upscayl","rife"] {

@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.55.0
+version: 0.56.0
 status: draft
 owners:
   - egohygiene
@@ -20,6 +20,21 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Read-only upscale readiness and explicit path resolution
+
+Readiness observes current selected installation/source/mandatory-tool file
+identities and distinguishes blocked prerequisites from pending native owner
+checks. It never invokes a provider, probes media, acquires assets or equates
+observed bytes with codec/GPU/free-space qualification. Exact FFmpeg8.0.1 and
+curated native host objectives remain explicit.
+
+The separate path-resolution command selects explicit values, then FLOW path
+environment settings, XDG roots and documented HOME fallbacks. Project work
+defaults below the selected repository's `.cache/flow/PROJECT_ID`; managed assets
+use a separate XDG cache. It creates no paths and loads no configuration.
+Resolved absolute paths are frozen into the project. Native child execution
+continues with a cleared environment and explicit selected PATH.
 
 ## Explicit upscale command journey
 
