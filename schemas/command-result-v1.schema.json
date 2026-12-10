@@ -95,7 +95,9 @@
         "publication-project-status",
         "project-resolve",
         "upscale-paths",
-        "upscale-readiness"
+        "upscale-readiness",
+        "brew-register",
+        "brew-registration-status"
       ]
     },
     "outcome": {

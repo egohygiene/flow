@@ -61,3 +61,19 @@ source/model/runtime/license, candidate and network acknowledgement, output
 overlap, interrupted preparation, ordinary native binding and no-SRT authoring.
 All current executable checks and native/Homebrew qualification are **NOT RUN**
 under the user's explicit deferral. No release or policy acceptance is claimed.
+
+## Concrete distribution handoff
+
+Flow's Homebrew archive adapter consumes exact package manifests and preserves
+the original candidate packages. Generated archive URLs/checksums are future
+publication subjects, not observed releases. Aniflow's adapter retains its own
+signed-bundle gate. Neither adapter record is a publisher trust root.
+
+The product registration owner resolves explicit selected opt prefixes once,
+checks current physical executable/descriptor/license identities against pinned
+adapter records, and writes the existing suite-install request. Installation is
+still an explicit candidate-copy operation, not another installer. It retains
+both Flow and Aniflow; projects use the installed Flow binary and receipt. This
+protects the copies from Homebrew keg cleanup without granting cleanup authority
+over managed assets or prior runs. Native/candidate/released approval owners
+remain separate. This elaboration does not ratify the proposed ADR.
