@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.58.1
+version: 0.58.2
 status: draft
 owners:
   - egohygiene
@@ -20,6 +20,25 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Owner readiness authoring before installation
+
+The pure `project::upscale::owner_request` projection and explicit
+`upscale-owner-request` delivery export the same versioned native request used
+by preparation. Export reads only the selected project and writes one fresh
+private document outside selected inputs/cache/tools and the reserved workspace.
+It does not require a cohort or source/tool/model availability, launch a
+provider, observe media, acquire dependencies or generate approvals. Exact
+current project/output identities are reported separately from native admission.
+
+Aniflow owns complete compatibility, pinned FFmpeg provisioning, explicit tiny
+GPU inference and source-derived native resource review. Flow forwards optional
+GPU/tile and separate source/output-pixel settings, displays declaration limits,
+and retains an exact offline schema snapshot; it copies no domain algorithms.
+All compiler/control/native checks remain NOT RUN. CPU integration, full-video
+acceptance and actual distribution remain retained work. The proposed
+[ADR-0020](../governance/decisions/ADR-0020-frozen-managed-upscale-journey.md)
+records this elaboration without ratification.
 
 ## Unambiguous upscale source controls
 

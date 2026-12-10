@@ -1,9 +1,10 @@
 # Passionate upscale on a Mac: the review and execution journey
 
 The original ten-checkpoint source sprint and the following first-group source
-stack are merged. The current [Passionate usability drafts](../work/171/PASSIONATE-USABILITY-20261210.md)
-add early prerequisite observation and source/resource advice. Review the exact
-new draft heads before using those added commands. Current compiler, tests,
+stack, Aniflow315–318 and Flow172 are merged. The current
+[P1–P4 source stack](../work/171/P1-P4-20261210.md) adds complete read-only
+source declaration checks, an inert pinned FFmpeg source recipe, selected GPU/tile
+probing and actual native budget review. Review exact draft heads before building. Current compiler, tests,
 native Mac/GPU/FFmpeg/model/media and Homebrew execution remain **NOT RUN**.
 The [earlier sprint ledger](../work/71/UPSCALE-HOMEBREW-SPRINT-20261210.md)
 retains its creation-time source/draft snapshots.
@@ -26,7 +27,9 @@ Aniflow still requires **exact FFmpeg/ffprobe8.0.1**. Homebrew's moving ffmpeg
 formula does not prove that requirement. Curated managed Upscayl objectives are
 macOS14+ on Apple Silicon or macOS13+ on Intel. Actual OS/GPU/runtime, Gatekeeper,
 codec/model and storage behavior remain unqualified until the native pass.
-The current managed source profile uses GPU device0 and no silent CPU fallback.
+The managed source profile defaults to GPU0/tile32. Optional upscayl_gpu_id
+and upscayl_tile_size select explicit native settings; they do not prove the
+GPU/runtime is usable. No CPU backend is integrated or selected as fallback.
 Keep RIFE/interpolation null for this first upscale.
 
 ## Later source-contract check
@@ -54,7 +57,8 @@ Use x86_64-apple-darwin on Intel. All revisions and paths are placeholders.
 The work parent must exist and be canonical; the work directory must be new.
 The harness copies only the supplied executables, creates synthetic nonmedia
 and fake tool/model files, selects offline/no-download manual roles and performs
-nineteen bounded CLI steps including refusal controls. It never decodes real
+bounded CLI steps including owner-request export/no-clobber/protected-path
+and stale-selection refusal controls. It never decodes real
 video, invokes real FFmpeg/inference, downloads models, runs brew or publishes.
 Synthetic version-only shims respond to the new early prerequisite banner calls
 and refuse every media/filter/decode/encode call. Their compatibility exercises
@@ -157,38 +161,74 @@ checksums/signatures/SBOMs and reviewed tap formulas only through those owners.
 
 ## Review prerequisites and source/storage before acquisition
 
-With the current usability drafts included in the reviewed Aniflow build, use
-an `aniflow.managed-source-preparation-request/v1` containing the same absolute
-source and managed configuration selected in the Flow project:
+This sequence is authored for the later testing session, not executed evidence.
+Build the reviewed drafts first; an old installed binary will not gain commands
+from updated docs. Export the exact native request before a cohort is available:
 
 ```sh
-aniflow --output json video prepare-source doctor --request /absolute/private/request.json
-aniflow --output json video prepare-source inspect --request /absolute/private/request.json --output-directory /absolute/project/.cache/flow/passionate --output-scale 2
+flow upscale-owner-request --project /absolute/private/passionate.json --output /absolute/private/owner-request.json --format json
+aniflow --output json video prepare-source ffmpeg-plan
+aniflow --output json video prepare-source doctor --request /absolute/private/owner-request.json
+aniflow --output json video prepare-source compatibility --request /absolute/private/owner-request.json
+aniflow --output json video prepare-source resources --request /absolute/private/owner-request.json --output-directory /absolute/project/.cache/flow/passionate
 ```
 
-The source request is private and preserves selected paths and limits. Its
-`allow_download` choice does not make either observer acquire models.
-`doctor` runs only exact version calls. `inspect` deliberately runs the
-existing bounded FFprobe source scan and filesystem observation, with separate
-advice; it does not create the prospective run directory. Aniflow #316–318
-must be included; old installed binaries do not gain these commands from a
-changed README. Use the same reviewed binary selected in the retained cohort.
+Export reads only the selected project and creates one private no-clobber file.
+Its output parent must exist and be canonical. Keep it outside the reserved
+workspace, original, installation, cache, tools and project input. It requires
+the declared installation fields, but does not require those files to exist.
+It generates no approval or native readiness. Doctor makes only version calls;
+compatibility/resources deliberately run bounded FFprobe source observations,
+not conversion or upscaling. The prospective run directory is not created.
 
-If a Flow project has already been configured, its reported private
-`owner-request.json` uses this request family. Inspect that exact file. If you
-experiment with command-line overrides, copy accepted settings back into the
-project and create a fresh configuration/approval; flags cannot rewrite an
-existing packet or grant Flow permission to use different settings.
+Compatibility reuses native color/precision/HDR/rotation/alpha, exact selected
+clock/tail/frame, H.264 coded crop and AAC-LC declaration/packet validators.
+Decoded PCM/output acceptance still occurs in the actual native run. Refusals
+retain explanations; any input conversion needs a separate selected output and
+explicit loss policy. Never relabel unsupported media to bypass admission.
 
-The generic managed default remains 4x in each dimension. The current project
-template explicitly selects 2x for an initial upscale. Neither is a claim of
-Passionate's dimensions or of actual GPU support. Review the per-generated-video
-512 MiB default, PNG/frame-set/work limits and Flow's independent output caps.
-Increase finite limits only after reviewing source/storage advice; the RGB24
-number is a reference, not actual FFV1/H.264 size. No amount is automatically
-raised and no storage is reserved.
+The inert FFmpeg source packet pins FFmpeg8.0.1 and x264 source revisions and
+retains GPL notices/source obligations. To write its formula/manifest/guide:
 
-Input conversion, CPU backend, exact licensed FFmpeg provisioning and published
-Homebrew cohort remain tracked in [Flow171](https://github.com/egohygiene/flow/issues/171).
-Actual native/Mac/pilot acceptance and final release work retain their agreed
-end-of-sprint order in Flow88 and Aniflow302. Originals remain unchanged.
+```sh
+aniflow --output json video prepare-source ffmpeg-setup --output-directory /absolute/private/new-ffmpeg-source-packet
+```
+
+This writes text only. Follow that packet's reviewed local-build guide later.
+No source build, Homebrew invocation, binary checksum or published tap is
+established by this sprint. Re-run doctor on actual built files before
+preparation; ordinary optional subtitle/font/OCIO capabilities are not promised.
+
+The generic managed default is4x dimensions and512MiB per generated video;
+the Passionate authoring template selects2x. maximum_source_pixels defaults
+to8400000 and is distinct from maximum_output_pixels. Upscaling also retains
+per-PNG/frame-count/frame-set/work/capture policies and Flow's independent
+output caps. Resource review adds the exact native recovery copy/checkpoint/
+scratch formulas, assembly's six video-cap allowances and separate validator
+temporary filesystem. PNG/encoded output sizes and full native peaks are still
+unmeasured; cache and repeated failure occupancy are separately retained work.
+Review blockers and finite selected policies; no amount is automatically raised
+and no storage is reserved. A smaller cap must still admit the actual outputs.
+
+After explicit dependency preparation returns its exact native configuration,
+review a tiny synthetic GPU probe plan and deliberately run it when ready:
+
+```sh
+aniflow --output json video prepare-source gpu-probe --configuration /absolute/project/.cache/flow/passionate/preparation/native/configuration.json --output-directory /absolute/project/.cache/flow/gpu-probe-001 --plan
+aniflow --output json video prepare-source gpu-probe --configuration /absolute/project/.cache/flow/passionate/preparation/native/configuration.json --output-directory /absolute/project/.cache/flow/gpu-probe-001
+```
+
+Plan observes selected bytes/storage/host declarations only. The second command
+creates a fresh private workspace, copies selected pinned components, generates
+a16x16 PNG, invokes the real selected GPU/model and fully decodes the output.
+It uses no source video or download. The root must be absent; retain failures
+and choose a new root for a separately selected attempt. Success proves only
+this tiny pinned invocation, not workload capacity, quality, full-video/native
+qualification or permission to process the original. No probe was run here.
+
+Keep the same selected owner settings in the Flow project and preparation.
+Flags used to experiment cannot rewrite a retained packet or approval.
+Actual pinned build/Mac/GPU/full-video/storage/recovery acceptance, unintegrated
+CPU/conversion work and all retained production scope remain in
+[Flow171](https://github.com/egohygiene/flow/issues/171). Final fresh-clone
+testing/audit and coordinated release owners remain Flow88 and Aniflow302.

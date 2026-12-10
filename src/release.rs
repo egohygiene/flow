@@ -17,6 +17,7 @@ pub fn describe() -> Value {
             pin("flow.homebrew-registration-request/v1",include_bytes!("../schemas/homebrew-registration-request-v1.schema.json")),
             pin("flow.homebrew-package-selection/v1",include_bytes!("../schemas/homebrew-package-selection-v1.schema.json")),
             pin("flow.upscale-readiness/v1",include_bytes!("../schemas/upscale-readiness-v1.schema.json")),
+            pin("flow.upscale-owner-request-export/v1",include_bytes!("../schemas/upscale-owner-request-export-v1.schema.json")),
             pin("flow.upscale-path-resolution/v1",include_bytes!("../schemas/upscale-path-resolution-v1.schema.json")),
             pin("flow.upscale-plan/v1",include_bytes!("../schemas/upscale-plan-v1.schema.json")),
             pin("flow.upscale-approval/v1",include_bytes!("../schemas/upscale-approval-v1.schema.json")),

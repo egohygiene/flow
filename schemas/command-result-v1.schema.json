@@ -97,7 +97,8 @@
         "upscale-paths",
         "upscale-readiness",
         "brew-register",
-        "brew-registration-status"
+        "brew-registration-status",
+        "upscale-owner-request"
       ]
     },
     "outcome": {

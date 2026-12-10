@@ -1,25 +1,25 @@
-## Passionate usability continuation — December 10, 2026
+## Flow171 P1–P4 source continuation — December10,2026
 
-Current active owner: [Flow171](https://github.com/egohygiene/flow/issues/171).
-Saved stacks Aniflow311–314, Renderflow540–542, Optiflow261–262, Flow170 and
-Optiflow dependency PRs248–254 are merged. Older draft snapshots below remain
-historical.
+The previous five drafts Aniflow315 →316 →317 →318, then Flow172, are merged.
+Current mains were observed at Aniflow40a63d1f and Flow48f9a2d1.
+The [P1–P4 review ledger](../171/P1-P4-20261210.md) owns current navigation;
+older source/draft/count snapshots below remain historical.
 
-Five new checkpoints remain drafts, in integration order:
-[Aniflow315](https://github.com/egohygiene/aniflow/pull/315) →
-[316](https://github.com/egohygiene/aniflow/pull/316) →
-[317](https://github.com/egohygiene/aniflow/pull/317) →
-[318](https://github.com/egohygiene/aniflow/pull/318), then
-[Flow172](https://github.com/egohygiene/flow/pull/172).
-The [current ledger](../171/PASSIONATE-USABILITY-20261210.md) records merged
-source subjects, delivered scope and still-open concrete limitations.
-The [Mac walkthrough](../../integrations/passionate-mac-walkthrough.md) includes
-owner doctor/inspection handoffs and keeps actual Homebrew publication pending.
+New ordered drafts: Aniflow319 →320 →321 →322, then this separate Flow
+[authoring/readiness handoff173](https://github.com/egohygiene/flow/pull/173).
+They add complete bounded native source declaration
+checks, an inert exact FFmpeg/x264 source packet, selected GPU/tile and optional
+tiny inference implementation, actual native resource formulas/source pixel
+policy, plus Flow request export before a cohort and matching schema/readiness.
+No CPU backend is integrated; the grounded alternative assessment retains that
+work in Flow171. Actual native build/Mac/GPU/full-video/storage/recovery and
+optional source conversion remain open; no policy or quality gate is waived.
 
-All new build/tests/fmt/lint/schema/native/model/media/GPU/host/CI qualification
-remains NOT RUN. Final fresh-clone testing, intended operator workflow, repo
-audit and an audit-derived polish roadmap remain scheduled after implementation
-in Flow88. No source merge, template or banner establishes native acceptance.
+All new builds/tests/fmt/lint/schema/native/media/model/host/CI/Homebrew/install/
+release work is NOT RUN. The failed Cloud executor led to GitHub source/Git
+authoring only. Final fresh-clone operator testing, suite audit and polish
+roadmap remain after implementation in Flow88 before actual releases.
+
 
 ---
 

@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: Aniflow Architecture
 kind: architecture-document
-version: 0.1.3
+version: 0.1.4
 status: draft
 owners:
   - egohygiene
@@ -20,6 +20,14 @@ supersedes: []
 ---
 
 # Aniflow Architecture
+
+## Owner readiness before installation
+
+Flow can author a private native preparation request without an installed suite.
+Only the selected project is read. Aniflow retains all source, tool, model,
+GPU and native resource admission. The request is not a preparation receipt,
+CPU capability or media approval. Explicit GPU/tile/source-pixel settings pass
+through to that owner; default declaration values do not prove usability.
 
 ## Managed preparation handoff
 
