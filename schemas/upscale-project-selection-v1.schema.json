@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://egohygiene.github.io/flow/schemas/upscale-project-selection-v1.schema.json",
+  "$comment": "Closed upscale-only family. The Aniflow owner retains complete managed-setting/domain validation. Paths are resolved absolute before invocation; current pins and cross-field rules are Rust-owned. No schema execution was performed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "video",
+    "workspace"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "flow.upscale-project-selection/v1"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "video": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "encoding",
+            "value"
+          ],
+          "properties": {
+            "encoding": {
+              "const": "utf8"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "encoding",
+            "base64"
+          ],
+          "properties": {
+            "encoding": {
+              "const": "unix_bytes"
+            },
+            "base64": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "workspace": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "encoding",
+            "value"
+          ],
+          "properties": {
+            "encoding": {
+              "const": "utf8"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "encoding",
+            "base64"
+          ],
+          "properties": {
+            "encoding": {
+              "const": "unix_bytes"
+            },
+            "base64": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "allow_download": {
+      "type": "boolean",
+      "default": false
+    },
+    "aniflow_configuration": {
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "https://github.com/egohygiene/aniflow/docs/contracts/managed-source-settings-v1.schema.json"
+            },
+            {
+              "type": "object",
+              "required": [
+                "schema",
+                "tools",
+                "ffmpeg",
+                "ffprobe"
+              ],
+              "properties": {
+                "interpolation": {
+                  "type": "null"
+                },
+                "ffmpeg": {
+                  "type": "string",
+                  "pattern": "^/"
+                },
+                "ffprobe": {
+                  "type": "string",
+                  "pattern": "^/"
+                },
+                "tools": {
+                  "type": "object",
+                  "required": [
+                    "cache_directory"
+                  ],
+                  "properties": {
+                    "cache_directory": {
+                      "type": "string",
+                      "pattern": "^/"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}
