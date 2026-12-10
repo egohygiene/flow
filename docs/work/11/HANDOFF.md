@@ -6,7 +6,8 @@ The [P1–P4 review ledger](../171/P1-P4-20261210.md) owns current navigation;
 older source/draft/count snapshots below remain historical.
 
 New ordered drafts: Aniflow319 →320 →321 →322, then this separate Flow
-authoring/readiness handoff. They add complete bounded native source declaration
+[authoring/readiness handoff173](https://github.com/egohygiene/flow/pull/173).
+They add complete bounded native source declaration
 checks, an inert exact FFmpeg/x264 source packet, selected GPU/tile and optional
 tiny inference implementation, actual native resource formulas/source pixel
 policy, plus Flow request export before a cohort and matching schema/readiness.
