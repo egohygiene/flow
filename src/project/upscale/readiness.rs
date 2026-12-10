@@ -37,6 +37,7 @@ fn resource_checks(project:&Project)->Vec<Check>{
         ("maximum_source_bytes",1_073_741_824,false),
         ("maximum_input_frame_bytes",67_108_864,false),
         ("maximum_output_frame_bytes",67_108_864,false),
+        ("maximum_source_pixels",8_400_000,false),
         ("maximum_output_pixels",134_217_728,false),
         ("maximum_frames",100_000,false),
         ("maximum_total_frame_bytes",274_877_906_944,false),
@@ -51,6 +52,14 @@ fn resource_checks(project:&Project)->Vec<Check>{
             selected.join("; ")),None),
         None=>check("frame_and_workspace_limits","blocked",
             "source/frame/pixel/count/work limits must be unsigned integers, positive except minimum_free_bytes; complete finite bounds remain Aniflow-owned",None),
+    });
+    let gpu=selected_limit(value,"upscayl_gpu_id",0,true).filter(|v|*v<=255);
+    let tile=selected_limit(value,"upscayl_tile_size",32,false).filter(|v|(32..=4096).contains(v));
+    checks.push(match (gpu,tile) {
+        (Some(gpu),Some(tile))=>check("spatial_device","pending_execution",&format!(
+            "selected Upscayl GPU {gpu}, tile {tile}; these select the native argv, not proven Vulkan usability. Review Aniflow gpu-probe --plan, then explicitly run the tiny probe using the exact prepared configuration. No automatic CPU fallback"),None),
+        _=>check("spatial_device","blocked",
+            "upscayl_gpu_id must be an unsigned integer0..255 and upscayl_tile_size32..4096; complete model/runtime admission remains Aniflow-owned",None),
     });
     checks
 }
@@ -86,7 +95,7 @@ pub fn observe(project:&Project,token:&dyn CancellationSignal)->Result<Report,Er
         if project.allow_download&&!offline{"explicit preparation may acquire only selected pinned assets after exact approval; no acquisition has occurred"}
         else{"transport is not permitted by this selection; complete exact managed/manual assets must already be available"},None));
     checks.push(check("native_runtime","pending_execution",
-        "curated managed Upscayl Mac objectives: arm64 macOS14+, Intel macOS13+; selected Vulkan/MoltenVK runtime and GPU device0 require actual qualification; no automatic CPU fallback",None));
+        "curated managed Upscayl Mac objectives: arm64 macOS14+, Intel macOS13+; selected Vulkan/MoltenVK runtime, GPU and tile require actual qualification; a tiny probe is not full-video qualification and no CPU backend is integrated",None));
     checks.push(check("media_and_storage","pending_execution",
         "Aniflow owns stream selection, decoded timing/audio, geometry, working-byte/free-space admission and output bounds; declarations are not available disk/RAM or a reservation",None));
     checks.push(check("owner_settings","pending_execution",
@@ -115,7 +124,7 @@ mod resource_policy_tests {
     #[test]
     fn default_scale_and_video_cap_stay_pending_without_any_files(){
         let checks=resource_checks(&project());
-        assert_eq!(checks.len(),3);
+        assert_eq!(checks.len(),4);
         assert!(checks.iter().all(|check|check.state=="pending_execution"&&check.file.is_none()));
         assert!(checks[0].detail.contains("4x width and height (16x pixels)"));
         assert!(checks[1].detail.contains("536870912"));
@@ -141,4 +150,21 @@ mod resource_policy_tests {
         let checks=resource_checks(&selected);
         assert_eq!(checks[1].state,"blocked");assert_eq!(checks[2].state,"blocked");
     }
+    #[test]
+    fn explicit_device_tile_and_source_pixel_policy_remain_declarations(){
+        let mut selected=project();
+        selected.aniflow_configuration["upscayl_gpu_id"]=json!(2);
+        selected.aniflow_configuration["upscayl_tile_size"]=json!(64);
+        selected.aniflow_configuration["maximum_source_pixels"]=json!(16_777_216);
+        let checks=resource_checks(&selected);
+        assert!(checks[2].detail.contains("maximum_source_pixels=16777216"));
+        assert!(checks[3].detail.contains("GPU 2, tile 64"));
+        assert_eq!(checks[3].state,"pending_execution");
+        selected.aniflow_configuration["upscayl_gpu_id"]=json!(-1);
+        assert_eq!(resource_checks(&selected)[3].state,"blocked");
+        selected.aniflow_configuration["upscayl_gpu_id"]=json!(0);
+        selected.aniflow_configuration["upscayl_tile_size"]=json!(0);
+        assert_eq!(resource_checks(&selected)[3].state,"blocked");
+    }
+
 }

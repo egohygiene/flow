@@ -38,7 +38,7 @@ explicit, and resolution performs no provider launch.
 
 Compiler, schema and executable/native/Mac controls are **NOT RUN** under the
 user's execution deferral. This template is an authoring aid, not an installation
-or qualified media result. CLI delivery follows in the next checkpoint.
+or qualified media result. See the command walkthrough for current delivery.
 
 ## Offline schema authoring
 
@@ -48,3 +48,19 @@ Git blob identities. Register both local resources by their original $id before
 validating these schemas; no implicit schema network fetch is required.
 Aniflow still owns complete runtime/domain validation. These snapshots and
 the current project schemas were not executed through a schema engine here.
+
+## Selected native readiness settings
+
+Optional upscayl_gpu_id and upscayl_tile_size forward the explicit native device
+and tile (defaults0 and32). maximum_source_pixels defaults8400000 independently
+from the output-pixel policy. The exact offline owner schema snapshot includes
+these fields; Aniflow retains complete bounds/domain validation. Flow never
+selects a CPU fallback or raises work/output policies automatically.
+
+`flow upscale-owner-request` exports the same private native request as prepare,
+without requiring an installed cohort or source/tool/model files. It validates
+the project declaration, retains exact owner settings and writes one fresh
+private output outside protected paths/reserved workspace. Read the
+[P1–P4 walkthrough](passionate-mac-walkthrough.md#review-prerequisites-and-sourcestorage-before-acquisition)
+for the separate doctor, compatibility, native resource and opt-in GPU steps.
+The emitted authoring file is not a preparation/status receipt or approval.

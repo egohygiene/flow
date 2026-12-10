@@ -1,7 +1,7 @@
 # Aniflow schema resources for offline authoring
 
-These two exact schema resources come from Aniflow source draft310 at
-`4ef47a1c7a23e9b560db2558810011ad1f4347e4`; snapshot.json records the actual Git blob
+These two exact schema resources come from Aniflow source draft322 at
+`d83da9f6bdaa17dc6df115d82153e6a09ce0a80f`; snapshot.json records the actual Git blob
 identities. Their original Aniflow $id and relative temporal-selection reference
 are preserved. The upstream schema owner remains Aniflow.
 
@@ -14,3 +14,7 @@ This is a portable contract snapshot, not copied Rust/domain algorithms or an
 independent runtime validator. Aniflow still validates complete settings and
 actual native source/tool/model/runtime admission. No schema engine or native
 check was run in this sprint; no publication is claimed.
+
+This revision includes optional selected GPU0..255, tile32..4096 and the distinct
+maximum_source_pixels policy. Original $id/relative references remain unchanged.
+Default omission/serialization and complete range/admission remain Aniflow-owned.

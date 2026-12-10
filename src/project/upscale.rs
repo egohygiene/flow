@@ -29,7 +29,7 @@ fn absolute_value(value:&Value)->Result<std::path::PathBuf,Error>{
 pub(crate) fn configuration(value:&Value)->Result<Vec<std::path::PathBuf>,Error>{
     let object=value.as_object().ok_or_else(||error(Code::InvalidInput,"managed source configuration object required"))?;
     let allowed=["schema","tools","source_selection","ffmpeg","ffprobe","output_scale","interpolation","delivery_crf","preset",
-        "maximum_source_bytes","maximum_video_output_bytes","maximum_capture_bytes","maximum_output_frame_bytes","maximum_output_pixels",
+        "upscayl_gpu_id","upscayl_tile_size","maximum_source_pixels","maximum_source_bytes","maximum_video_output_bytes","maximum_capture_bytes","maximum_output_frame_bytes","maximum_output_pixels",
         "maximum_input_frame_bytes","maximum_frames","maximum_total_frame_bytes","frames_per_chunk","chunk_timeout_milliseconds",
         "maximum_working_bytes","minimum_free_bytes"];
     if object.keys().any(|k|!allowed.contains(&k.as_str()))
@@ -84,6 +84,13 @@ impl Project {
         Ok(())
     }
     pub fn sha256(&self)->Result<String,Error>{self.validate()?;hash(self)}
+}
+/// Pure authoring projection. Does not require an installed cohort or observe media/tools.
+pub fn owner_request(project:&Project)->Result<Value,Error>{
+    project.validate()?;
+    Ok(json!({"schema":"aniflow.managed-source-preparation-request/v1",
+        "source_video":utf8(&native::path(&project.video)?)?,
+        "configuration":project.aniflow_configuration,"allow_download":project.allow_download}))
 }
 #[derive(Debug,Clone,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -147,8 +154,7 @@ fn draft(project:&Project,token:&dyn CancellationSignal)->Result<Draft,Error>{
         return Err(error(Code::InvalidInput,"upscale rows must share one exact physical Aniflow artifact"));
     }
     let source_pin=FilePin::observe(&project.video,project.limits.max_input_bytes,token)?;
-    let owner=json!({"schema":"aniflow.managed-source-preparation-request/v1","source_video":utf8(&native::path(&project.video)?)?,
-        "configuration":project.aniflow_configuration,"allow_download":project.allow_download});
+    let owner=owner_request(project)?;
     let request=native::managed::Request{schema_version:native::managed::REQUEST_SCHEMA.into(),
         cohort:installation.cohort.path.clone(),cohort_sha256:installation.cohort.sha256.clone(),
         source_row_id:source.row_id.clone(),preparation_row_id:preparation.row_id.clone(),
@@ -240,4 +246,19 @@ mod tests {
         assert!(Project::from_json_slice(&serde_json::to_vec(&value).unwrap()).is_err());
         let mut project=selected();project.aniflow_configuration["interpolation"]=json!({});assert!(project.validate().is_err());
     }
+    #[test]fn owner_request_can_be_authored_before_installation_without_changing_settings(){
+        let mut project=selected();
+        project.aniflow_configuration["upscayl_gpu_id"]=json!(1);
+        project.aniflow_configuration["upscayl_tile_size"]=json!(64);
+        project.aniflow_configuration["maximum_source_pixels"]=json!(16_777_216);
+        let before=bytes(&project).unwrap();
+        let owner=owner_request(&project).unwrap();
+        assert_eq!(owner["source_video"],"/media/passionate.mp4");
+        assert_eq!(owner["configuration"],project.aniflow_configuration);
+        assert_eq!(owner["allow_download"],false);
+        assert_eq!(before,bytes(&project).unwrap());
+        assert!(owner.get("approval").is_none());
+        assert!(owner["configuration"]["interpolation"].is_null());
+    }
+
 }

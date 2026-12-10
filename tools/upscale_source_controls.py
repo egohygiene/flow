@@ -215,6 +215,33 @@ def run(args):
                "limits": {"timeout_ms": 120000, "max_input_bytes": 1048576, "max_output_bytes": 1048576,
                           "max_total_output_bytes": 2097152, "max_artifacts": 16}}
     put(root / "project.json", encode(project))
+    # Export is independent of cohort/tool/media availability and grants no execution authority.
+    authoring = document(encode(project))
+    authoring["installation"]["root"] = native(root / "missing-installation")
+    authoring["video"] = native(root / "missing-source.mp4")
+    authoring["aniflow_configuration"]["upscayl_gpu_id"] = 1
+    authoring["aniflow_configuration"]["upscayl_tile_size"] = 64
+    authoring["aniflow_configuration"]["maximum_source_pixels"] = 16777216
+    put(root / "authoring-project.json", encode(authoring))
+    exported = session.invoke("owner-export-before-cohort", [flow, "upscale-owner-request",
+        "--project", root / "authoring-project.json", "--output", root / "owner-request.json", "--format", "json"])["result"]
+    require(exported["provider_invoked"] is False and exported["media_inspected"] is False
+            and exported["approvals_generated"] is False, "owner export granted unintended authority")
+    owner_bytes = (root / "owner-request.json").read_bytes()
+    owner = document(owner_bytes)
+    require(owner["configuration"] == authoring["aniflow_configuration"]
+            and owner["source_video"] == str(root / "missing-source.mp4")
+            and owner["allow_download"] is False, "owner export changed the selection")
+    session.invoke("owner-export-no-clobber", [flow, "upscale-owner-request", "--project",
+        root / "authoring-project.json", "--output", root / "owner-request.json", "--format", "json"], "refused")
+    require((root / "owner-request.json").read_bytes() == owner_bytes, "owner export overwrote retained bytes")
+    session.invoke("owner-export-reserved-workspace", [flow, "upscale-owner-request", "--project",
+        root / "authoring-project.json", "--output", root / "project/owner-request.json", "--format", "json"], "refused")
+    session.invoke("owner-export-protected-original", [flow, "upscale-owner-request", "--project",
+        root / "project.json", "--output", source, "--format", "json"], "refused")
+    require(source.read_bytes() == original and not (root / "project").exists()
+            and not (root / "missing-installation").exists() and not (root / "missing-source.mp4").exists(),
+            "owner export mutated protected or unavailable selections")
     session.invoke("project-preview", [flow, "upscale-preview", "--project", root / "project.json", "--format", "json"])
     configured = session.invoke("project-prepare", [flow, "upscale-prepare", "--project", root / "project.json", "--format", "json"])["result"]
     dependency_plan = Path(configured["preparation_plan"]["value"])

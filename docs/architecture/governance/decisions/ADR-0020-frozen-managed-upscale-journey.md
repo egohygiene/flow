@@ -86,3 +86,14 @@ file and effect boundaries without using real media, invoking FFmpeg/inference
 or acquiring models. Those authored/executed synthetic facts, actual native
 qualification and real publication are distinct evidence classes. This source
 checkpoint does not ratify the proposed ADR or establish a passing test.
+
+## Owner readiness authoring before a cohort
+
+Flow171 P1–P4 adds a pure projection of the same native owner request used by
+preparation, plus a fresh private export command. Missing installed/source/tool
+files do not prevent authoring. Export cannot create the reserved media workspace,
+change source/configuration, launch a provider or generate execution approvals.
+Aniflow's explicit doctor/compatibility/resources and selected tiny GPU probe
+retain domain admission and their distinct effects. A tiny probe is scoped
+supporting evidence only; CPU remains unintegrated. This elaboration and source
+merge do not ratify the proposed ADR or establish executed qualification.

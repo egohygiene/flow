@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-roadmap
 title: Flow Roadmap
 kind: architecture-document
-version: 1.3.13
+version: 1.3.14
 status: draft
 owners:
   - egohygiene
@@ -22,6 +22,21 @@ supersedes: []
 ---
 
 # Flow Roadmap
+
+## Current Flow171 P1–P4 source review
+
+Aniflow315–318 and Flow172 are merged. The new ordered Aniflow319 →320 →321 →322
+stack and separate Flow authoring/readiness handoff remain drafts. The
+[P1–P4 ledger](docs/work/171/P1-P4-20261210.md) records exact subjects, source
+scope and unresolved obligations. It supersedes old draft/count snapshots for
+current navigation without changing their historical evidence.
+
+Complete source declaration observation, pinned FFmpeg source setup, explicit
+tiny GPU probing and actual native budget formulas are authored, NOT executed.
+CPU integration, real source build/Mac/full-video/cache/retry/quality acceptance
+and all other retained Flow171 A/B work remain open. P5/P6 final fresh-clone
+operator testing, repository audit/polish and coordinated release gates retain
+their end-of-suite order. No release/tap or successful native build is claimed.
 
 ## Current upscale and Homebrew source milestone
 

@@ -28,6 +28,30 @@ pub(super) fn execute(args:&Arguments,token:&dyn CancellationSignal)->Result<Opt
             let outcome=if report.can_review_dependency_preparation{Outcome::Partial}else{Outcome::Unavailable};
             success(&args.command,report,outcome)?
         },
+        "upscale-owner-request"=>{
+            cancelled(token)?;
+            let input=path(args,"--project")?;
+            let raw=read_document(&input,262_144)?;
+            let project=upscale::Project::from_json_slice(&raw)?;
+            let owner=upscale::owner_request(&project)?;
+            let output=path(args,"--output")?;
+            let mut protected=vec![input.clone(),native::path(&project.workspace)?,
+                native::path(&project.video)?,native::path(&project.installation.root)?];
+            protected.extend(upscale::configuration(&project.aniflow_configuration)?);
+            protected.extend(project.tool_directories.iter().map(native::path).collect::<Result<Vec<_>,_>>()?);
+            for selected in protected {
+                if output.starts_with(&selected)||selected.starts_with(&output){
+                    return Err(error(Code::InvalidInput,"owner request output overlaps selected input or reserved workspace"));
+                }
+            }
+            cancelled(token)?;
+            if read_document(&input,262_144)?!=raw{return Err(error(Code::StalePlan,"upscale project changed during export"));}
+            write_document(&output,&owner)?;
+            let file=native::FilePin::observe(&NativePath::from_path(&output),262_144,token)?;
+            success(&args.command,json!({"schema_version":"flow.upscale-owner-request-export/v1",
+                "project_sha256":project.sha256()?,"file":file,"provider_invoked":false,
+                "media_inspected":false,"approvals_generated":false}),Outcome::Complete)?
+        },
         "upscale-resolve"=>{
             let preset_path=path(args,"--preset")?;let selection_path=path(args,"--selection")?;
             let preset=read_document(&preset_path,262_144)?;let selection=read_document(&selection_path,262_144)?;
@@ -105,4 +129,11 @@ mod tests {
     #[test]fn approval_flags_do_not_authorize_a_run_command(){
         assert!(parse_values(&["upscale-run","--plan","/plan","--approval","/approval","--acknowledge-trusted-unconfined"]).is_err());
     }
+    #[test]fn owner_export_requires_explicit_paths_and_rejects_execution_authority(){
+        assert!(parse_values(&["upscale-owner-request","--project","/project.json"]).is_err());
+        assert!(parse_values(&["upscale-owner-request","--project","/project.json","--output","/owner.json"]).is_ok());
+        assert!(parse_values(&["upscale-owner-request","--project","/project.json","--output","/owner.json","--allow-managed-download","true"]).is_err());
+        assert!(parse_values(&["upscale-owner-request","--project","/project.json","--output","/owner.json","--acknowledge-trusted-unconfined"]).is_err());
+    }
+
 }

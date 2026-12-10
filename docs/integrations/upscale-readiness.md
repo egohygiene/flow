@@ -13,9 +13,11 @@ working space/free bytes and actual output still belong to native Aniflow.
 
 The current curated Mac Upscayl objectives are macOS14+ on Apple Silicon and
 macOS13+ on Intel, with the selected Vulkan/MoltenVK runtime. These are catalog
-requirements, not qualification of this Mac. The managed source path currently
-selects GPU device0; it does not expose arbitrary GPU/tile settings or silently
-fall back to CPU. Plain upscale keeps RIFE/interpolation disabled. A future
+requirements, not qualification of this Mac. Optional upscayl_gpu_id0..255 and
+upscayl_tile_size32..4096 select the existing native settings (defaults0/32).
+Readiness displays those declarations as pending. Aniflow's explicit gpu-probe
+can later exercise a tiny generated PNG; no probe was executed here and no CPU
+backend is integrated. Plain upscale keeps RIFE/interpolation disabled. A future
 RIFE selection has its own owner requirements.
 
 Homebrew's moving `ffmpeg` formula does not guarantee the required8.0.1.
@@ -64,3 +66,18 @@ exact tool banners; inspection uses native read-only source/storage observation
 and advisory arithmetic. Flow readiness itself remains free of provider launch.
 See the [updated walkthrough](passionate-mac-walkthrough.md) for exact scope and
 the draft requirement. The new synthetic controls are authored, NOT RUN.
+
+## Earlier request export and complete owner review
+
+Use `flow upscale-owner-request --project /absolute/private/project.json --output /absolute/private/owner-request.json --format json`
+to author the native preparation request before an installed cohort exists.
+The fresh output must be outside selected inputs/cache/tools and the reserved
+workspace, with an existing canonical parent. This reads only the project,
+creates no approval and performs no source/tool/model observation.
+
+The [P1–P4 ledger](../work/171/P1-P4-20261210.md) and walkthrough connect
+compatibility, inert pinned FFmpeg setup, selected GPU probing and resources.
+maximum_source_pixels is separate from output pixels. Actual native working
+formulas and validator temporary storage are surfaced by the owner resource
+review; declared allowances, tiny inference and full native acceptance remain
+distinct. Cache/repeated failure/native measurement work is still open.
