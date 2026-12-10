@@ -1,3 +1,28 @@
+## Passionate usability continuation — December 10, 2026
+
+Current active owner: [Flow171](https://github.com/egohygiene/flow/issues/171).
+Saved stacks Aniflow311–314, Renderflow540–542, Optiflow261–262, Flow170 and
+Optiflow dependency PRs248–254 are merged. Older draft snapshots below remain
+historical.
+
+Five new checkpoints remain drafts, in integration order:
+[Aniflow315](https://github.com/egohygiene/aniflow/pull/315) →
+[316](https://github.com/egohygiene/aniflow/pull/316) →
+[317](https://github.com/egohygiene/aniflow/pull/317) →
+[318](https://github.com/egohygiene/aniflow/pull/318), then
+[Flow172](https://github.com/egohygiene/flow/pull/172).
+The [current ledger](../171/PASSIONATE-USABILITY-20261210.md) records merged
+source subjects, delivered scope and still-open concrete limitations.
+The [Mac walkthrough](../../integrations/passionate-mac-walkthrough.md) includes
+owner doctor/inspection handoffs and keeps actual Homebrew publication pending.
+
+All new build/tests/fmt/lint/schema/native/model/media/GPU/host/CI qualification
+remains NOT RUN. Final fresh-clone testing, intended operator workflow, repo
+audit and an audit-derived polish roadmap remain scheduled after implementation
+in Flow88. No source merge, template or banner establishes native acceptance.
+
+---
+
 ## Current ten-checkpoint upscale/Homebrew source sprint — December10,2026
 
 The new [review ledger](../71/UPSCALE-HOMEBREW-SPRINT-20261210.md) supersedes
