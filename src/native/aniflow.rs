@@ -47,6 +47,13 @@ pub(super) fn invoke(
     command: &str,
     args: &[OsString],
 ) -> Result<Value, Error> {
+    let captured = context.invoke(label, args)?;
+    decode_capture(&captured, command)
+}
+pub(super) fn decode_capture(
+    captured: &crate::runner::NativeCapture,
+    command: &str,
+) -> Result<Value, Error> {
     #[derive(Deserialize)]
     #[serde(deny_unknown_fields)]
     struct Envelope {
@@ -56,7 +63,6 @@ pub(super) fn invoke(
         result: Option<Value>,
         error: Option<Value>,
     }
-    let captured = context.invoke(label, args)?;
     let envelope: Envelope = serde_json::from_slice(&captured.stdout).map_err(|_| {
         error(
             Code::ProviderRefused,

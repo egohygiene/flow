@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: Aniflow Architecture
 kind: architecture-document
-version: 0.1.2
+version: 0.1.3
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-11-12
+updated: 2026-12-10
 governed_by:
   - architecture-architecture
 depends_on:
@@ -20,6 +20,17 @@ supersedes: []
 ---
 
 # Aniflow Architecture
+
+## Managed preparation handoff
+
+Flow's separate `managed-source-preparation-v1` client consumes the pinned
+Aniflow CLI's structured preparation/status contract. Aniflow retains tool,
+model, runtime and original package/retention validation. Flow never imports its
+crate or interprets directory existence as readiness. Exact preparation receipt
+and current owner readback freeze the configuration consumed by the existing
+native source route. Acquisition approval and media approval stay distinct;
+current source support establishes no native or release qualification.
+
 
 ## Flow native translation
 

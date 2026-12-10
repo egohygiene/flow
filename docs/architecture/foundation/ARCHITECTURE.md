@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.52.1
+version: 0.53.0
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-11-15
+updated: 2026-12-10
 governed_by:
   - architecture-architecture
 depends_on:
@@ -20,6 +20,25 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Frozen managed source preparation
+
+A separate `native::managed` owner pins a source, convenience request, cohort,
+executable and descriptor before selected Aniflow dependency preparation.
+Preparation and the existing native source route have distinct cohort rows and
+effect approval, while sharing exactly one physical Aniflow artifact. Only the
+preparation row may declare managed cache writes, retention and selected asset
+transport. The bounded direct-child runner and existing Aniflow envelope decoder
+remain the transport owners; ambient environment and shell evaluation stay out.
+
+Aniflow owns package acquisition, original receipt/member validation, retention,
+frozen recipe construction and current preparation status. Flow owns its
+private attempt, exact selected pins, effect approval and handoff. An exact Flow
+receipt pin plus fresh Aniflow status binds the ordinary native source plan.
+Dependency preparation does not approve media processing, imply a published
+channel or qualify the host. The legacy native request and publishing project
+families remain closed. See the proposed [ADR-0020](../governance/decisions/ADR-0020-frozen-managed-upscale-journey.md).
+
 
 ## Explicit installed audio-profile observation
 

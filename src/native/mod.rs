@@ -2,6 +2,7 @@
 //! Source-candidate execution requires explicit trusted-unconfined approval and
 //! does not establish publication, qualification, creative review or provenance.
 mod aniflow;
+pub mod managed;
 mod audio_policy;
 mod audio_processing;
 mod preparation;
