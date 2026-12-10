@@ -9,7 +9,9 @@ pub fn describe() -> Value {
         "primary_binary":"flow","commands":crate::command::delivery::COMMANDS,"excluded_release_binaries":["flow-hermetic-provider"],
         "source_candidate_routes":crate::native::SOURCE_ROUTES,
         "released_optiflow_version":crate::optiflow::PROVIDER_VERSION,
+        "managed_source_preparation_profile":crate::native::managed::PROFILE,
         "contracts":[
+            pin("flow.managed-source-preparation-request/v1",include_bytes!("../schemas/managed-source-preparation-request-v1.schema.json")),
             pin("flow.publishing-project-preset/v1",include_bytes!("../schemas/publishing-project-preset-v1.schema.json")),
             pin("flow.publishing-project-selection/v1",include_bytes!("../schemas/publishing-project-selection-v1.schema.json")),
             pin("flow.release-coverage-request/v1",include_bytes!("../schemas/release-coverage-request-v1.schema.json")),
