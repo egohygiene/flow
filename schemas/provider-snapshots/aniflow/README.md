@@ -1,7 +1,7 @@
 # Aniflow schema resources for offline authoring
 
 These two exact schema resources come from Aniflow source draft326 at
-`4c5ea827bdd03fbbbba3bb27a3e50b00268e2b7f`; snapshot.json records the actual Git blob
+`5460a68af112bf556773c6c20194f1e0a92fc58c`; snapshot.json records the actual Git blob
 identities. Their original Aniflow $id and relative temporal-selection reference
 are preserved. The upstream schema owner remains Aniflow.
 

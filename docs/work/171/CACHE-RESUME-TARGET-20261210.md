@@ -20,7 +20,7 @@ Older dated draft/main statements retain their creation-time evidence.
 | [Aniflow324](https://github.com/egohygiene/aniflow/pull/324) | Exact current preparation/accepted recipe seam to the existing opaque checkpoint-credit owner and sampled remaining capacity | Accepted-copy device placement remains conditional; no reuse/cleanup authority |
 | [Aniflow325](https://github.com/egohygiene/aniflow/pull/325) | Optional managed target policy/CLI/schema/native lowering using shared source geometry arithmetic | No fake future frame/index identities; source/native/quality admission stays separate |
 | [Aniflow326](https://github.com/egohygiene/aniflow/pull/326) | Observe source before spatial acquisition; no-model binding and policy-only native bypass rechecked against actual accepted frames | New Rust optional tool/enum source interfaces; source observations are not decoded/native quality proof |
-| Flow integration (this branch) | Explicit installed-provider project preflight, compact pinned reports, target/cache/resume handoff and current walkthrough | No copied algorithms, ordinary preview launch, model acquisition or media approval |
+| [Flow174](https://github.com/egohygiene/flow/pull/174) | Explicit installed-provider project preflight, compact pinned reports, target/cache/resume handoff and current walkthrough | No copied algorithms, ordinary preview launch, model acquisition or media approval |
 
 Merge/review dependency:323 →324 →325 →326, then Flow integration. Refresh exact
 live heads before review/merge; candidate revisions are not self-embedded.

@@ -5,7 +5,7 @@ Observed source baselines: Aniflowe89d71fe and Flow98d6a56a.
 The [new five-checkpoint ledger](../171/CACHE-RESUME-TARGET-20261210.md) owns
 current navigation; dated snapshots below remain historical.
 
-Current drafts: Aniflow323 →324 →325 →326, then this Flow integration branch.
+Current drafts: Aniflow323 →324 →325 →326, then [Flow174](https://github.com/egohygiene/flow/pull/174).
 They add managed-cache capacity composition, accepted-checkpoint remaining
 storage, managed target selection and no-model source bypass with actual native
 frame rechecks, followed by explicit pinned-provider Flow project preflight.
