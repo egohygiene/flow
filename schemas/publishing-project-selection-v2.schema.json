@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/flow/schemas/publishing-project-selection-v2.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "flow.publishing-project-selection/v2"
+    },
+    "selection": {
+      "$ref": "publishing-project-selection-v1.schema.json"
+    },
+    "limits": {
+      "$ref": "publishing-project-v1.schema.json#/properties/limits"
+    }
+  },
+  "required": [
+    "schema_version",
+    "selection"
+  ],
+  "additionalProperties": false
+}

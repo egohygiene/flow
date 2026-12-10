@@ -11,8 +11,7 @@ pub(super) fn execute(
         let preset_bytes = read_document(&preset_path, 131_072)?;
         let selection_bytes = read_document(&selection_path, 131_072)?;
         let preset = project::preset::Preset::from_json_slice(&preset_bytes)?;
-        let selection = project::preset::Selection::from_json_slice(&selection_bytes)?;
-        let resolution = project::preset::resolve(&preset, &selection)?;
+        let resolution = project::preset::resolve_selection(&preset, &selection_bytes)?;
         if read_document(&preset_path, 131_072)? != preset_bytes
             || read_document(&selection_path, 131_072)? != selection_bytes
         {
@@ -26,7 +25,12 @@ pub(super) fn execute(
         write_document(&output, &resolution.project)?;
         let file =
             crate::native::FilePin::observe(&NativePath::from_path(&output), 131_072, token)?;
-        return success(&args.command,serde_json::json!({"schema_version":"flow.publishing-project-resolution-command/v1","resolution":resolution,"project_file":file}),Outcome::Complete).map(Some);
+        let schema = if resolution.schema_version == "flow.resolved-publishing-project/v2" {
+            "flow.publishing-project-resolution-command/v2"
+        } else {
+            "flow.publishing-project-resolution-command/v1"
+        };
+        return success(&args.command,serde_json::json!({"schema_version":schema,"resolution":resolution,"project_file":file}),Outcome::Complete).map(Some);
     }
     if args.command == "project-status" {
         let sha = args
