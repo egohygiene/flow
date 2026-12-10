@@ -1,0 +1,40 @@
+# Upscale-only Flow projects
+
+This authored path targets a plain video upscale such as passionate. It uses
+the separate `flow.upscale-project/v1` family; no SRT, subtitle/font,
+watermark, title/artist metadata, certificate, OTS or publishing destination is
+required. Existing lyric/publishing contracts remain unchanged.
+
+Start from [the project template](../../examples/passionate-upscale-project.json).
+Every REPLACE_WITH path and the zero receipt digest is a placeholder. Select an
+actual installed suite receipt/cohort containing both current Aniflow profiles,
+an absolute original video, and an existing canonical parent for a fresh
+workspace. An installation location or descriptor by itself does not establish
+native support or a published release. Explicit FFmpeg/ffprobe must satisfy
+Aniflow's exact8.0.1 owner requirement. Model/cache selection remains Aniflow's.
+
+The managed owner configuration is inline. Output scale defaults to4 and accepts
+2–4; CRF defaults to18 and the selected encoding preset defaults to slow.
+Upscale-only v1 keeps interpolation null. Select source video/audio stream
+indices explicitly; the template's0/1 is only an example. Use the owner's
+no-audio/discard selection when appropriate, rather than assuming every file
+has the same streams. Preparation's `allow_download` defaults false. The template
+does not authorize transport; both selection and the later exact preparation
+approval are required, and owner offline/no-download settings still win.
+
+Preview reads declarations, source and installed file identities, but does not
+probe media or claim that deep owner settings are accepted. Configuration
+preparation creates only private project/owner-request/preparation-plan files
+and a final record marker. The record's returned SHA256 is required for status.
+Separate later commands approve/acquire dependencies, recheck the frozen native
+configuration, and obtain a media plan/approval before processing.
+
+`flow.upscale-project-preset/v1` plus `flow.upscale-project-selection/v1`
+resolve to the same project family. An optional owner configuration in the
+selection replaces the entire preset owner configuration. There is no recursive
+merge or inherited approval. All fields needed for paths and limits stay
+explicit, and resolution performs no provider launch.
+
+Compiler, schema and executable/native/Mac controls are **NOT RUN** under the
+user's execution deferral. This template is an authoring aid, not an installation
+or qualified media result. CLI delivery follows in the next checkpoint.

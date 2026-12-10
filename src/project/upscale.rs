@@ -1,0 +1,228 @@
+//! Explicit upscale-only authoring over installed selection and managed/native owners.
+//! Publishing project v1 still requires its supplied manual SRT.
+use super::*;
+const PROJECT_SCHEMA:&str="flow.upscale-project/v1";
+const RECORD_SCHEMA:&str="flow.upscale-project-record/v1";
+#[derive(Debug,Clone,PartialEq,Eq,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Rows {pub source:Option<String>,pub preparation:Option<String>}
+#[derive(Debug,Clone,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Project {
+    pub schema_version:String,pub project_id:String,pub installation:Installation,
+    pub video:NativePath,pub workspace:NativePath,pub aniflow_configuration:Value,
+    #[serde(default)]pub allow_download:bool,
+    pub tool_directories:Vec<NativePath>,pub limits:native::Limits,pub rows:Rows,
+}
+fn identifier(id:&str)->Result<(),Error>{
+    if id.is_empty()||id.len()>96||!id.bytes().all(|b|b.is_ascii_alphanumeric()||b"._-".contains(&b)){
+        return Err(error(Code::InvalidInput,"bounded upscale project identifier required"));
+    }Ok(())
+}
+fn absolute_value(value:&Value)->Result<std::path::PathBuf,Error>{
+    let text=value.as_str().ok_or_else(||error(Code::InvalidInput,"explicit absolute FFmpeg/cache path required"))?;
+    native::path(&NativePath::from_path(Path::new(text)))
+}
+fn configuration(value:&Value)->Result<Vec<std::path::PathBuf>,Error>{
+    let object=value.as_object().ok_or_else(||error(Code::InvalidInput,"managed source configuration object required"))?;
+    let allowed=["schema","tools","source_selection","ffmpeg","ffprobe","output_scale","interpolation","delivery_crf","preset",
+        "maximum_source_bytes","maximum_video_output_bytes","maximum_capture_bytes","maximum_output_frame_bytes","maximum_output_pixels",
+        "maximum_input_frame_bytes","maximum_frames","maximum_total_frame_bytes","frames_per_chunk","chunk_timeout_milliseconds",
+        "maximum_working_bytes","minimum_free_bytes"];
+    if object.keys().any(|k|!allowed.contains(&k.as_str()))
+        ||value["schema"]!="aniflow.managed-music-video/v1"||!value["interpolation"].is_null()
+        ||value.get("output_scale").is_some_and(|v|!v.as_u64().is_some_and(|n|(2..=4).contains(&n)))
+        ||value.get("delivery_crf").is_some_and(|v|!v.as_u64().is_some_and(|n|n<=51))
+        ||value.get("preset").is_some_and(|v|!v.as_str().is_some_and(|s|["slow","medium","fast"].contains(&s))) {
+        return Err(error(Code::InvalidInput,"upscale-only v1 selects the closed managed family without interpolation"));
+    }
+    let mut protected=vec![absolute_value(&value["ffmpeg"])?,absolute_value(&value["ffprobe"])?,absolute_value(&value["tools"]["cache_directory"])?];
+    for role in ["upscayl","rife"] {
+        for field in ["executable","model_directory","model_param","model_weights"] {
+            if let Some(value)=value["tools"][role].get(field).filter(|v|!v.is_null()) {protected.push(absolute_value(value)?);}
+        }
+    }
+    if bytes(value)?.len()>131_072{return Err(error(Code::InvalidInput,"managed project configuration exceeds128KiB"));}
+    Ok(protected)
+}
+impl Project {
+    pub fn from_json_slice(raw:&[u8])->Result<Self,Error>{
+        if raw.len()>262_144{return Err(error(Code::InvalidInput,"upscale project exceeds256KiB"));}
+        let value:Self=serde_json::from_slice(raw).map_err(|_|error(Code::InvalidInput,"closed upscale-only project required"))?;
+        value.validate()?;Ok(value)
+    }
+    pub fn validate(&self)->Result<(),Error>{
+        identifier(&self.project_id)?;self.limits.validate()?;
+        if self.schema_version!=PROJECT_SCHEMA||!release_cohort::is_digest(&self.installation.receipt_sha256)
+            ||self.tool_directories.len()>32{return Err(error(Code::InvalidInput,"upscale project family or installation bounds"));}
+        let workspace=native::path(&self.workspace)?;
+        let mut protected=configuration(&self.aniflow_configuration)?;
+        for selected in [&self.installation.root,&self.video].into_iter().chain(self.tool_directories.iter()) {
+            protected.push(native::path(selected)?);
+        }
+        if protected.iter().any(|selected|overlap(&workspace,selected)){
+            return Err(error(Code::InvalidInput,"upscale workspace must be separate from originals, installation, cache and tools"));
+        }
+        for selected in [&self.rows.source,&self.rows.preparation].into_iter().flatten() {
+            if selected.is_empty()||selected.len()>4096{return Err(error(Code::InvalidInput,"explicit bounded upscale row selection required"));}
+        }
+        Ok(())
+    }
+    pub fn sha256(&self)->Result<String,Error>{self.validate()?;hash(self)}
+}
+#[derive(Debug,Clone,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Preset {
+    pub schema_version:String,pub preset_id:String,pub installation:Installation,
+    pub aniflow_configuration:Value,pub tool_directories:Vec<NativePath>,
+    pub limits:native::Limits,pub rows:Rows,
+}
+#[derive(Debug,Clone,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Selection {
+    pub schema_version:String,pub project_id:String,pub video:NativePath,pub workspace:NativePath,
+    #[serde(default)]pub allow_download:bool,
+    /// Whole owner configuration replacement; no ambient or recursive merge.
+    pub aniflow_configuration:Option<Value>,
+}
+#[derive(Debug,Serialize)]
+pub struct Resolution {
+    pub schema_version:String,pub preset_sha256:String,pub selection_sha256:String,
+    pub project_sha256:String,pub project:Project,pub owner_configuration_replaced:bool,
+    pub provider_invoked:bool,pub approvals_generated:bool,
+}
+pub fn resolve(preset_bytes:&[u8],selection_bytes:&[u8])->Result<Resolution,Error>{
+    if preset_bytes.len()>262_144||selection_bytes.len()>262_144{return Err(error(Code::InvalidInput,"upscale preset/selection bound"));}
+    let preset:Preset=serde_json::from_slice(preset_bytes).map_err(|_|error(Code::InvalidInput,"closed upscale preset required"))?;
+    let selection:Selection=serde_json::from_slice(selection_bytes).map_err(|_|error(Code::InvalidInput,"closed upscale selection required"))?;
+    if preset.schema_version!="flow.upscale-project-preset/v1"||selection.schema_version!="flow.upscale-project-selection/v1"{
+        return Err(error(Code::InvalidInput,"upscale preset/selection family mismatch"));
+    }
+    identifier(&preset.preset_id)?;
+    let project=Project{schema_version:PROJECT_SCHEMA.into(),project_id:selection.project_id.clone(),installation:preset.installation.clone(),
+        video:selection.video.clone(),workspace:selection.workspace.clone(),
+        aniflow_configuration:selection.aniflow_configuration.clone().unwrap_or_else(||preset.aniflow_configuration.clone()),
+        allow_download:selection.allow_download,tool_directories:preset.tool_directories.clone(),limits:preset.limits.clone(),rows:preset.rows.clone()};
+    project.validate()?;
+    Ok(Resolution{schema_version:"flow.resolved-upscale-project/v1".into(),preset_sha256:hash(&preset)?,selection_sha256:hash(&selection)?,
+        project_sha256:hash(&project)?,project,owner_configuration_replaced:selection.aniflow_configuration.is_some(),provider_invoked:false,approvals_generated:false})
+}
+#[derive(Debug,Clone,Serialize)]
+pub struct Preview {
+    pub schema_version:String,pub project_sha256:String,pub source:FilePin,pub cohort:FilePin,
+    pub selected_rows:Vec<SelectedRow>,pub owner_configuration_sha256:String,
+    pub allow_download:bool,pub provider_invoked:bool,pub media_inspected:bool,
+    pub native_qualified:bool,pub domain_validation:String,
+}
+struct Draft {preview:Preview,request:native::managed::Request,owner:Value}
+fn draft(project:&Project,token:&dyn CancellationSignal)->Result<Draft,Error>{
+    project.validate()?;cancelled(token)?;
+    let workspace=native::path(&project.workspace)?;
+    let parent=workspace.parent().ok_or_else(||error(Code::InvalidInput,"upscale parent required"))?;
+    if parent.canonicalize().ok().as_deref()!=Some(parent)||!fs::metadata(parent).is_ok_and(|m|m.is_dir()) {
+        return Err(error(Code::InvalidInput,"existing canonical upscale parent required"));
+    }
+    let installation=distribution::selected_installation(&native::path(&project.installation.root)?,&project.installation.receipt_sha256,token)?;
+    if Some(installation.target.as_str())!=native::host_target(){return Err(error(Code::Unavailable,"upscale installation targets another host"));}
+    let cohort=Cohort::from_json_slice(&command::read_document(&native::path(&installation.cohort.path)?,1_048_576)?)
+        .map_err(|_|error(Code::InvalidInput,"installed upscale cohort invalid"))?;
+    let source=select_row(&installation,&cohort,Tool::Aniflow,"music-video-source-v1",project.rows.source.as_deref(),"source")?;
+    let preparation=select_row(&installation,&cohort,Tool::Aniflow,native::managed::PROFILE,project.rows.preparation.as_deref(),"preparation")?;
+    if source.provider!=preparation.provider||source.descriptor!=preparation.descriptor {
+        return Err(error(Code::InvalidInput,"upscale rows must share one exact physical Aniflow artifact"));
+    }
+    let source_pin=FilePin::observe(&project.video,project.limits.max_input_bytes,token)?;
+    let owner=json!({"schema":"aniflow.managed-source-preparation-request/v1","source_video":utf8(&native::path(&project.video)?)?,
+        "configuration":project.aniflow_configuration,"allow_download":project.allow_download});
+    let request=native::managed::Request{schema_version:native::managed::REQUEST_SCHEMA.into(),
+        cohort:installation.cohort.path.clone(),cohort_sha256:installation.cohort.sha256.clone(),
+        source_row_id:source.row_id.clone(),preparation_row_id:preparation.row_id.clone(),
+        provider_executable:source.provider.path.clone(),release_descriptor:source.descriptor.path.clone(),source:project.video.clone(),
+        owner_request:NativePath::from_path(&workspace.join("owner-request.json")),
+        workspace:NativePath::from_path(&workspace.join("preparation")),run_directory:NativePath::from_path(&workspace.join("run")),
+        tool_directories:project.tool_directories.clone(),limits:project.limits.clone()};
+    request.validate()?;
+    Ok(Draft{preview:Preview{schema_version:"flow.upscale-project-preview/v1".into(),project_sha256:hash(project)?,source:source_pin,
+        cohort:installation.cohort,selected_rows:vec![source,preparation],owner_configuration_sha256:hash(&project.aniflow_configuration)?,
+        allow_download:project.allow_download,provider_invoked:false,media_inspected:false,native_qualified:false,
+        domain_validation:"Aniflow validates complete managed settings before explicit dependency preparation; preview is declaration/file selection only".into()},request,owner})
+}
+pub fn preview(project:&Project,token:&dyn CancellationSignal)->Result<Preview,Error>{Ok(draft(project,token)?.preview)}
+#[derive(Debug,Clone,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Record {schema_version:String,project:Project,project_sha256:String,source:FilePin,cohort:FilePin,owner_request:FilePin,preparation_plan:FilePin}
+#[derive(Debug,Clone,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Prepared {
+    pub schema_version:String,pub workspace:NativePath,pub record_sha256:String,pub project_sha256:String,
+    pub preparation_plan:NativePath,pub media_run_directory:NativePath,pub state:String,
+}
+/// Writes only a fresh private configuration bundle. No provider, model acquisition or media.
+pub fn prepare(project:&Project,token:&dyn CancellationSignal)->Result<Prepared,Error>{
+    let draft=draft(project,token)?;let root=native::path(&project.workspace)?;create(&root)?;
+    write(&root.join("project.json"),&bytes(project)?)?;write(&root.join("owner-request.json"),&bytes(&draft.owner)?)?;
+    let plan=native::managed::prepare(&draft.request,token)?;
+    write(&root.join("preparation-plan.json"),&bytes(&plan)?)?;
+    let record=Record{schema_version:RECORD_SCHEMA.into(),project:project.clone(),project_sha256:hash(project)?,
+        source:draft.preview.source,cohort:draft.preview.cohort,
+        owner_request:FilePin::observe(&draft.request.owner_request,262_144,token)?,
+        preparation_plan:FilePin::observe(&NativePath::from_path(&root.join("preparation-plan.json")),16_777_216,token)?};
+    record.source.current(project.limits.max_input_bytes,token)?;plan.require_current(token)?;
+    write(&root.join("record.json"),&bytes(&record)?)?;
+    fs::File::open(&root).and_then(|f|f.sync_all()).map_err(|_|error(Code::Io,"upscale project synchronization"))?;
+    let marker=command::read_document(&root.join("record.json"),16_777_216)?;
+    status(&project.workspace,&release_cohort::sha256(&marker),token)
+}
+pub fn status(workspace:&NativePath,record_sha256:&str,token:&dyn CancellationSignal)->Result<Prepared,Error>{
+    if !release_cohort::is_digest(record_sha256){return Err(error(Code::InvalidInput,"exact upscale record digest required"));}
+    let root=native::path(workspace)?;let raw=command::read_document(&root.join("record.json"),16_777_216)?;
+    if release_cohort::sha256(&raw)!=record_sha256{return Err(error(Code::StalePlan,"upscale record changed"));}
+    let record:Record=serde_json::from_slice(&raw).map_err(|_|error(Code::RecoveryRequired,"upscale record malformed"))?;
+    record.project.validate()?;
+    if record.schema_version!=RECORD_SCHEMA||record.project.workspace!=*workspace||hash(&record.project)?!=record.project_sha256
+        ||native::path(&record.owner_request.path)?!=root.join("owner-request.json")
+        ||native::path(&record.preparation_plan.path)?!=root.join("preparation-plan.json") {
+        return Err(error(Code::StalePlan,"upscale record identity/scope differs"));
+    }
+    let current=draft(&record.project,token)?;
+    if current.preview.source!=record.source||current.preview.cohort!=record.cohort
+        ||command::read_document(&root.join("project.json"),262_144)?!=bytes(&record.project)?
+        ||command::read_document(&root.join("owner-request.json"),262_144)?!=bytes(&current.owner)? {
+        return Err(error(Code::StalePlan,"upscale original/configuration/installation changed"));
+    }
+    record.owner_request.current(262_144,token)?;record.preparation_plan.current(16_777_216,token)?;
+    let plan=native::managed::Plan::from_json_slice(&command::read_document(&root.join("preparation-plan.json"),16_777_216)?)?;
+    plan.require_current(token)?;
+    if plan.request!=current.request||plan.source!=record.source||command::read_document(&root.join("record.json"),16_777_216)?!=raw {
+        return Err(error(Code::StalePlan,"upscale preparation plan or marker changed"));
+    }
+    Ok(Prepared{schema_version:"flow.upscale-project-status/v1".into(),workspace:workspace.clone(),record_sha256:record_sha256.into(),
+        project_sha256:record.project_sha256,preparation_plan:record.preparation_plan.path,
+        media_run_directory:plan.request.run_directory,state:"configured_unqualified".into()})
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn selected()->Project {
+        let p=|s:&str|NativePath::from_path(Path::new(s));
+        Project{schema_version:PROJECT_SCHEMA.into(),project_id:"passionate".into(),
+            installation:Installation{root:p("/installed"),receipt_sha256:"a".repeat(64)},video:p("/media/passionate.mp4"),
+            workspace:p("/project/.cache/flow/passionate"),allow_download:false,tool_directories:vec![],limits:native::Limits::default(),
+            rows:Rows{source:None,preparation:None},aniflow_configuration:json!({"schema":"aniflow.managed-music-video/v1",
+                "tools":{"cache_directory":"/cache/aniflow"},"ffmpeg":"/tools/ffmpeg","ffprobe":"/tools/ffprobe",
+                "output_scale":4,"interpolation":null})}
+    }
+    #[test]fn plain_upscale_needs_no_lyrics_metadata_or_captions(){
+        let project=selected();let raw=bytes(&project).unwrap();assert!(Project::from_json_slice(&raw).is_ok());
+        assert!(!String::from_utf8(raw).unwrap().contains("manual_srt"));
+    }
+    #[test]fn workspace_cannot_overlap_original_cache_or_tools(){
+        let mut project=selected();project.workspace=NativePath::from_path(Path::new("/cache/aniflow/run"));assert!(project.validate().is_err());
+        project.workspace=NativePath::from_path(Path::new("/media"));assert!(project.validate().is_err());
+    }
+    #[test]fn interpolation_and_caption_fields_do_not_sneak_into_upscale_v1(){
+        let mut value=serde_json::to_value(selected()).unwrap();value["manual_srt"]=json!("/lyrics.srt");
+        assert!(Project::from_json_slice(&serde_json::to_vec(&value).unwrap()).is_err());
+        let mut project=selected();project.aniflow_configuration["interpolation"]=json!({});assert!(project.validate().is_err());
+    }
+}

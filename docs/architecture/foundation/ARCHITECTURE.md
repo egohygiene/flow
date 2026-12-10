@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.53.0
+version: 0.54.0
 status: draft
 owners:
   - egohygiene
@@ -20,6 +20,19 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Upscale-only project authoring
+
+The closed `project::upscale` family selects one source, an exact installed suite,
+two shared-artifact Aniflow rows and explicit owner settings. It has no lyric,
+caption or publication requirements. Its preset resolution replaces a whole
+owner configuration explicitly; it does not merge ambient configuration or
+invent approvals. Read-only preview records declarations and current file pins.
+Configuration preparation writes a fresh private bundle and the separate
+managed preparation plan without launching a provider or acquiring assets.
+Exact project-record readback rechecks installation, source, owner request and
+plan. Aniflow retains complete managed-settings validation. Existing publishing
+project v1 and its required manual SRT remain unchanged.
 
 ## Frozen managed source preparation
 

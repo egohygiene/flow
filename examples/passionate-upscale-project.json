@@ -1,0 +1,56 @@
+{
+  "schema_version": "flow.upscale-project/v1",
+  "project_id": "passionate",
+  "installation": {
+    "root": {
+      "encoding": "utf8",
+      "value": "/REPLACE_WITH_INSTALLED_SUITE_ROOT"
+    },
+    "receipt_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "video": {
+    "encoding": "utf8",
+    "value": "/REPLACE_WITH_MEDIA_DIRECTORY/passionate.mp4"
+  },
+  "workspace": {
+    "encoding": "utf8",
+    "value": "/REPLACE_WITH_PROJECT_DIRECTORY/.cache/flow/passionate"
+  },
+  "aniflow_configuration": {
+    "schema": "aniflow.managed-music-video/v1",
+    "tools": {
+      "cache_directory": "/REPLACE_WITH_XDG_CACHE_HOME/aniflow",
+      "offline": false,
+      "no_download": false,
+      "upscayl": {
+        "model_id": "digital-art-4x"
+      }
+    },
+    "source_selection": {
+      "video_stream": 0,
+      "audio_stream": 1,
+      "no_audio": false,
+      "discard_streams": [],
+      "audio_extent": null
+    },
+    "ffmpeg": "/REPLACE_WITH_VERIFIED_FFMPEG_8_0_1/bin/ffmpeg",
+    "ffprobe": "/REPLACE_WITH_VERIFIED_FFMPEG_8_0_1/bin/ffprobe",
+    "output_scale": 4,
+    "interpolation": null,
+    "delivery_crf": 18,
+    "preset": "slow"
+  },
+  "allow_download": false,
+  "tool_directories": [],
+  "limits": {
+    "timeout_ms": 3600000,
+    "max_input_bytes": 8589934592,
+    "max_output_bytes": 8589934592,
+    "max_total_output_bytes": 17179869184,
+    "max_artifacts": 256
+  },
+  "rows": {
+    "source": null,
+    "preparation": null
+  }
+}
