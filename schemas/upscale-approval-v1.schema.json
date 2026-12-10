@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://egohygiene.github.io/flow/schemas/upscale-approval-v1.schema.json",
+  "$comment": "Rust owns exact semantic hashes, owner/current-file correlation and separate retained approval/effects. Schema does not authorize execution or establish qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_sha256",
+    "native_approval"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "flow.upscale-approval/v1"
+    },
+    "plan_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "native_approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "plan_sha256",
+        "approved_by",
+        "trusted_unconfined",
+        "unqualified_candidate"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "flow.native-approval/v1"
+        },
+        "plan_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "approved_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "trusted_unconfined": {
+          "const": true
+        },
+        "unqualified_candidate": {
+          "const": true
+        }
+      }
+    }
+  }
+}
