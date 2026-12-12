@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: Aniflow Architecture
 kind: architecture-document
-version: 0.1.5
+version: 0.1.6
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-10
+updated: 2026-12-12
 governed_by:
   - architecture-architecture
 depends_on:
@@ -19,7 +19,17 @@ related:
 supersedes: []
 ---
 
+
 # Aniflow Architecture
+
+## Optional expected tool identity transport
+
+Flow carries optional expected FFmpeg/ffprobe pins without rewriting owner
+settings. Current file-byte readiness can refuse mismatches; Aniflow retains
+exact banner, complete configuration/filter/model/runtime/media admission.
+Source snapshot alignment is independent of published provider availability.
+The native CPU spatial and finishing source profiles are not implied managed
+Flow capabilities; their separate owner/runtime/review boundaries remain visible.
 
 ## Explicit project preflight composition
 

@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.58.3
+version: 0.58.4
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-10
+updated: 2026-12-12
 governed_by:
   - architecture-architecture
 depends_on:
@@ -20,6 +20,21 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Expected owner tool bindings
+
+The project authoring boundary carries optional exact mandatory-tool pins as
+opaque owner configuration. Flow checks the closed transport shape, protects
+explicit pin locators and compares selected current file identities during its
+existing read-only readiness observation. Aniflow retains version/banner,
+library/filter, model, source and native admission. Omitting pins preserves the
+legacy declaration; their presence grants no launch, acquisition or approval.
+
+Portable owner schemas are pinned source snapshots, not released providers.
+Aniflow's independent CPU/finishing surfaces do not automatically expand Flow's
+managed source selector or imply native/platform availability. Domain algorithms,
+CPU runtime acquisition and creative/native acceptance stay with their owners.
+
 
 ## Explicit project owner preflight
 

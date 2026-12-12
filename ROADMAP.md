@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-roadmap
 title: Flow Roadmap
 kind: architecture-document
-version: 1.3.15
+version: 1.3.16
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-10
+updated: 2026-12-12
 governed_by:
   - architecture-roadmap
 depends_on:
@@ -23,20 +23,21 @@ supersedes: []
 
 # Flow Roadmap
 
-## Current managed workflow continuation
+## Current finishing, exact-tool and CPU continuation
 
-Aniflow319–322 and Flow173 are merged. The next ordered five source checkpoints
-are drafts Aniflow323 →324 →325 →326, then Flow's explicit project preflight.
-The [current ledger](docs/work/171/CACHE-RESUME-TARGET-20261210.md) records cache,
-resume, target and owner-report integration with their source evidence limits.
-It supersedes earlier dated draft/count snapshots for navigation, preserving
-their historical subjects.
+Aniflow323–326 and Flow174 are merged in verified order. Current source drafts
+are Aniflow327 →328 →329 →330 →331 followed by Flow's matching tool-pin/schema
+handoff. The [current ledger](docs/work/171/FINISHING-TOOLS-CPU-20261212.md)
+records exact heads,38 open issue tickets, source boundaries and remaining work.
+Dated draft/count snapshots below are historical navigation.
 
+The native CPU profile is explicit and local; managed/Flow CPU provisioning/
+selection and CPU-to-RIFE remain retained. Accepted-export finishing requires a
+supported owner chain with a clean master; raw/foreign import is not implied.
 All builds/tests/schema/native/Mac/model/media/install/release execution remains
-NOT RUN. Physical/cache/retry/accepted-copy placement limits, CPU integration
-and all retained Flow171 scope remain. Final operator testing, fresh-clone
-audit/polish and coordinated release owners keep their end-of-suite order.
-
+NOT RUN. Flow171 P/A/B scope is unchanged. Flow88's final fresh-clone operator
+testing/audit/refactor/fix/polish remains after implementation, then coordinated
+actual releases and verified availability.
 
 ## Current Flow171 P1–P4 source review
 

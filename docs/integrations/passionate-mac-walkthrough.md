@@ -1,13 +1,11 @@
 # Passionate upscale on a Mac: the review and execution journey
 
-The original ten-checkpoint source sprint and the following first-group source
-stack, Aniflow315–318 and Flow172 are merged. The current
-[P1–P4 source stack](../work/171/P1-P4-20261210.md) adds complete read-only
-source declaration checks, an inert pinned FFmpeg source recipe, selected GPU/tile
-probing and actual native budget review. Review exact draft heads before building. Current compiler, tests,
-native Mac/GPU/FFmpeg/model/media and Homebrew execution remain **NOT RUN**.
-The [earlier sprint ledger](../work/71/UPSCALE-HOMEBREW-SPRINT-20261210.md)
-retains its creation-time source/draft snapshots.
+The previous native323–326 and Flow174 checkpoints are merged. The
+[current source ledger](../work/171/FINISHING-TOOLS-CPU-20261212.md) records
+drafts327–331 and the matching Flow snapshot/tool-pin followup. Current compiler,
+tests, native Mac/GPU/FFmpeg/model/media and Homebrew execution remains **NOT RUN**.
+Review exact draft heads; source packets and formulas are not published,
+qualified one-shot installs. The dated ledgers retain historical source evidence.
 
 ## What this journey needs
 
@@ -29,7 +27,7 @@ macOS14+ on Apple Silicon or macOS13+ on Intel. Actual OS/GPU/runtime, Gatekeepe
 codec/model and storage behavior remain unqualified until the native pass.
 The managed source profile defaults to GPU0/tile32. Optional upscayl_gpu_id
 and upscayl_tile_size select explicit native settings; they do not prove the
-GPU/runtime is usable. No CPU backend is integrated or selected as fallback.
+GPU/runtime is usable. An independent native CPU source profile now exists, but this managed Flow journey does not select or provision it. There is no automatic CPU fallback.
 Keep RIFE/interpolation null for this first upscale.
 
 ## Later source-contract check
@@ -228,8 +226,7 @@ qualification or permission to process the original. No probe was run here.
 
 Keep the same selected owner settings in the Flow project and preparation.
 Flags used to experiment cannot rewrite a retained packet or approval.
-Actual pinned build/Mac/GPU/full-video/storage/recovery acceptance, unintegrated
-CPU/conversion work and all retained production scope remain in
+Actual pinned build/Mac/GPU/full-video/storage/recovery acceptance, managed CPU selection/provisioning, CPU-to-RIFE and source conversion work and all retained production scope remain in
 [Flow171](https://github.com/egohygiene/flow/issues/171). Final fresh-clone
 testing/audit and coordinated release owners remain Flow88 and Aniflow302.
 
@@ -245,3 +242,25 @@ Targets, cache/recovery and all intended-video results remain unqualified until
 the final test/operator pass. For an admitted target bypass, no spatial GPU
 probe is applicable; selected mandatory tools/import/assembly and RIFE still
 retain their own native acceptance.
+
+
+## Exact tool bindings and optional finishing
+
+After deliberately selecting the exact FFmpeg8.0.1 tools, Aniflow's
+[ffmpeg-bind source interface](https://github.com/egohygiene/aniflow/blob/6e0bbe3947db9f52ef218b55d3d94f12270f1959/docs/ffmpeg-tool-binding.md)
+prepares a fresh owner request with optional expected tool_pins. Preserve these
+pins in aniflow_configuration when authoring the Flow project/preset. Do not
+rewrite a retained receipt, request or approval after changing executable bytes;
+use the explicit native clear/rebind route and generate a fresh journey.
+
+Flow transports pins without modification, protects declared tool locations and
+compares selected file bytes in readiness. A matching hash is not an observed
+version banner, working filter graph, codec qualification or media approval.
+Native doctor/admission remains Aniflow-owned.
+
+Reviewed PNG/caption/share and selected bundles are optional later finishing.
+Current accepted-export navigation can reuse a supported retained clean master.
+The separate
+[CPU native guide](https://github.com/egohygiene/aniflow/blob/6e0bbe3947db9f52ef218b55d3d94f12270f1959/docs/cpu-upscale.md)
+describes its manual runtime/checkpoint setup and current native-only scope.
+Neither feature turns this managed project into a generic backend selector.
