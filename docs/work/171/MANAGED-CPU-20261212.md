@@ -33,7 +33,7 @@ Flow`fddb03d60c0ae0d7ad7b985391b312e8aee47145`. New source drafts below have not
 | 2 | [Aniflow333](https://github.com/egohygiene/aniflow/pull/333) | Explicit CPU source-video recipe using current extraction/import, exact chunk/collect and original-clock master/delivery. | `672118f211ff0db6b0c4eaf783b734cff28aab40` |
 | 3 | [Aniflow334](https://github.com/egohygiene/aniflow/pull/334) | Local/pinned-catalog CPU selection, frozen managed preparation/current readback and configuration retention. | `944e4d1e10d62040b9454b77ebcc34062065b706` |
 | 4 | [Aniflow335](https://github.com/egohygiene/aniflow/pull/335) | Direct source convenience CLI and CPU-specific resource schemas/estimates over existing native owners. | `e67208c06e98779d0368c8bd906eb32003dcbc60` |
-| 5 | Separate Flow CPU transport/readiness/preflight/schema/handoff draft | Preserve explicit owner selection and all protected CPU locators; no copied native model/runtime algorithm. | Query this PR's current head; self revision is intentionally not embedded. |
+| 5 | [Flow176](https://github.com/egohygiene/flow/pull/176) | Preserve explicit owner selection and all protected CPU locators; no copied native model/runtime algorithm. | Query this PR's current head; self revision is intentionally not embedded. |
 
 Native ancestry is332 →333 →334 →335. Review/merge those before Flow; this is
 not permission to merge the new drafts. The Flow settings/temporal snapshots
