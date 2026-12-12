@@ -1,3 +1,33 @@
+## Managed CPU source handoff — December12,2026
+
+Aniflow327 →328 →329 →330 →331, then Flow175, are merged in verified order.
+Observed mains are Aniflow33e895d9041de450a2fd035af0b303aa0c249996, Flowfddb03d60c0ae0d7ad7b985391b312e8aee47145.
+The [current ledger](../171/MANAGED-CPU-20261212.md) supersedes dated navigation
+below and records exact merge/source revisions and retained scope.
+
+Current new native drafts332 →333 →334 →335 add explicit bounded CPU packages/
+pinned catalogs, source-video native chunk/assembly composition, managed frozen
+CPU selection/preparation and direct source/resource-report delivery. The
+separate Flow draft carries exact owner settings, protects all CPU locators,
+keeps readiness pending and refuses mismatched CPU reports. Native ownership,
+legacy defaults, source preservation and separate approvals remain unchanged.
+
+There is no curated CPU bundle. Exact local sealed prefix/checkpoint or a real
+reviewed pinned custom package is still required. CPU target/RIFE/remaining-
+credit bridges and raw/foreign-export admission remain unfinished. Actual
+runtime/ABI/license/host/quality/resource/intended-video evidence remains pending.
+Flow's [CPU guide](../../integrations/managed-cpu-upscale.md) describes the limits.
+
+All compiler/build/tests/fmt/lint/schema engines/native/media/model/CPU/GPU/Mac/
+host/CI/download/install/Homebrew/tag/release execution remains NOT RUN.
+Git source readback is not executable correctness. No native executor was used.
+Census remains38 issue tickets:Flow26,Optiflow9,Renderflow2,Aniflow1. Original
+P1–P6/A1–A20/B1–B6 scope remains. Continue retained implementation, then Flow88's
+fresh-clone operator/testing/audit/polish roadmap, then actual coordinated releases.
+New drafts remain for sync; no new draft merge is implied.
+
+---
+
 ## Finishing, exact-tool and CPU continuation — December12,2026
 
 Previous Aniflow323 →324 →325 →326 and Flow174 are merged. Observed main refs:

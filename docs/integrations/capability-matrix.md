@@ -1,15 +1,17 @@
 # Provider capability matrix
 
-## December12 source continuation
+## December12 managed CPU source continuation
 
-The [current source ledger](../work/171/FINISHING-TOOLS-CPU-20261212.md) records
-draft Aniflow finishing/tool/CPU work and matching Flow pin/schema transport.
+The [current ledger](../work/171/MANAGED-CPU-20261212.md) records merged native
+finishing/tool/CPU foundations and new explicit managed CPU/source/Flow drafts.
+Flow transports exact local-prefix/checkpoint or pinned-catalog/package choice;
+Aniflow remains the complete native admission/acquisition/execution owner.
+No curated CPU bundle or actual host/runtime/model/quality/redistribution proof
+has been added. CPU target/RIFE/remaining-credit bridges remain unfinished.
+
 This adds no published provider, qualified platform or green release row.
-The CPU CLI/library is independent; managed Flow CPU selection/provisioning
-and actual host/quality/redistribution evidence remain retained work. Current
-census is38 issue tickets, not38 equivalent units of implementation.
+Current census is38 tickets, not38 equivalent units of implementation.
 Dated matrices below retain their original evidence context.
-
 
 ## November 11 source integration checkpoint
 

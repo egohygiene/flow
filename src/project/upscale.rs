@@ -29,7 +29,7 @@ fn absolute_value(value:&Value)->Result<std::path::PathBuf,Error>{
 }
 pub(crate) fn configuration(value:&Value)->Result<Vec<std::path::PathBuf>,Error>{
     let object=value.as_object().ok_or_else(||error(Code::InvalidInput,"managed source configuration object required"))?;
-    let allowed=["schema","tools","source_selection","ffmpeg","ffprobe","tool_pins","output_scale","upscale_target","interpolation","delivery_crf","preset",
+    let allowed=["schema","tools","source_selection","ffmpeg","ffprobe","tool_pins","spatial_backend","output_scale","upscale_target","interpolation","delivery_crf","preset",
         "upscayl_gpu_id","upscayl_tile_size","maximum_source_pixels","maximum_source_bytes","maximum_video_output_bytes","maximum_capture_bytes","maximum_output_frame_bytes","maximum_output_pixels",
         "maximum_input_frame_bytes","maximum_frames","maximum_total_frame_bytes","frames_per_chunk","chunk_timeout_milliseconds",
         "maximum_working_bytes","minimum_free_bytes"];
@@ -76,6 +76,7 @@ pub(crate) fn configuration(value:&Value)->Result<Vec<std::path::PathBuf>,Error>
             if let Some(value)=value["tools"][role].get(field).filter(|v|!v.is_null()) {protected.push(absolute_value(value)?);}
         }
     }
+    protected.extend(native::managed::spatial::protected(value)?);
     if bytes(value)?.len()>131_072{return Err(error(Code::InvalidInput,"managed project configuration exceeds128KiB"));}
     Ok(protected)
 }
@@ -312,6 +313,41 @@ mod tests {
         // Even a locator that the native owner will later refuse is protected.
         p.aniflow_configuration["tool_pins"]["ffmpeg"]["executable"]=json!("/separate-bound-tool");
         p.workspace=NativePath::from_path(Path::new("/separate-bound-tool/run"));
+        assert!(p.validate().is_err());
+    }
+
+
+    fn cpu_project()->Project {
+        let mut p=selected();
+        p.aniflow_configuration["output_scale"]=json!(2);
+        p.aniflow_configuration["spatial_backend"]=json!({"backend":"cpu_realesrgan","tile_size":64,
+            "selection":{"source":"local","python":{"executable":"/cpu/prefix/bin/python3","version":"3.11.9","sha256":"d".repeat(64)},
+                "runtime":{"root":"/cpu/prefix","sha256":"e".repeat(64),"byte_count":123,"file_count":4,"site_packages":"lib/python3.11/site-packages"},
+                "model":"realesrgan_x2plus","weights":"/cpu/models/model.pth","weights_sha256":"f".repeat(64)}});
+        p
+    }
+    #[test]fn cpu_source_request_is_exact_and_changed_model_or_catalog_changes_identity(){
+        let p=cpu_project();let original=bytes(&p).unwrap();let owner=owner_request(&p).unwrap();
+        assert_eq!(owner["configuration"],p.aniflow_configuration);assert_eq!(bytes(&p).unwrap(),original);
+        assert!(owner.get("approval").is_none());assert_eq!(owner["allow_download"],false);
+        for field in ["model","weights_sha256"] {
+            let mut changed=p.clone();
+            changed.aniflow_configuration["spatial_backend"]["selection"][field]=
+                if field=="model"{json!("realesrgan_x4plus_anime6b")}else{json!("0".repeat(64))};
+            assert_ne!(hash(&owner).unwrap(),hash(&owner_request(&changed).unwrap()).unwrap());
+        }
+        let mut managed=p.clone();
+        managed.aniflow_configuration["spatial_backend"]["selection"]=json!({"source":"managed","catalog":"/catalogs/cpu.json",
+            "catalog_sha256":"b".repeat(64),"package_id":"exact-package","package_sha256":"c".repeat(64),"model":"realesrgan_x2plus"});
+        let mut changed=managed.clone();changed.aniflow_configuration["spatial_backend"]["selection"]["catalog_sha256"]=json!("d".repeat(64));
+        assert_ne!(managed.sha256().unwrap(),changed.sha256().unwrap());
+        changed.workspace=NativePath::from_path(Path::new("/catalogs"));assert!(changed.validate().is_err());
+    }
+    #[test]fn cpu_prefix_and_checkpoint_cannot_overlap_reserved_workspace(){
+        for workspace in ["/cpu/prefix/work","/cpu","/cpu/models/model.pth"] {
+            let mut p=cpu_project();p.workspace=NativePath::from_path(Path::new(workspace));assert!(p.validate().is_err());
+        }
+        let mut p=cpu_project();p.aniflow_configuration["spatial_backend"]["selection"]["extra"]=json!(true);
         assert!(p.validate().is_err());
     }
 

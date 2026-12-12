@@ -46,7 +46,7 @@ are not established by this adapter.
 
 ## Target and cache choices
 
-Optional owner configuration upscale_target selects the existing native policy:
+The Vulkan/NCNN source route's optional owner configuration upscale_target selects the existing native policy:
 
 ```json
 {"schema":"aniflow.upscale-target-policy/v1","width":3840,"height":2160,"mode":"exact","force_reprocess":false}
@@ -71,8 +71,12 @@ flow upscale-preflight --project /absolute/private/passionate.json --output-dire
 
 Supply the real returned source-run locator and exact existing Flow upscale
 plan. Both flags are required together. The plan/provider/source/preparation/
-configuration must still match this exact project selection. Flow asks the
-existing native remaining owner for credit; it cannot mint accepted counts.
+configuration must still match this exact project selection. For Vulkan/NCNN,
+Flow asks the existing native remaining owner for credit; it cannot mint
+accepted counts. CPU remaining-resource credit is not integrated: this explicit
+CPU query keeps conservative fresh demand, leaves remaining null and records a
+warning without calling the NCNN credit command. Native CPU exact-chunk
+status/resume remains separately authoritative.
 A bypass/never-started upscale has no existing child credit and refuses this
 optional query. Accepted-output device placement remains conditional even when
 role-root free space is sampled; actual resume revalidates independently.
@@ -80,3 +84,21 @@ role-root free space is sampled; actual resume revalidates independently.
 All compiler/tests/schema/native/Mac/model/media/host/CI/Homebrew/install/
 release execution is NOT RUN in this source sprint. The final intended-video,
 fresh-clone test/audit/polish and coordinated release gates remain unchanged.
+
+## Explicit CPU selection
+
+Optional spatial_backend selects CPU only when explicitly configured. See the
+[CPU transport guide](managed-cpu-upscale.md). The same exact provider, source,
+mandatory tools and closed managed request remain selected; there is no copied
+model/runtime validator or new execution engine in Flow.
+
+Resource observations must bind the CPU operator schema, CPU backend, null GPU
+and selected tile. Fresh model/decoder/job copy allowance and separate exact
+catalog/cache acquisition demand stay Aniflow-owned; Flow does not treat the
+external Python prefix as a per-chunk copy. Current file bytes and declared
+budgets do not prove native inference, ABI, host, memory/performance or quality.
+
+CPU target sizing and CPU-to-RIFE remain refused. A real curated CPU archive
+has not been provided; selecting CPU alone cannot acquire a fabricated bundle.
+Preparation/download/media approvals and all final verification gates remain
+unchanged. No native/preflight or schema engine was run in this source push.
