@@ -1,24 +1,25 @@
 # Aniflow schema resources for offline authoring
 
-These two exact schema resources come from Aniflow source draft326 at
-`5460a68af112bf556773c6c20194f1e0a92fc58c`; snapshot.json records the actual Git blob
-identities. Their original Aniflow $id and relative temporal-selection reference
-are preserved. The upstream schema owner remains Aniflow.
+These two exact resources come from the current Aniflow331 source draft,
+revision `6e0bbe3947db9f52ef218b55d3d94f12270f1959`. snapshot.json records each actual Git blob identity.
+The original Aniflow $id and relative temporal-selection reference are preserved.
 
-When using a JSON Schema tool, register both local resources by their original
-$id before validating Flow's upscale project/preset/selection. Do not fetch
-policy or schemas from the network implicitly. The first references the second's
-selection definition; the latter's remaining references are internal.
+Register both local resources under their original $id in any separately
+selected schema tool. Never implicitly fetch policy/schema resources from a
+network. The first references the second's selection definition; the latter's
+remaining references are internal.
 
-This is a portable contract snapshot, not copied Rust/domain algorithms or an
-independent runtime validator. Aniflow still validates complete settings and
-actual native source/tool/model/runtime admission. No schema engine or native
-check was run in this sprint; no publication is claimed.
+This is portable source-contract data. Aniflow remains the complete domain,
+configuration, tool/model/runtime and source/media admission owner. No sibling
+Rust imports, copied algorithms or independent validation engine are added.
+No schema engine/native/build check was run or publication established.
 
-This revision includes optional selected GPU0..255, tile32..4096 and the distinct
-maximum_source_pixels policy. Original $id/relative references remain unchanged.
-Default omission/serialization and complete range/admission remain Aniflow-owned.
+The settings include optional GPU/tile, source/output pixel limits, exact/
+minimum/force upscale_target and now optional expected tool_pins for FFmpeg and
+ffprobe. Omission retains native legacy serialization. Flow preserves explicit
+pins, protects their locators and can compare current file bytes without
+launching a provider. Exact version/banner/filter/media admission remains native.
 
-This source revision also carries optional upscale_target exact/minimum/force
-policy. Native arithmetic, observed bypass selection and actual-frame target
-rechecks remain Aniflow-owned; a schema snapshot does not qualify them.
+Aniflow's separate native CPU/finishing drafts are not automatically managed
+Flow capabilities or released providers. This snapshot only carries the named
+managed settings and temporal schemas; no availability matrix is turned green.

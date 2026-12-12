@@ -29,7 +29,7 @@ fn absolute_value(value:&Value)->Result<std::path::PathBuf,Error>{
 }
 pub(crate) fn configuration(value:&Value)->Result<Vec<std::path::PathBuf>,Error>{
     let object=value.as_object().ok_or_else(||error(Code::InvalidInput,"managed source configuration object required"))?;
-    let allowed=["schema","tools","source_selection","ffmpeg","ffprobe","output_scale","upscale_target","interpolation","delivery_crf","preset",
+    let allowed=["schema","tools","source_selection","ffmpeg","ffprobe","tool_pins","output_scale","upscale_target","interpolation","delivery_crf","preset",
         "upscayl_gpu_id","upscayl_tile_size","maximum_source_pixels","maximum_source_bytes","maximum_video_output_bytes","maximum_capture_bytes","maximum_output_frame_bytes","maximum_output_pixels",
         "maximum_input_frame_bytes","maximum_frames","maximum_total_frame_bytes","frames_per_chunk","chunk_timeout_milliseconds",
         "maximum_working_bytes","minimum_free_bytes"];
@@ -53,6 +53,24 @@ pub(crate) fn configuration(value:&Value)->Result<Vec<std::path::PathBuf>,Error>
         }
     }
     let mut protected=vec![absolute_value(&value["ffmpeg"])?,absolute_value(&value["ffprobe"])?,absolute_value(&value["tools"]["cache_directory"])?];
+    // This is closed transport/locator validation. Aniflow owns exact version,
+    // executable/settings agreement, banner and native prerequisite admission.
+    if let Some(pins)=value.get("tool_pins").filter(|v|!v.is_null()) {
+        let pins=pins.as_object().ok_or_else(||error(Code::InvalidInput,"tool_pins must be a closed object or null"))?;
+        if pins.len()!=2||pins.keys().any(|k|!["ffmpeg","ffprobe"].contains(&k.as_str())) {
+            return Err(error(Code::InvalidInput,"tool_pins needs exactly ffmpeg and ffprobe records"));
+        }
+        for role in ["ffmpeg","ffprobe"] {
+            let pin=pins.get(role).and_then(Value::as_object)
+                .ok_or_else(||error(Code::InvalidInput,"expected tool pin must be an object"))?;
+            if pin.len()!=3||pin.keys().any(|k|!["executable","version","sha256"].contains(&k.as_str()))
+                || !pin.get("sha256").and_then(Value::as_str).is_some_and(release_cohort::is_digest)
+                || !pin.get("version").and_then(Value::as_str).is_some_and(|v|!v.is_empty()&&v.len()<=256&&!v.chars().any(char::is_control)) {
+                return Err(error(Code::InvalidInput,"expected tool pin needs closed executable/version/SHA-256 fields"));
+            }
+            protected.push(absolute_value(&Value::Object(pin.clone())["executable"])?);
+        }
+    }
     for role in ["upscayl","rife"] {
         for field in ["executable","model_directory","model_param","model_weights"] {
             if let Some(value)=value["tools"][role].get(field).filter(|v|!v.is_null()) {protected.push(absolute_value(value)?);}
@@ -260,6 +278,41 @@ mod tests {
         assert_eq!(before,bytes(&project).unwrap());
         assert!(owner.get("approval").is_none());
         assert!(owner["configuration"]["interpolation"].is_null());
+    }
+
+    fn with_expected_pins()->Project {
+        let mut p=selected();
+        p.aniflow_configuration["tool_pins"]=json!({
+            "ffmpeg":{"executable":"/tools/ffmpeg","version":"8.0.1","sha256":"b".repeat(64)},
+            "ffprobe":{"executable":"/tools/ffprobe","version":"8.0.1","sha256":"c".repeat(64)}});
+        p
+    }
+    #[test]fn expected_pins_are_preserved_in_the_pure_owner_request_and_change_identity(){
+        let p=with_expected_pins();let before=bytes(&p).unwrap();
+        let owner=owner_request(&p).unwrap();
+        assert_eq!(owner["configuration"],p.aniflow_configuration);
+        assert_eq!(before,bytes(&p).unwrap());
+        assert!(owner.get("approval").is_none());
+        let mut changed=p.clone();changed.aniflow_configuration["tool_pins"]["ffmpeg"]["sha256"]=json!("d".repeat(64));
+        assert_ne!(hash(&owner).unwrap(),hash(&owner_request(&changed).unwrap()).unwrap());
+    }
+    #[test]fn no_pins_or_null_retain_legacy_authoring_and_cpu_is_not_silently_selected(){
+        let p=selected();assert!(owner_request(&p).is_ok());
+        let mut p=p;p.aniflow_configuration["tool_pins"]=Value::Null;
+        assert!(owner_request(&p).is_ok());
+        p.aniflow_configuration["backend"]=json!("cpu");assert!(p.validate().is_err());
+    }
+    #[test]fn malformed_or_additional_pin_fields_are_refused_and_all_pin_paths_are_protected(){
+        for bad in [json!([]),json!({"ffmpeg":null,"ffprobe":null}),json!({"ffmpeg":{},"ffprobe":{},"rife":{}})] {
+            let mut p=selected();p.aniflow_configuration["tool_pins"]=bad;assert!(p.validate().is_err());
+        }
+        let mut p=with_expected_pins();p.aniflow_configuration["tool_pins"]["ffmpeg"]["allow_changed"]=json!(true);
+        assert!(p.validate().is_err());
+        let mut p=with_expected_pins();
+        // Even a locator that the native owner will later refuse is protected.
+        p.aniflow_configuration["tool_pins"]["ffmpeg"]["executable"]=json!("/separate-bound-tool");
+        p.workspace=NativePath::from_path(Path::new("/separate-bound-tool/run"));
+        assert!(p.validate().is_err());
     }
 
 }

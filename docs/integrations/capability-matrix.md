@@ -1,5 +1,16 @@
 # Provider capability matrix
 
+## December12 source continuation
+
+The [current source ledger](../work/171/FINISHING-TOOLS-CPU-20261212.md) records
+draft Aniflow finishing/tool/CPU work and matching Flow pin/schema transport.
+This adds no published provider, qualified platform or green release row.
+The CPU CLI/library is independent; managed Flow CPU selection/provisioning
+and actual host/quality/redistribution evidence remain retained work. Current
+census is38 issue tickets, not38 equivalent units of implementation.
+Dated matrices below retain their original evidence context.
+
+
 ## November 11 source integration checkpoint
 
 Use the [versioned release cohort projection](release-cohorts.md), source inventory

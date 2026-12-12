@@ -95,7 +95,7 @@ files do not prevent authoring. Export cannot create the reserved media workspac
 change source/configuration, launch a provider or generate execution approvals.
 Aniflow's explicit doctor/compatibility/resources and selected tiny GPU probe
 retain domain admission and their distinct effects. A tiny probe is scoped
-supporting evidence only; CPU remains unintegrated. This elaboration and source
+supporting evidence only; managed CPU selection/provisioning remains unintegrated; a later independent native CPU source profile does not establish that capability. This elaboration and source
 merge do not ratify the proposed ADR or establish executed qualification.
 
 ## Explicit project preflight
@@ -108,3 +108,13 @@ can be blocked, unavailable or pending native checks; it never grants media/
 acquisition/cleanup/reuse authority. Existing preparation/media approval and
 actual native/release owners remain separate. This extension is proposed and
 does not establish executed validation or ADR acceptance.
+
+## Optional expected tool-pin transport
+
+The managed project can preserve explicit expected FFmpeg/ffprobe records.
+Flow checks closed transport/protected locators and current file bytes through
+existing readiness; Aniflow retains exact versions/banners/filter/source/native
+admission. Portable schema pinning grants neither provider availability nor
+media/preparation approval. The independent native CPU profile does not expand
+managed Flow selection. This remains proposed with null acceptance; no new
+executed qualification is inferred.

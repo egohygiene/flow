@@ -67,6 +67,11 @@ fn resource_checks(project:&Project)->Vec<Check>{
     checks
 }
 
+fn expected_tool_mismatch(settings:&Value,role:&str,sha256:&str)->Option<bool> {
+    settings.get("tool_pins").and_then(Value::as_object).and_then(|pins|pins.get(role)).map(|pin|
+        pin.get("sha256").and_then(Value::as_str)!=Some(sha256)
+        || pin.get("executable")!=settings.get(role))
+}
 pub fn observe(project:&Project,token:&dyn CancellationSignal)->Result<Report,Error>{
     project.validate()?;cancelled(token)?;let mut checks=vec![];
     let host=native::host_target();
@@ -81,7 +86,14 @@ pub fn observe(project:&Project,token:&dyn CancellationSignal)->Result<Report,Er
         let selected=absolute_value(&project.aniflow_configuration[role])?;
         let observed=FilePin::observe(&NativePath::from_path(&selected),536_870_912,token);
         checks.push(match observed {
-            Ok(pin)=>check(role,"observed","local bytes observed only; use Aniflow prepare-source doctor for exact8.0.1 banners before acquisition; codecs/filters/GPU and media still require native admission",Some(pin)),
+            Ok(pin)=>{
+                let expected=expected_tool_mismatch(&project.aniflow_configuration,role,&pin.sha256);
+                let mismatch=expected==Some(true);
+                check(role,if mismatch{"blocked"}else{"observed"},
+                    if mismatch{"current selected tool bytes/locator differ from expected owner pins; explicitly review/rebind through Aniflow; no provider launched"}
+                    else if expected.is_some(){"current bytes/locator match expected owner pins; no version banner observed; Aniflow still owns exact8.0.1/filter/source/native admission"}
+                    else{"local bytes observed only; use Aniflow prepare-source doctor for exact8.0.1 banners before acquisition; codecs/filters/GPU and media still require native admission"},Some(pin))
+            },
             Err(e) if e.code==Code::Cancelled=>return Err(e),
             Err(_)=>check(role,"blocked","select an existing bounded regular canonical file; a current Homebrew ffmpeg formula does not guarantee exact8.0.1",None),
         });
@@ -98,7 +110,7 @@ pub fn observe(project:&Project,token:&dyn CancellationSignal)->Result<Report,Er
         if project.allow_download&&!offline{"explicit preparation may acquire only selected pinned assets after exact approval; no acquisition has occurred"}
         else{"transport is not permitted by this selection; complete exact managed/manual assets must already be available"},None));
     checks.push(check("native_runtime","pending_execution",
-        "When neural work is selected, curated Upscayl Mac objectives are arm64 macOS14+, Intel macOS13+; Vulkan/MoltenVK, GPU/tile and workload require native qualification. An observed target bypass needs no spatial GPU; no CPU backend is integrated",None));
+        "When neural work is selected, curated Upscayl Mac objectives are arm64 macOS14+, Intel macOS13+; Vulkan/MoltenVK, GPU/tile and workload require native qualification. An observed target bypass needs no spatial GPU. A separate native CPU source profile now exists, but managed/Flow CPU selection is not integrated",None));
     checks.push(check("media_and_storage","pending_execution",
         "Aniflow owns stream selection, decoded timing/audio, geometry, working-byte/free-space admission and output bounds; declarations are not available disk/RAM or a reservation",None));
     checks.push(check("owner_settings","pending_execution",
@@ -170,4 +182,19 @@ mod resource_policy_tests {
         assert_eq!(resource_checks(&selected)[3].state,"blocked");
     }
 
+}
+
+#[cfg(test)]mod expected_pin_tests {
+    use super::*;
+    #[test]fn mismatched_bytes_or_locator_are_not_observed_as_matching_expected_pins(){
+        let mut settings=json!({"ffmpeg":"/tools/ffmpeg","tool_pins":{"ffmpeg":{
+            "executable":"/tools/ffmpeg","version":"8.0.1","sha256":"a".repeat(64)}}});
+        assert_eq!(expected_tool_mismatch(&settings,"ffmpeg",&"a".repeat(64)),Some(false));
+        assert_eq!(expected_tool_mismatch(&settings,"ffmpeg",&"b".repeat(64)),Some(true));
+        settings["tool_pins"]["ffmpeg"]["executable"]=json!("/other/ffmpeg");
+        assert_eq!(expected_tool_mismatch(&settings,"ffmpeg",&"a".repeat(64)),Some(true));
+        settings["tool_pins"]=Value::Null;assert_eq!(expected_tool_mismatch(&settings,"ffmpeg",&"a".repeat(64)),None);
+        settings.as_object_mut().unwrap().remove("tool_pins");
+        assert_eq!(expected_tool_mismatch(&settings,"ffmpeg",&"a".repeat(64)),None);
+    }
 }

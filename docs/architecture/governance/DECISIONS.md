@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-decisions
 title: Flow Decisions
 kind: architecture-document
-version: 0.17.0
+version: 0.17.1
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-10
+updated: 2026-12-12
 governed_by:
   - architecture-decisions
 depends_on:
@@ -125,3 +125,10 @@ the native read-only Optiflow adapter and its receipt validation have also
 merged. ADR-0011, ADR-0012 and ADR-0013 remain **Proposed / Pending review**.
 Implementation or PR merge alone does not accept a proposed decision. Their
 original records and the accepted/superseded status of earlier ADRs are retained.
+
+## Expected mandatory-tool transport
+
+Proposed ADR-0020 now records optional expected pin transport, protected locators
+and current file identity readiness. Native domain/banner/filter admission and
+independent CPU setup stay Aniflow-owned. The proposal remains unratified/null;
+source snapshot alignment is not executed native or release qualification.

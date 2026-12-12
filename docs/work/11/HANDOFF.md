@@ -1,3 +1,28 @@
+## Finishing, exact-tool and CPU continuation — December12,2026
+
+Previous Aniflow323 →324 →325 →326 and Flow174 are merged. Observed main refs:
+Aniflow75834648, Flow01246129. The
+[current ledger](../171/FINISHING-TOOLS-CPU-20261212.md) owns current navigation;
+older dated draft/count snapshots below are historical.
+
+Current ordered native drafts:327 →328 →329 →330 →331, followed by this Flow
+snapshot/tool-pin transport/handoff draft. They cover reviewed PNG-caption
+share, current accepted-export finishing without another upscale, explicit
+variant/bundle coordination, exact FFmpeg binding/source-library prerequisites
+and an explicitly selected CPU native chunk/collect + original-clock assembly
+profile. The CPU profile needs deliberate local runtime/model setup; managed
+Flow selection/provisioning and CPU-to-RIFE remain retained work.
+
+Current census:38 open issue tickets excluding PRs (Flow26, Optiflow9,
+Renderflow2, Aniflow1). No retained broad scope is closed or waived.
+All compiler/tests/fmt/lint/schema engines/native/media/model/GPU/Mac/host/
+CI/Homebrew/install/tag/release execution remains NOT RUN. The selected Cloud
+executor failed; only GitHub source/Git observations were used.
+Flow88 retains final fresh-clone operator testing, audit/refactor/fixes/tests
+and a new final polish roadmap before actual coordinated releases.
+
+---
+
 ## Managed cache/resume/target continuation — December10,2026
 
 Previous Aniflow319 →320 →321 →322 and Flow173 are merged in order.
