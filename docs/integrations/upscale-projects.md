@@ -64,3 +64,9 @@ private output outside protected paths/reserved workspace. Read the
 [P1–P4 walkthrough](passionate-mac-walkthrough.md#review-prerequisites-and-sourcestorage-before-acquisition)
 for the separate doctor, compatibility, native resource and opt-in GPU steps.
 The emitted authoring file is not a preparation/status receipt or approval.
+
+Optional upscale_target forwards the native exact/minimum/force policy. The
+[explicit project preflight](upscale-preflight.md) surfaces source/target/cache
+and optional retained-run findings without changing ordinary preview effects.
+A source-bound target bypass has no neural asset requirement; actual indexed/
+accepted-frame checks still enforce the selected policy before assembly.

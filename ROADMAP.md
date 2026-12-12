@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-roadmap
 title: Flow Roadmap
 kind: architecture-document
-version: 1.3.14
+version: 1.3.15
 status: draft
 owners:
   - egohygiene
@@ -22,6 +22,21 @@ supersedes: []
 ---
 
 # Flow Roadmap
+
+## Current managed workflow continuation
+
+Aniflow319–322 and Flow173 are merged. The next ordered five source checkpoints
+are drafts Aniflow323 →324 →325 →326, then Flow's explicit project preflight.
+The [current ledger](docs/work/171/CACHE-RESUME-TARGET-20261210.md) records cache,
+resume, target and owner-report integration with their source evidence limits.
+It supersedes earlier dated draft/count snapshots for navigation, preserving
+their historical subjects.
+
+All builds/tests/schema/native/Mac/model/media/install/release execution remains
+NOT RUN. Physical/cache/retry/accepted-copy placement limits, CPU integration
+and all retained Flow171 scope remain. Final operator testing, fresh-clone
+audit/polish and coordinated release owners keep their end-of-suite order.
+
 
 ## Current Flow171 P1–P4 source review
 

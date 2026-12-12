@@ -4,6 +4,7 @@ use super::*;
 pub mod journey;
 pub mod readiness;
 pub mod paths;
+pub mod preflight;
 const PROJECT_SCHEMA:&str="flow.upscale-project/v1";
 const RECORD_SCHEMA:&str="flow.upscale-project-record/v1";
 #[derive(Debug,Clone,PartialEq,Eq,Serialize,Deserialize)]
@@ -28,7 +29,7 @@ fn absolute_value(value:&Value)->Result<std::path::PathBuf,Error>{
 }
 pub(crate) fn configuration(value:&Value)->Result<Vec<std::path::PathBuf>,Error>{
     let object=value.as_object().ok_or_else(||error(Code::InvalidInput,"managed source configuration object required"))?;
-    let allowed=["schema","tools","source_selection","ffmpeg","ffprobe","output_scale","interpolation","delivery_crf","preset",
+    let allowed=["schema","tools","source_selection","ffmpeg","ffprobe","output_scale","upscale_target","interpolation","delivery_crf","preset",
         "upscayl_gpu_id","upscayl_tile_size","maximum_source_pixels","maximum_source_bytes","maximum_video_output_bytes","maximum_capture_bytes","maximum_output_frame_bytes","maximum_output_pixels",
         "maximum_input_frame_bytes","maximum_frames","maximum_total_frame_bytes","frames_per_chunk","chunk_timeout_milliseconds",
         "maximum_working_bytes","minimum_free_bytes"];

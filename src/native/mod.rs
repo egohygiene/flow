@@ -3,6 +3,7 @@
 //! does not establish publication, qualification, creative review or provenance.
 mod aniflow;
 pub mod managed;
+pub(crate) mod preflight;
 mod audio_policy;
 mod audio_processing;
 mod preparation;

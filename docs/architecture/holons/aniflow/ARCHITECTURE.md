@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: Aniflow Architecture
 kind: architecture-document
-version: 0.1.4
+version: 0.1.5
 status: draft
 owners:
   - egohygiene
@@ -20,6 +20,16 @@ supersedes: []
 ---
 
 # Aniflow Architecture
+
+## Explicit project preflight composition
+
+Flow's optional project preflight invokes only the selected pinned Aniflow
+release-contract, tool doctor, source compatibility, cache-inclusive resource
+review and optional retained-run remaining observation. Structured source/probe/
+configuration bindings and no-authority flags are checked in addition to exit
+status; raw owner results stay pinned private evidence. Aniflow retains target
+math, actual-frame bypass validation, model/cache acquisition and checkpoint
+credit. Source success does not become native/media approval or qualification.
 
 ## Owner readiness before installation
 

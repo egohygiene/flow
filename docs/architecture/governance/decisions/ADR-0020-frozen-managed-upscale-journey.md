@@ -97,3 +97,14 @@ Aniflow's explicit doctor/compatibility/resources and selected tiny GPU probe
 retain domain admission and their distinct effects. A tiny probe is scoped
 supporting evidence only; CPU remains unintegrated. This elaboration and source
 merge do not ratify the proposed ADR or establish executed qualification.
+
+## Explicit project preflight
+
+A separate read-effect acknowledgement may select fixed bounded owner
+observations over the installed exact provider/descriptor. Root/source/request/
+configuration/report pins are preserved; raw source/frame data remains in
+separate private no-clobber files, with a compact bounded summary. Observation
+can be blocked, unavailable or pending native checks; it never grants media/
+acquisition/cleanup/reuse authority. Existing preparation/media approval and
+actual native/release owners remain separate. This extension is proposed and
+does not establish executed validation or ADR acceptance.

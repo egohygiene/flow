@@ -1,0 +1,292 @@
+//! One explicit project journey over independently pinned owner observations.
+use super::*;
+use std::time::Instant;
+pub const REQUEST_SCHEMA:&str="flow.upscale-preflight-request/v1";
+pub const REPORT_SCHEMA:&str="flow.upscale-preflight/v1";
+#[derive(Debug,Clone,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Resume{pub plan:journey::Plan,pub native_run_directory:NativePath}
+#[derive(Debug,Clone,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Request{
+    pub schema_version:String,pub project:Project,pub output_directory:NativePath,
+    pub trusted_unconfined:bool,
+    #[serde(default="capture_default")]pub source_capture_bytes:u64,
+    #[serde(default)]pub resume:Option<Resume>,
+}
+fn capture_default()->u64{67_108_864}
+impl Request{
+    pub fn validate(&self)->Result<(),Error>{
+        self.project.validate()?;native::path(&self.output_directory)?;
+        if self.schema_version!=REQUEST_SCHEMA||!(8192..=268_435_456).contains(&self.source_capture_bytes){
+            return Err(error(Code::InvalidInput,"supported bounded upscale preflight selection required"));
+        }
+        if !self.trusted_unconfined{return Err(error(Code::ApprovalRequired,
+            "explicit trusted-unconfined acknowledgement is required for provider/source observation"));}
+        if let Some(resume)=&self.resume{resume.plan.validate()?;native::path(&resume.native_run_directory)?;}
+        Ok(())
+    }
+}
+#[derive(Debug,Serialize)]
+pub struct Report{
+    pub schema_version:String,pub project_sha256:String,pub directory:NativePath,
+    pub owner_request:FilePin,pub provider:FilePin,pub descriptor:FilePin,pub source:FilePin,
+    pub state:String,pub contract_observation:FilePin,pub doctor:FilePin,pub compatibility:Option<FilePin>,
+    pub resources:Option<FilePin>,pub remaining:Option<FilePin>,
+    pub findings:Vec<Finding>,pub target_geometry:Option<Value>,
+    pub elapsed_milliseconds:u64,pub maximum_elapsed_milliseconds:u64,
+    pub source_capture_bytes_per_phase:u64,pub provider_invoked:bool,pub media_inspected:bool,
+    pub ready_to_process:bool,pub media_processing_performed:bool,pub acquisition_performed:bool,
+    pub approvals_generated:bool,pub native_qualified:bool,pub effect_basis:String,
+}
+#[derive(Debug,Serialize)]
+pub struct Finding{pub phase:String,pub severity:String,pub detail:String,pub next_action:String}
+fn notes(findings:&mut Vec<Finding>,phase:&str,rows:&Value){
+    if let Some(rows)=rows.as_array(){for row in rows{
+        if findings.len()==32{break;}
+        let text=|key:&str|row[key].as_str().unwrap_or("").chars().take(512).collect::<String>();
+        findings.push(Finding{phase:phase.into(),severity:row["severity"].as_str().unwrap_or("information").chars().take(32).collect(),
+            detail:if row["message"].is_string(){text("message")}else{text("detail")},next_action:text("next_action")});
+    }}
+}
+fn target_summary(value:&Value)->Result<Option<Value>,Error>{
+    if value.is_null(){return Ok(None);}
+    let status=value["status"].as_str().filter(|s|["disabled","already_target","above_target","execute"].contains(s))
+        .ok_or_else(||refuse("target owner status invalid"))?;
+    let dimension=|field:&str|value[field].as_u64().filter(|v|*v>0&&*v<=u32::MAX as u64).ok_or_else(||refuse("target owner geometry invalid"));
+    let scale=if value["output_scale"].is_null(){None}else{
+        Some(value["output_scale"].as_u64().filter(|v|(2..=4).contains(v)).ok_or_else(||refuse("target owner scale invalid"))?)
+    };
+    if (status=="execute")!=scale.is_some(){return Err(refuse("target owner scale/status disagree"));}
+    Ok(Some(json!({"status":status,"effective_width":dimension("effective_width")?,
+        "effective_height":dimension("effective_height")?,"output_scale":scale,
+        "reason":value["reason"].as_str().unwrap_or("").chars().take(512).collect::<String>()})))
+}
+fn refuse(message:&str)->Error{error(Code::ProviderRefused,message)}
+fn false_field(value:&Value,key:&str)->Result<(),Error>{
+    if value[key]!=false{return Err(refuse("owner report omitted/changed its no-authority effect boundary"));}Ok(())
+}
+fn schema(value:&Value,expected:&str)->Result<(),Error>{
+    if value["schema"]!=expected{return Err(refuse("preflight owner schema differs from the selected source contract"));}Ok(())
+}
+fn source_matches(value:&Value,source:&FilePin)->Result<(),Error>{
+    if value["source_sha256"]!=source.sha256||value["source_byte_count"]!=source.byte_count{
+        return Err(refuse("owner observation does not bind the current selected original"));
+    }Ok(())
+}
+fn doctor(value:&Value)->Result<bool,Error>{
+    schema(value,"aniflow.managed-source-prerequisites/v1")?;
+    for field in ["source_probed","gpu_observed","acquisition_performed","application_outputs_created","native_qualified"]{false_field(value,field)?;}
+    let tools=value["tools"].as_array().filter(|v|v.len()==2).ok_or_else(||refuse("both mandatory owner tool observations required"))?;
+    for role in ["ffmpeg","ffprobe"]{
+        if tools.iter().filter(|tool|tool["role"]==role).count()!=1{return Err(refuse("mandatory tool roles are ambiguous"));}
+    }
+    value["all_tools_compatible"].as_bool().ok_or_else(||refuse("mandatory-tool compatibility state missing"))
+}
+fn compatibility(value:&Value,source:&FilePin,probe:&Value)->Result<bool,Error>{
+    schema(value,"aniflow.read-only-source-compatibility/v1")?;
+    for field in ["decoded_pcm_acceptance_performed","source_snapshot_created","conversion_performed","processing_authorized","native_qualified"]{false_field(value,field)?;}
+    if value["ffprobe"]!=*probe{return Err(refuse("source observation used another selected probe"));}
+    match value["state"].as_str(){
+        Some("profile_observed")=>{
+            source_matches(&value["observation"],source)?;
+            if value["observation"]["ffprobe_sha256"]!=probe["sha256"]{return Err(refuse("source probe bytes differ"));}
+            Ok(true)
+        }
+        Some("refused"|"unavailable") if value["observation"].is_null()=>Ok(false),
+        _=>Err(refuse("source profile observation has no recognized bounded state")),
+    }
+}
+fn resources(value:&Value,source:&FilePin,probe:&Value,compatible:&Value)->Result<bool,Error>{
+    schema(value,"aniflow.managed-source-resource-review/v1")?;
+    for field in ["processing_authorized","output_reuse_authorized","configuration_changed","native_qualified"]{false_field(value,field)?;}
+    let policy=&value["native_policy"];let storage=&value["inspection"]["storage"];
+    for field in ["acquisition_performed","processing_authorized","application_outputs_created","native_qualified"]{false_field(storage,field)?;}
+    let selected=&storage["operator"]["source_observation"];
+    source_matches(selected,source)?;
+    if selected["ffprobe_sha256"]!=probe["sha256"]{return Err(refuse("resource observation used changed probe bytes"));}
+    for field in ["width","height","frame_count"]{
+        if selected[field]!=compatible["observation"][field]{return Err(refuse("source geometry changed between owner observations"));}
+    }
+    let sha=policy["configuration_sha256"].as_str().filter(|s|release_cohort::is_digest(s))
+        .ok_or_else(||refuse("resource configuration binding missing"))?;
+    if storage["configuration_sha256"]!=sha||value["inspection"]["advice"]["configuration_sha256"]!=sha{
+        return Err(refuse("resource reports disagree about effective owner configuration"));
+    }
+    let findings=|v:&Value|->Result<bool,Error>{
+        Ok(v.as_array().ok_or_else(||refuse("owner findings missing"))?.iter().any(|f|f["severity"]=="blocker"))
+    };
+    let blocked=findings(&policy["findings"])?||findings(&value["inspection"]["advice"]["findings"])?;
+    let capacity_blocked=value["capacity_comparison"]["all_placements_observed"]!=true
+        ||value["capacity_comparison"]["filesystems"].as_array()
+        .map(|rows|rows.iter().any(|row|row["planning_fits"]!=true)).unwrap_or(true);
+    Ok(blocked||capacity_blocked)
+}
+fn remaining(value:&Value)->Result<bool,Error>{
+    schema(value,"aniflow.managed-resume-resource-review/v1")?;
+    for field in ["processing_authorized","output_reuse_authorized","cleanup_authority","native_qualified"]{false_field(value,field)?;}
+    Ok(value["capacity_comparison"]["filesystems"].as_array()
+        .ok_or_else(||refuse("remaining-capacity owner result missing"))?.iter().any(|row|row["planning_fits"]==false))
+}
+fn remaining_ms(started:Instant,maximum:u64,token:&dyn CancellationSignal)->Result<u64,Error>{
+    cancelled(token)?;
+    maximum.checked_sub(u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX))
+        .filter(|value|*value>0).ok_or_else(||error(Code::RecoveryRequired,"preflight deadline exhausted; preserve evidence"))
+}
+/// Creates one fresh private evidence packet and invokes only fixed read-only
+/// provider commands. No acquisition, transform, media approval or ordinary-plan effect.
+pub fn observe(request:&Request,token:&dyn CancellationSignal)->Result<Report,Error>{
+    request.validate()?;cancelled(token)?;let started=Instant::now();
+    let selected=draft(&request.project,token)?;
+    let root=native::path(&request.output_directory)?;
+    let source_row=selected.preview.selected_rows.first().ok_or_else(||refuse("selected native provider missing"))?;
+    let provider=source_row.provider.clone();let descriptor=source_row.descriptor.clone();
+    let mut protected=configuration(&request.project.aniflow_configuration)?;
+    protected.extend([native::path(&request.project.workspace)?,native::path(&request.project.video)?,
+        native::path(&request.project.installation.root)?]);
+    protected.extend(request.project.tool_directories.iter().map(native::path).collect::<Result<Vec<_>,_>>()?);
+    let mut resume_pin=None;let mut native_run=None;
+    if let Some(resume)=&request.resume{
+        resume.plan.require_current(token)?;
+        if resume.plan.native.provider!=provider||resume.plan.native.descriptor!=descriptor
+            ||resume.plan.native.sources!=vec![selected.preview.source.clone()]{
+            return Err(error(Code::StalePlan,"resume plan does not select this installed provider/source"));
+        }
+        let run=native::path(&resume.native_run_directory)?;
+        let owner_root=native::path(&resume.plan.native.request.run_directory)?;
+        if run==owner_root||!run.starts_with(&owner_root)||run.canonicalize().ok().as_deref()!=Some(run.as_path()){
+            return Err(error(Code::InvalidInput,"exact current native run below the selected Flow run required"));
+        }
+        protected.extend([owner_root,native::path(&resume.plan.preparation.directory)?]);
+        resume_pin=Some(native::managed::owner_packet_for_preflight(&resume.plan.preparation,&selected.owner,token)?);
+        native_run=Some(run);
+    }
+    if protected.iter().any(|path|overlap(&root,path)){
+        return Err(error(Code::InvalidInput,"preflight output overlaps protected input/cache/tools or reserved workspace"));
+    }
+    create(&root)?;
+    let result=(||{
+        command::write_document(&root.join("owner-request.json"),&selected.owner)?;
+        let owner_request=FilePin::observe(&NativePath::from_path(&root.join("owner-request.json")),262_144,token)?;
+        let owner_file=root.join("owner-request.json");
+        let prospective_run=native::path(&request.project.workspace)?;
+        let inputs=native::preflight::Inputs{provider:&provider,owner_request:&owner_file,
+            prospective_run:&prospective_run,evidence:&root,
+            tool_directories:&request.project.tool_directories,source_capture_bytes:request.source_capture_bytes,
+            owner_preparation:resume_pin.as_ref().map(|(path,sha)|(path.as_path(),sha.as_str())),native_run:native_run.as_deref()};
+        let maximum=request.project.limits.timeout_ms;
+        let invoke=|phase|native::preflight::invoke(&inputs,phase,remaining_ms(started,maximum,token)?,token);
+        let description=invoke(native::preflight::Phase::Contract)?;
+        let running=description.result;
+        let expected:Value=command::strict_json::decode(&command::read_document(&native::path(&descriptor.path)?,16_777_216)?,16_777_216)?;
+        if running!=expected{return Err(error(Code::StalePlan,"running owner descriptor differs from installed exact bytes"));}
+        let required=["managed-source-resource-review-v1","managed-cache-demand-v1","read-only-source-compatibility-v1"];
+        let schemas=running["schemas"].as_array().ok_or_else(||refuse("owner schema inventory missing"))?;
+        if required.iter().any(|name|!schemas.iter().any(|schema|schema["name"]==*name))
+            ||(request.project.aniflow_configuration.get("upscale_target").is_some_and(|v|!v.is_null())
+                &&!schemas.iter().any(|schema|schema["name"]=="music-video-target-bypass-mode-v1"))
+            ||(resume_pin.is_some()&&!schemas.iter().any(|schema|schema["name"]=="managed-resume-resource-review-v1")){
+            return Err(error(Code::Unavailable,"selected provider lacks current preflight contracts; select a matching reviewed cohort"));
+        }
+        let tool_observation=invoke(native::preflight::Phase::Doctor)?;
+        let tools=tool_observation.result;
+        let mut state="unavailable";let mut profile=None;let mut resource=None;let mut retained=None;let mut media_inspected=false;
+        let mut findings=vec![];let mut target_geometry=None;
+        if let Some(rows)=tools["tools"].as_array(){
+            for tool in rows{
+                if tool["state"]!="compatible"&&findings.len()<32{
+                    findings.push(Finding{phase:"doctor".into(),severity:"blocker".into(),
+                        detail:tool["diagnostic"].as_str().unwrap_or("Mandatory tool unavailable").chars().take(512).collect(),
+                        next_action:"Select current exact FFmpeg/ffprobe8.0.1 files, then repeat preflight in a new private output.".into()});
+                }
+            }
+        }
+        if doctor(&tools)?{
+            let tool=|role:&str|tools["tools"].as_array().and_then(|rows|rows.iter().find(|row|row["role"]==role))
+                .ok_or_else(||refuse("owner tool observation missing"));
+            for role in ["ffmpeg","ffprobe"]{
+                let entry=tool(role)?;let selected_path=absolute_value(&request.project.aniflow_configuration[role])?;
+                let actual=FilePin::observe(&NativePath::from_path(&selected_path),536_870_912,token)?;
+                if entry["state"]!="compatible"||entry["observed_version"]!="8.0.1"
+                    ||entry["pin"]["executable"]!=utf8(&selected_path)?||entry["pin"]["sha256"]!=actual.sha256||entry["pin"]["version"]!="8.0.1"{
+                    return Err(refuse("mandatory owner tool report does not bind the selected current file/version"));
+                }
+            }
+            let probe=tool("ffprobe")?["pin"].clone();
+            let observed=invoke(native::preflight::Phase::Compatibility)?;media_inspected=true;
+            notes(&mut findings,"compatibility",&observed.result["diagnostics"]);
+            if compatibility(&observed.result,&selected.preview.source,&probe)?{
+                let capacity=invoke(native::preflight::Phase::Resources)?;
+                state=if resources(&capacity.result,&selected.preview.source,&probe,&observed.result)?{"blocked"}else{"pending_native_checks"};
+                notes(&mut findings,"resources",&capacity.result["native_policy"]["findings"]);
+                notes(&mut findings,"resources",&capacity.result["inspection"]["advice"]["findings"]);
+                target_geometry=target_summary(&capacity.result["inspection"]["storage"]["selected"]["target_geometry"])?;
+                resource=Some(capacity.envelope);
+                if resume_pin.is_some(){
+                    let remaining=invoke(native::preflight::Phase::Remaining)?;
+                    if remaining.result["preparation_receipt_sha256"]!=resume_pin.as_ref().map(|(_,sha)|sha.as_str()).unwrap_or("")
+                        ||remaining.result["configuration_sha256"]!=request.resume.as_ref().expect("selected resume").plan.native.configuration.sha256{
+                        return Err(refuse("remaining owner result does not bind the exact retained preparation/configuration"));
+                    }
+                    if self::remaining(&remaining.result)?{state="blocked";}
+                    retained=Some(remaining.envelope);
+                }
+            }else{state="blocked";}
+            profile=Some(observed.envelope);
+        }
+        for pin in std::iter::once(&description.envelope).chain(std::iter::once(&tool_observation.envelope))
+            .chain(profile.iter()).chain(resource.iter()).chain(retained.iter()){
+            pin.current(16_777_216,token)?;
+        }
+        owner_request.current(262_144,token)?;provider.current(536_870_912,token)?;descriptor.current(16_777_216,token)?;
+        selected.preview.source.current(request.project.limits.max_input_bytes,token)?;
+        if hash(&draft(&request.project,token)?.preview)?!=hash(&selected.preview)?{
+            return Err(error(Code::StalePlan,"project selection changed during preflight"));
+        }
+        remaining_ms(started,maximum,token)?;
+        let report=Report{schema_version:REPORT_SCHEMA.into(),project_sha256:selected.preview.project_sha256.clone(),
+            directory:NativePath::from_path(&root),owner_request,provider:provider.clone(),descriptor:descriptor.clone(),
+            source:selected.preview.source.clone(),state:state.into(),contract_observation:description.envelope,doctor:tool_observation.envelope,
+            compatibility:profile,resources:resource,remaining:retained,findings,target_geometry,
+            elapsed_milliseconds:u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
+            maximum_elapsed_milliseconds:maximum,source_capture_bytes_per_phase:request.source_capture_bytes,
+            provider_invoked:true,media_inspected,ready_to_process:false,media_processing_performed:false,
+            acquisition_performed:false,approvals_generated:false,native_qualified:false,
+            effect_basis:"fixed owner commands and current pins; trusted-unconfined effects are declarations, not OS isolation or publisher/native qualification".into()};
+        command::write_document(&root.join("preflight.json"),&report)?;
+        Ok(report)
+    })();
+    result.map_err(|mut error:Error|{error.recovery_directory=Some(NativePath::from_path(&root));error})
+}
+
+#[cfg(test)]
+mod tests{
+    use super::*;
+    fn source()->FilePin{FilePin{path:NativePath::from_path(Path::new("/selected/source.mp4")),sha256:"a".repeat(64),byte_count:9}}
+    fn probe()->Value{json!({"executable":"/selected/ffprobe","version":"8.0.1","sha256":"b".repeat(64)})}
+    fn compatible()->Value{json!({"schema":"aniflow.read-only-source-compatibility/v1","state":"profile_observed",
+        "ffprobe":probe(),"observation":{"source_sha256":"a".repeat(64),"source_byte_count":9,
+            "ffprobe_sha256":"b".repeat(64),"width":16,"height":16,"frame_count":2},
+        "decoded_pcm_acceptance_performed":false,"source_snapshot_created":false,"conversion_performed":false,
+        "processing_authorized":false,"native_qualified":false})}
+    #[test]fn success_does_not_replace_source_or_effect_checks(){
+        let mut value=compatible();assert!(compatibility(&value,&source(),&probe()).unwrap());
+        value["observation"]["source_sha256"]=json!("c".repeat(64));assert!(compatibility(&value,&source(),&probe()).is_err());
+        let mut value=compatible();value["native_qualified"]=json!(true);assert!(compatibility(&value,&source(),&probe()).is_err());
+        let mut value=compatible();value["ffprobe"]["sha256"]=json!("c".repeat(64));assert!(compatibility(&value,&source(),&probe()).is_err());
+    }
+    #[test]fn ambiguous_tool_roles_and_fabricated_target_success_refuse(){
+        let value=json!({"schema":"aniflow.managed-source-prerequisites/v1","source_probed":false,"gpu_observed":false,
+            "acquisition_performed":false,"application_outputs_created":false,"native_qualified":false,
+            "all_tools_compatible":true,"tools":[{"role":"ffprobe"},{"role":"ffprobe"}]});
+        assert!(doctor(&value).is_err());
+        assert!(target_summary(&json!({"status":"ready","effective_width":16,"effective_height":16,"output_scale":null})).is_err());
+        assert!(target_summary(&json!({"status":"execute","effective_width":16,"effective_height":16,"output_scale":null})).is_err());
+    }
+    #[test]fn private_summary_is_bounded_for_unicode_owner_notes(){
+        let rows=json!([{"message":"曲".repeat(5000),"next_action":"x".repeat(5000),"severity":"warning"}]);
+        let mut findings=vec![];for _ in 0..40{notes(&mut findings,"resources",&rows);}
+        assert_eq!(findings.len(),32);
+        assert!(findings.iter().all(|n|n.detail.chars().count()<=512&&n.next_action.chars().count()<=512));
+    }
+}
