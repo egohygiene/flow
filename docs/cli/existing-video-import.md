@@ -18,7 +18,7 @@ descriptor. Select a reviewed source-cohort Flow-route row for
 
 The Aniflow candidate must include the native import checkpoint and advertise
 the exact copied source-video-import-request-v1 contract. The current snapshot
-comes from Aniflow351 source; it is not a released binary. An older provider or
+comes from Aniflow352 source; it is not a released binary. An older provider or
 different schema refuses rather than guessing flags or falling back to upscale.
 
 Use [the import request template](source-video-import-request.example.json) as

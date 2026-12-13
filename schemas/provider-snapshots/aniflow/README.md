@@ -1,7 +1,7 @@
 # Aniflow schema resources for offline authoring
 
-These three exact owner resources are read from stacked Aniflow351 source at
-`eac394f5a4a6e2a0419338e509ac0c64a8117770`. snapshot.json records the actual Git blobs and original IDs.
+These three exact owner resources are read from stacked Aniflow352 source at
+`e18e85132263cade2a51cf969fd69f6be9e57f90`. snapshot.json records the actual Git blobs and original IDs.
 Register all selected local resources explicitly in a separately selected schema tool;
 never fetch schemas or policy implicitly. No schema engine ran in this push.
 

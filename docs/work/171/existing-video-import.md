@@ -1,6 +1,6 @@
 # Existing-video Flow import checkpoint
 
-Dependency: Aniflow349→350→351, final source snapshot `eac394f5a4a6e2a0419338e509ac0c64a8117770`.
+Dependency: Aniflow349→350→351→352, final source snapshot `e18e85132263cade2a51cf969fd69f6be9e57f90`.
 Flow stack: follows178. Refs#171 A4/A6 and final#88.
 
 The new finite source-video-import-v1 source candidate uses the existing native
