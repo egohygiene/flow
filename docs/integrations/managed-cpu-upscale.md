@@ -5,9 +5,9 @@ This is draft source integration, not a qualified install. Review Aniflow
 [333](https://github.com/egohygiene/aniflow/pull/333) →
 [334](https://github.com/egohygiene/aniflow/pull/334) →
 [335](https://github.com/egohygiene/aniflow/pull/335), then336 through344.
-Aniflow332–343 and Flow176 are now merged by concurrent integration;344 and
-this Flow continuation remain source review candidates.
-The [current ledger](../work/171/CPU-CONTINUATION-20261213.md) records retained work.
+Aniflow332–344 and Flow177 are now merged. New native345–348 and a
+dependent Flow temporal-capacity continuation remain draft source.
+The [current ledger](../work/171/TEMPORAL-CAPACITY-20261213.md) records retained work.
 
 ## Selection and ownership
 
@@ -27,7 +27,7 @@ For CPU, select backend cpu_realesrgan, tile_size and one selection object:
 
 Exact structures are in
 [the pinned owner snapshot](../../schemas/provider-snapshots/aniflow/managed-source-settings-v1.schema.json)
-and [native guide](https://github.com/egohygiene/aniflow/blob/b3e910c5a1d1fc01d35b888f554b15b869abc5aa/docs/managed-cpu-journey.md).
+and [native guide](https://github.com/egohygiene/aniflow/blob/e0f3019fa0994544e9d355b45426b4fc4ac17f2a/docs/managed-cpu-journey.md).
 All hashes must identify real reviewed bytes; no sample digest or download URL
 in these documents is an installable CPU runtime.
 
@@ -89,11 +89,17 @@ no selected neural roles. CPU-to-RIFE uses its own accepted CPU spatial binding
 and versioned original-clock-derived assembly carrier. RIFE device/host-memory
 settings are independent of spatial CPU settings and are not observed capacity.
 
-Combined RIFE fresh/remaining resource accounting remains unfinished. Flow
-preflight retains tool/source evidence, leaves both capacity reports null and
-returns unavailable for selected interpolation; no spatial-only estimate is
-presented as complete. Native plan/run admission and final actual testing remain
-separate. Do not keep conflicting Upscayl spatial/GPU settings when selecting CPU.
+Complete RIFE fresh/cache/remaining accounting is now source-authored.
+With a matching exact provider/cohort, Flow preflight binds native temporal
+resource families, source and derived geometry/cardinality, selected device
+and both protected cache roots. Current logical filesystem allowances include
+spatial work, RIFE and derived-frame assembly. A retained run can receive only
+verified spatial chunk credit; full future RIFE remains charged.
+
+Older providers retain tool/source observations and unavailable combined costs.
+Native plan/run admission and final actual testing remain separate. No logical
+estimate proves physical allocation, memory/RSS, retry lifetime or visual
+quality. Do not retain conflicting Upscayl spatial/GPU settings for CPU.
 
 The native read-only cpu-package-plan helper can author exact catalog pins from
 a supplied existing prefix/model layout and matching ZIP. It does not create

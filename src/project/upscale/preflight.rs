@@ -119,7 +119,7 @@ fn spatial_matches(value:&Value,settings:&Value)->Result<(),Error>{
     }
     Ok(())
 }
-fn resources(value:&Value,source:&FilePin,probe:&Value,compatible:&Value,settings:&Value)->Result<bool,Error>{
+fn spatial_resource_identity(value:&Value,source:&FilePin,probe:&Value,compatible:&Value,settings:&Value)->Result<bool,Error>{
     schema(value,"aniflow.managed-source-resource-review/v1")?;
     spatial_matches(value,settings)?;
     for field in ["processing_authorized","output_reuse_authorized","configuration_changed","native_qualified"]{false_field(value,field)?;}
@@ -140,14 +140,90 @@ fn resources(value:&Value,source:&FilePin,probe:&Value,compatible:&Value,setting
         Ok(v.as_array().ok_or_else(||refuse("owner findings missing"))?.iter().any(|f|f["severity"]=="blocker"))
     };
     let blocked=findings(&policy["findings"])?||findings(&value["inspection"]["advice"]["findings"])?;
-    let capacity_blocked=value["capacity_comparison"]["all_placements_observed"]!=true
-        ||value["capacity_comparison"]["filesystems"].as_array()
-        .map(|rows|rows.iter().any(|row|row["planning_fits"]!=true)).unwrap_or(true);
-    Ok(blocked||capacity_blocked)
+    Ok(blocked)
+}
+fn capacity_blocked(value:&Value)->Result<bool,Error>{
+    let capacity=&value["capacity_comparison"];
+    if !capacity["schema"].as_str().is_some_and(|s|["aniflow.filesystem-storage-comparison/v1","aniflow.filesystem-storage-comparison/v2"].contains(&s)){
+        return Err(refuse("current native filesystem comparison family required"));
+    }
+    false_field(capacity,"processing_authorized")?;
+    let rows=capacity["filesystems"].as_array().ok_or_else(||refuse("native capacity placement results required"))?;
+    Ok(capacity["all_placements_observed"]!=true||rows.is_empty()||rows.iter().any(|row|row["planning_fits"]!=true))
+}
+fn resources(value:&Value,source:&FilePin,probe:&Value,compatible:&Value,settings:&Value)->Result<bool,Error>{
+    Ok(spatial_resource_identity(value,source,probe,compatible,settings)?||capacity_blocked(value)?)
+}
+fn temporal_allowance(value:&Value,settings:&Value)->Result<(),Error>{
+    schema(value,"aniflow.rife-storage-allowance/v1")?;
+    for field in ["actual_clock_validated","files_observed","memory_measured","processing_authorized","native_qualified"]{false_field(value,field)?;}
+    false_field(&value["resources"],"memory_limit_enforced")?;
+    let device=settings["interpolation"].get("device_id").and_then(Value::as_i64).unwrap_or(-1);
+    if value["selected_device_id"]!=device{return Err(refuse("temporal owner substituted a different RIFE device"));}
+    let n=value["source_frame_count"].as_u64().filter(|n|*n>0&&*n<=50000)
+        .ok_or_else(||refuse("bounded temporal source cardinality required"))?;
+    if value["output_frame_count"]!=n*2||!value["declared_child_additional_bytes"].is_u64(){
+        return Err(refuse("temporal owner omitted its derived count or full child allowance"));
+    }
+    Ok(())
+}
+fn temporal_caches(value:&Value,settings:&Value)->Result<(),Error>{
+    schema(value,"aniflow.managed-temporal-cache-demand/v1")?;
+    if value["selections_reobserved"]!=true{return Err(refuse("current temporal/spatial cache selections required"));}
+    for field in ["existing_occupancy_subtracted","allocated_blocks_measured","acquisition_performed","cleanup_authority","reservation"]{false_field(value,field)?;}
+    let caches=value["caches"].as_array().filter(|v|v.len()==2).ok_or_else(||refuse("both selected cache roles required"))?;
+    for(role,expected)in [("spatial",&settings["tools"]),("temporal",&settings["interpolation"]["tools"])]{
+        let selected=caches.iter().filter(|c|c["role"]==role).collect::<Vec<_>>();
+        if selected.len()!=1{return Err(refuse("temporal/spatial cache role coverage is ambiguous"));}
+        let review=&selected[0]["review"];schema(review,"aniflow.managed-cache-demand/v1")?;
+        if review["cache_directory"]!=expected["cache_directory"]{return Err(refuse("cache result changed a selected protected root"));}
+        for field in ["acquisition_performed","cleanup_authority","reservation"]{false_field(review,field)?;}
+        if review["preparation_approval_required"]!=true{return Err(refuse("capacity cannot bypass dependency preparation approval"));}
+    }
+    Ok(())
+}
+fn temporal_resources(value:&Value,source:&FilePin,probe:&Value,compatible:&Value,settings:&Value)->Result<bool,Error>{
+    schema(value,"aniflow.managed-temporal-resource-review/v1")?;
+    if !temporal_selected(settings){return Err(refuse("unselected temporal resource family"));}
+    for field in ["processing_authorized","output_reuse_authorized","configuration_changed","native_qualified"]{false_field(value,field)?;}
+    let spatial=&value["spatial"];let policy=&value["temporal"];
+    let spatial_blocked=spatial_resource_identity(spatial,source,probe,compatible,settings)?;
+    schema(policy,"aniflow.managed-temporal-resource-policy/v1")?;
+    if value["configuration_sha256"]!=spatial["native_policy"]["configuration_sha256"]
+        ||policy["configuration_sha256"]!=value["configuration_sha256"]{
+        return Err(refuse("complete temporal/spatial configuration bindings disagree"));
+    }
+    for field in ["current_frames_observed","measured_host_memory","processing_authorized","native_qualified"]{false_field(policy,field)?;}
+    if policy["original_clock_admission_deferred"]!=true{return Err(refuse("resource declaration cannot replace native clock admission"));}
+    let blocked=|rows:&Value|->Result<bool,Error>{Ok(rows.as_array().ok_or_else(||refuse("complete temporal findings required"))?
+        .iter().any(|f|f["severity"]=="blocker"))};
+    let native_blocked=spatial_blocked||blocked(&policy["findings"])?||blocked(&value["findings"])?;
+    if policy["allowance"].is_null()||value["managed_cache_composition_complete"]!=true{return Ok(true);}
+    temporal_allowance(&policy["allowance"],settings)?;
+    temporal_caches(&value["managed_caches"],settings)?;
+    if policy["allowance"]["source_frame_count"]!=compatible["observation"]["frame_count"]{
+        return Err(refuse("temporal allowance used another source cardinality"));
+    }
+    let target=&spatial["inspection"]["storage"]["selected"]["target_geometry"];
+    let scale=if target.is_null(){settings.get("output_scale").and_then(Value::as_u64).unwrap_or(4)}
+        else{target["output_scale"].as_u64().unwrap_or(1)};
+    for field in ["width","height"]{
+        let source=compatible["observation"][field].as_u64().ok_or_else(||refuse("source dimensions unavailable"))?;
+        let expected=source.checked_mul(scale).ok_or_else(||refuse("temporal geometry binding overflow"))?;
+        if policy["allowance"][field]!=expected{return Err(refuse("RIFE costs used different accepted spatial dimensions"));}
+    }
+    Ok(native_blocked||policy["allowance"]["minimum_reservation_fits_selected_limit"]!=true||capacity_blocked(value)?)
+}
+fn temporal_contracts(schemas:&[Value],resume:bool)->bool{
+    ["managed-temporal-resource-review-v1","managed-temporal-cache-demand-v1","rife-storage-allowance-v1",
+        "filesystem-storage-observation-v2","filesystem-storage-comparison-v2"].iter()
+        .all(|name|schemas.iter().any(|s|s["name"]==*name))
+        &&(!resume||schemas.iter().any(|s|s["name"]=="managed-temporal-resume-resource-review-v1"))
 }
 fn remaining(value:&Value,settings:&Value)->Result<bool,Error>{
     let cpu=native::managed::spatial::is_cpu(settings);
-    schema(value,if cpu{"aniflow.managed-cpu-resume-resource-review/v1"}else{"aniflow.managed-resume-resource-review/v1"})?;
+    let temporal=temporal_selected(settings);
+    schema(value,if temporal{"aniflow.managed-temporal-resume-resource-review/v1"}else if cpu{"aniflow.managed-cpu-resume-resource-review/v1"}else{"aniflow.managed-resume-resource-review/v1"})?;
     for field in ["processing_authorized","output_reuse_authorized","cleanup_authority","native_qualified"]{false_field(value,field)?;}
     if cpu{
         schema(&value["remaining"],"aniflow.cpu-storage-remaining-report/v1")?;
@@ -155,9 +231,27 @@ fn remaining(value:&Value,settings:&Value)->Result<bool,Error>{
         for field in ["processing_authorized","native_qualified"]{false_field(&value["remaining"],field)?;}
         false_field(&value["native_resources"],"native_qualified")?;
     }
-    let rows=value["capacity_comparison"]["filesystems"].as_array()
-        .filter(|v|!v.is_empty()).ok_or_else(||refuse("remaining-capacity owner result missing"))?;
-    Ok(value["capacity_comparison"]["all_placements_observed"]!=true||rows.iter().any(|row|row["planning_fits"]!=true))
+    let mut temporal_blocked=false;
+    if temporal{
+        temporal_blocked=value["temporal"]["minimum_reservation_fits_selected_limit"]!=true;
+        if value["spatial_backend"]!=if cpu{"cpu_realesrgan"}else{"upscayl_vulkan"}{
+            return Err(refuse("temporal remaining result changed selected spatial backend"));
+        }
+        if !cpu{
+            schema(&value["remaining"],"aniflow.upscayl-storage-remaining-report/v1")?;
+            schema(&value["native_resources"],"aniflow.upscayl-resource-report/v1")?;
+        }
+        false_field(value,"temporal_checkpoint_credit_applied")?;
+        temporal_allowance(&value["temporal"],settings)?;
+        if !value["temporal_configuration_sha256"].as_str().is_some_and(release_cohort::is_digest)
+            ||value["future_rife_additional_allowance_bytes"]!=value["temporal"]["declared_child_additional_bytes"]{
+            return Err(refuse("remaining report omitted frozen temporal identity or full future costs"));
+        }
+        if value["native_resources"]["configuration_sha256"]!=value["remaining"]["verified"]["current_configuration_sha256"]{
+            return Err(refuse("remaining spatial credit/resources bind different child configurations"));
+        }
+    }
+    Ok(temporal_blocked||capacity_blocked(value)?)
 }
 fn temporal_selected(settings:&Value)->bool{settings.get("interpolation").is_some_and(|v|!v.is_null())}
 fn remaining_ms(started:Instant,maximum:u64,token:&dyn CancellationSignal)->Result<u64,Error>{
@@ -251,19 +345,27 @@ pub fn observe(request:&Request,token:&dyn CancellationSignal)->Result<Report,Er
             let observed=invoke(native::preflight::Phase::Compatibility)?;media_inspected=true;
             notes(&mut findings,"compatibility",&observed.result["diagnostics"]);
             if compatibility(&observed.result,&selected.preview.source,&probe)?{
-                if temporal_selected(&request.project.aniflow_configuration){
-                    // Current owner refuses combined temporal capacity. Keep the source
-                    // observations, without issuing an unsupported or partial cost call.
+                if temporal_selected(&request.project.aniflow_configuration)&&!temporal_contracts(schemas,resume_pin.is_some()){
+                    // An older pinned provider keeps its bounded source observations;
+                    // it cannot gain new cost capabilities from current Flow source.
                     state="unavailable";
                     if findings.len()<32{findings.push(Finding{phase:"resources".into(),severity:"warning".into(),
-                        detail:"Combined RIFE fresh/remaining capacity is not implemented by the selected source contract; no temporal costs or retained-byte credit are estimated.".into(),
-                        next_action:"Retain this evidence and complete native temporal resource composition before relying on combined capacity. Source planning and separate native admission remain independent.".into()});}
+                        detail:"The selected pinned provider lacks complete temporal fresh/cache or remaining contracts; no partial temporal cost is inferred.".into(),
+                        next_action:"Retain this evidence and select a matching reviewed Aniflow cohort with temporal resource contracts before repeating preflight.".into()});}
                 }else{
                 let capacity=invoke(native::preflight::Phase::Resources)?;
-                state=if resources(&capacity.result,&selected.preview.source,&probe,&observed.result,&request.project.aniflow_configuration)?{"blocked"}else{"pending_native_checks"};
-                notes(&mut findings,"resources",&capacity.result["native_policy"]["findings"]);
-                notes(&mut findings,"resources",&capacity.result["inspection"]["advice"]["findings"]);
-                target_geometry=target_summary(&capacity.result["inspection"]["storage"]["selected"]["target_geometry"])?;
+                let temporal=temporal_selected(&request.project.aniflow_configuration);
+                let blocked=if temporal{temporal_resources(&capacity.result,&selected.preview.source,&probe,&observed.result,&request.project.aniflow_configuration)?}
+                    else{resources(&capacity.result,&selected.preview.source,&probe,&observed.result,&request.project.aniflow_configuration)?};
+                state=if blocked{"blocked"}else{"pending_native_checks"};
+                let spatial=if temporal{&capacity.result["spatial"]}else{&capacity.result};
+                notes(&mut findings,"resources",&spatial["native_policy"]["findings"]);
+                notes(&mut findings,"resources",&spatial["inspection"]["advice"]["findings"]);
+                if temporal{
+                    notes(&mut findings,"temporal",&capacity.result["temporal"]["findings"]);
+                    notes(&mut findings,"temporal_cache",&capacity.result["findings"]);
+                }
+                target_geometry=target_summary(&spatial["inspection"]["storage"]["selected"]["target_geometry"])?;
                 resource=Some(capacity.envelope);
                 if resume_pin.is_some(){
                     let remaining=invoke(native::preflight::Phase::Remaining)?;
@@ -272,6 +374,14 @@ pub fn observe(request:&Request,token:&dyn CancellationSignal)->Result<Report,Er
                         return Err(refuse("remaining owner result does not bind the exact retained preparation/configuration"));
                     }
                     if self::remaining(&remaining.result,&request.project.aniflow_configuration)?{state="blocked";}
+                    if temporal{
+                        let plan=&request.resume.as_ref().expect("selected resume").plan;
+                        plan.native.configuration.current(131_072,token)?;
+                        let frozen:Value=command::strict_json::decode(&command::read_document(&native::path(&plan.native.configuration.path)?,131_072)?,131_072)?;
+                        if remaining.result["temporal_configuration_sha256"]!=hash(&frozen["recipe"]["interpolation_run"])?{
+                            return Err(refuse("remaining report does not bind the retained native RIFE configuration"));
+                        }
+                    }
                     retained=Some(remaining.envelope);
                 }
                 }
@@ -362,12 +472,75 @@ mod tests{
             "processing_authorized":false,"output_reuse_authorized":false,"cleanup_authority":false,"native_qualified":false,
             "remaining":{"schema":"aniflow.cpu-storage-remaining-report/v1","processing_authorized":false,"native_qualified":false},
             "native_resources":{"schema":"aniflow.cpu-resource-report/v1","native_qualified":false},
-            "capacity_comparison":{"all_placements_observed":true,"filesystems":[{"planning_fits":true}]}});
+            "capacity_comparison":{"schema":"aniflow.filesystem-storage-comparison/v1","processing_authorized":false,"all_placements_observed":true,"filesystems":[{"planning_fits":true}]}});
         assert!(!remaining(&report,&settings).unwrap());assert!(remaining(&report,&json!({})).is_err());
         report["capacity_comparison"]["all_placements_observed"]=json!(false);assert!(remaining(&report,&settings).unwrap());
         report["remaining"]["schema"]=json!("aniflow.upscayl-storage-remaining-report/v1");assert!(remaining(&report,&settings).is_err());
         assert!(!temporal_selected(&json!({})));assert!(!temporal_selected(&json!({"interpolation":null})));
         assert!(temporal_selected(&json!({"interpolation":{"schema":"aniflow.managed-rife/v1"}})));
+    }
+
+    fn temporal_settings()->Value{json!({"output_scale":2,"spatial_backend":{"backend":"cpu_realesrgan"},
+        "tools":{"cache_directory":"/spatial-cache"},
+        "interpolation":{"tools":{"cache_directory":"/rife-cache"},"device_id":-1}})}
+    fn cache_fixture()->Value{
+        let review=|path:&str|json!({"schema":"aniflow.managed-cache-demand/v1","cache_directory":path,
+            "preparation_approval_required":true,"acquisition_performed":false,"cleanup_authority":false,"reservation":false});
+        json!({"schema":"aniflow.managed-temporal-cache-demand/v1","selections_reobserved":true,
+            "existing_occupancy_subtracted":false,"allocated_blocks_measured":false,"acquisition_performed":false,
+            "cleanup_authority":false,"reservation":false,
+            "caches":[{"role":"spatial","review":review("/spatial-cache")},{"role":"temporal","review":review("/rife-cache")}]})
+    }
+    fn temporal_fixture()->Value{
+        let observed=compatible()["observation"].clone();
+        json!({"schema":"aniflow.managed-temporal-resource-review/v1","configuration_sha256":"d".repeat(64),
+            "processing_authorized":false,"output_reuse_authorized":false,"configuration_changed":false,"native_qualified":false,
+            "spatial":{"schema":"aniflow.managed-source-resource-review/v1","processing_authorized":false,
+                "output_reuse_authorized":false,"configuration_changed":false,"native_qualified":false,
+                "native_policy":{"configuration_sha256":"d".repeat(64),"spatial_backend":"cpu_realesrgan",
+                    "selected_gpu_id":null,"selected_tile_size":64,"findings":[]},
+                "inspection":{"storage":{"configuration_sha256":"d".repeat(64),"acquisition_performed":false,
+                    "processing_authorized":false,"application_outputs_created":false,"native_qualified":false,
+                    "selected":{"backend":"cpu","target_geometry":null},
+                    "operator":{"schema":"aniflow.cpu-operator-preflight-report/v1","source_observation":observed}},
+                    "advice":{"configuration_sha256":"d".repeat(64),"findings":[]}}},
+            "temporal":{"schema":"aniflow.managed-temporal-resource-policy/v1","configuration_sha256":"d".repeat(64),
+                "current_frames_observed":false,"measured_host_memory":false,"processing_authorized":false,
+                "native_qualified":false,"original_clock_admission_deferred":true,"findings":[],
+                "allowance":{"schema":"aniflow.rife-storage-allowance/v1","selected_device_id":-1,
+                    "source_frame_count":2,"output_frame_count":4,"width":32,"height":32,"declared_child_additional_bytes":128,
+                    "minimum_reservation_fits_selected_limit":true,
+                    "actual_clock_validated":false,"files_observed":false,"memory_measured":false,
+                    "processing_authorized":false,"native_qualified":false,"resources":{"memory_limit_enforced":false}}},
+            "managed_cache_composition_complete":true,"managed_caches":cache_fixture(),"findings":[],
+            "capacity_comparison":{"schema":"aniflow.filesystem-storage-comparison/v2","processing_authorized":false,
+                "all_placements_observed":true,"filesystems":[{"planning_fits":true}]}})
+    }
+    #[test]fn complete_temporal_binding_does_not_accept_changed_source_device_geometry_or_cache(){
+        let v=temporal_fixture();let settings=temporal_settings();
+        assert!(!temporal_resources(&v,&source(),&probe(),&compatible(),&settings).unwrap());
+        for(pointer,replacement)in [
+            ("/temporal/allowance/output_frame_count",json!(2)),
+            ("/temporal/allowance/width",json!(16)),
+            ("/temporal/allowance/selected_device_id",json!(0)),
+            ("/temporal/configuration_sha256",json!("e".repeat(64))),
+            ("/managed_caches/caches/1/review/cache_directory",json!("/other-cache")),
+            ("/spatial/inspection/storage/operator/source_observation/source_sha256",json!("c".repeat(64))),
+            ("/temporal/allowance/processing_authorized",json!(true))]{
+            let mut changed=v.clone();*changed.pointer_mut(pointer).unwrap()=replacement;
+            assert!(temporal_resources(&changed,&source(),&probe(),&compatible(),&settings).is_err());
+        }
+        let mut pending=v.clone();pending["temporal"]["allowance"]=Value::Null;
+        assert!(temporal_resources(&pending,&source(),&probe(),&compatible(),&settings).unwrap());
+        let mut pending=v;pending["managed_cache_composition_complete"]=json!(false);
+        assert!(temporal_resources(&pending,&source(),&probe(),&compatible(),&settings).unwrap());
+    }
+    #[test]fn old_provider_inventory_cannot_gain_new_temporal_or_resume_capability(){
+        let mut rows=vec![json!({"name":"managed-source-resource-review-v1"})];assert!(!temporal_contracts(&rows,false));
+        rows.extend(["managed-temporal-resource-review-v1","managed-temporal-cache-demand-v1","rife-storage-allowance-v1",
+            "filesystem-storage-observation-v2","filesystem-storage-comparison-v2"].into_iter().map(|name|json!({"name":name})));
+        assert!(temporal_contracts(&rows,false));assert!(!temporal_contracts(&rows,true));
+        rows.push(json!({"name":"managed-temporal-resume-resource-review-v1"}));assert!(temporal_contracts(&rows,true));
     }
 
 }

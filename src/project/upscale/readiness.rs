@@ -72,7 +72,7 @@ fn resource_checks(project:&Project)->Vec<Check>{
     }
     if let Some(temporal)=value.get("interpolation").filter(|v|!v.is_null()){
         checks.push(check("temporal_device_and_capacity","pending_execution",&format!(
-            "Explicit RIFE device {}, host memory declarations total={}MiB available={}MiB; these are not observed GPU/RAM. Aniflow owns temporal clock/device/runtime admission. Combined fresh/remaining RIFE capacity remains unavailable and is not represented by spatial-only reports.",
+            "Explicit RIFE device {}, host memory declarations total={}MiB available={}MiB; these are not observed GPU/RAM. Aniflow owns temporal clock/device/runtime admission. Complete combined source/cache/remaining allowances require matching pinned Aniflow temporal contracts; old providers remain unavailable. These are logical ceilings, not measured memory, reservations or native readiness.",
             temporal["device_id"],
             temporal["host"]["total_memory_mib"],temporal["host"]["available_memory_mib"]),None));
     }
@@ -123,7 +123,7 @@ pub fn observe(project:&Project,token:&dyn CancellationSignal)->Result<Report,Er
         else{"transport is not permitted by this selection; complete exact managed/manual assets must already be available"},None));
     checks.push(check("native_runtime","pending_execution",
         if native::managed::spatial::is_cpu(&project.aniflow_configuration){
-            "Explicit CPU needs an exact sealed full CPython prefix and official licensed checkpoint, locally pinned or selected from a real pinned custom catalog. No curated CPU bundle is shipped. Current bytes, relocation/ABI/dependencies, native inference and quality remain Aniflow-owned; CPU target/bypass, distinct CPU-to-RIFE and plain CPU remaining reports are authored; combined temporal capacity is still unavailable"
+            "Explicit CPU needs an exact sealed full CPython prefix and official licensed checkpoint, locally pinned or selected from a real pinned custom catalog. No curated CPU bundle is shipped. Current bytes, relocation/ABI/dependencies, native inference and quality remain Aniflow-owned; CPU target/bypass, distinct CPU-to-RIFE and plain CPU remaining reports are authored; combined temporal source/cache/remaining allowances are authored behind matching provider contracts; actual host/physical peaks remain unmeasured"
         }else{
             "When neural work is selected, curated Upscayl Mac objectives are arm64 macOS14+, Intel macOS13+; Vulkan/MoltenVK, GPU/tile and workload require native qualification. An observed target bypass needs no spatial GPU. Explicit CPU selection is separate and never an automatic fallback"
         },None));

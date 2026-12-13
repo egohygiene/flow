@@ -104,11 +104,19 @@ bypass needs no neural roles. Choose project/preset/selection v2 explicitly for
 RIFE; v1 continues to refuse interpolation. All selected RIFE cache/tool/model
 paths are protected independently of CPU. Spatial CPU does not qualify a RIFE GPU.
 
-Combined RIFE fresh/remaining capacity remains unavailable in the native owner.
-For that selection Flow retains doctor/source observations, adds an actionable
-finding and skips unsupported capacity calls. Resources and remaining stay null,
-state unavailable, and readiness/qualification remain false. No temporal cost is
-silently excluded from a supposedly complete report.
+A matching current Aniflow provider can now return complete temporal source/cache
+and retained-run reports. Flow validates distinct families, current source/
+probe/configuration, RIFE device, source/derived cardinality and geometry,
+both selected cache roots and no-authority effects. Remaining reports also bind
+the exact retained preparation/native configuration and frozen RIFE settings.
+Only verified spatial chunks can earn credit; full future RIFE is included.
+
+The existing bounded runner retains raw envelopes and current FilePins. Old
+providers lacking these contracts still keep doctor/source observations and
+unavailable combined capacity, with no unsupported or partial cost call.
+All readiness/processing/qualification flags stay false even when declared
+capacity fits. Physical peaks, actual native admission and host/quality remain
+unmeasured.
 
 A real curated CPU archive has not been provided; selecting CPU alone cannot
 acquire a fabricated bundle. Preparation/download/media approvals and all final

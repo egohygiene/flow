@@ -1,8 +1,8 @@
 # Passionate upscale on a Mac: the review and execution journey
 
 The previous native327–331 and Flow175 checkpoints are merged. The
-[current source ledger](../work/171/CPU-CONTINUATION-20261213.md) records
-integrated332–343/Flow176 plus344 and the dependent Flow continuation. Current compiler,
+[current source ledger](../work/171/TEMPORAL-CAPACITY-20261213.md) records
+integrated332–344/Flow177 plus the new temporal-capacity continuation. Current compiler,
 tests, native Mac/CPU/GPU/FFmpeg/model/media and Homebrew execution remains **NOT RUN**.
 Review exact draft heads; source packets and formulas are not published,
 qualified one-shot installs. The dated ledgers retain historical source evidence.
@@ -37,7 +37,8 @@ Aniflow owns full CPU prefix/interpreter/checkpoint/native-scale admission.
 There is no automatic CPU fallback.
 Keep RIFE/interpolation null for this first spatial pilot. Optional interpolation
 now uses an explicitly selected v2 project and independent RIFE device/host
-settings. Combined temporal capacity remains unavailable; see the CPU guide.
+settings. Complete temporal capacity is now source-authored behind matching
+Aniflow provider contracts; older providers remain unavailable. See the CPU guide.
 
 ## Later source-contract check
 
@@ -236,7 +237,7 @@ qualification or permission to process the original. No probe was run here.
 Keep the same selected owner settings in the Flow project and preparation.
 Flags used to experiment cannot rewrite a retained packet or approval.
 Actual pinned build/Mac/CPU/GPU/full-video/storage/recovery acceptance, a curated
-CPU runtime bundle, combined temporal capacity, raw export/source conversion and
+CPU runtime bundle, actual temporal/native capacity qualification, raw export/source conversion and
 all retained production scope remain in
 [Flow171](https://github.com/egohygiene/flow/issues/171). Final fresh-clone
 testing/audit and coordinated release owners remain Flow88 and Aniflow302.
@@ -258,7 +259,7 @@ retain their own native acceptance.
 ## Exact tool bindings and optional finishing
 
 After deliberately selecting the exact FFmpeg8.0.1 tools, Aniflow's
-[ffmpeg-bind source interface](https://github.com/egohygiene/aniflow/blob/b3e910c5a1d1fc01d35b888f554b15b869abc5aa/docs/ffmpeg-tool-binding.md)
+[ffmpeg-bind source interface](https://github.com/egohygiene/aniflow/blob/e0f3019fa0994544e9d355b45426b4fc4ac17f2a/docs/ffmpeg-tool-binding.md)
 prepares a fresh owner request with optional expected tool_pins. Preserve these
 pins in aniflow_configuration when authoring the Flow project/preset. Do not
 rewrite a retained receipt, request or approval after changing executable bytes;
@@ -272,7 +273,7 @@ Native doctor/admission remains Aniflow-owned.
 Reviewed PNG/caption/share and selected bundles are optional later finishing.
 Current accepted-export navigation can reuse a supported retained clean master.
 The separate
-[CPU native guide](https://github.com/egohygiene/aniflow/blob/b3e910c5a1d1fc01d35b888f554b15b869abc5aa/docs/cpu-upscale.md)
+[CPU native guide](https://github.com/egohygiene/aniflow/blob/e0f3019fa0994544e9d355b45426b4fc4ac17f2a/docs/cpu-upscale.md)
 describes exact runtime/checkpoint admission and the native chunk/assembly owner.
 The [managed CPU guide](managed-cpu-upscale.md) explains the explicit limited
 selector; it is not a generic backend plugin mechanism or an availability claim.

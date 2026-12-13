@@ -2,13 +2,15 @@
 
 ## December13 CPU target, temporal and recovery continuation
 
-The [current ledger](../work/171/CPU-CONTINUATION-20261213.md) records merged native
+The [current ledger](../work/171/TEMPORAL-CAPACITY-20261213.md) records merged native
 finishing/tool/CPU foundations and new explicit managed CPU/source/Flow drafts.
 Flow transports exact local-prefix/checkpoint or pinned-catalog/package choice;
 Aniflow remains the complete native admission/acquisition/execution owner.
 No curated CPU bundle or actual host/runtime/model/quality/redistribution proof
 has been added. CPU target/bypass, distinct CPU-to-RIFE and plain CPU remaining
-reports are source-authored. Combined temporal capacity remains unavailable.
+reports and complete temporal source/cache/remaining allowances are source-
+authored. Older providers without these contracts remain unavailable; actual
+native/host/physical peak and compatibility qualification remain unproved.
 
 This adds no published provider, qualified platform or green release row.
 Current census is38 tickets, not38 equivalent units of implementation.

@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: Aniflow Architecture
 kind: architecture-document
-version: 0.1.8
+version: 0.1.9
 status: draft
 owners:
   - egohygiene
@@ -22,6 +22,11 @@ supersedes: []
 
 # Aniflow Architecture
 
+## Pinned complete temporal report transport
+
+Distinct native temporal report families preserve exact source/spatial/temporal/cache/configuration bindings. Existing explicit preflight commands retain their effects and immutable private envelopes. Protocol mismatches refuse; unsupported old cohorts cannot gain capabilities from updated Flow source. Temporal credit is not minted: native accepted spatial units and full future RIFE/derived-assembly allowances retain their own semantics. No sibling source dependency, native algorithm, cleanup or acquisition authority is added.
+
+
 ## Versioned temporal configuration and capacity evidence
 
 Flow's explicit upscale v2 transport retains separate RIFE device/host declarations
@@ -31,8 +36,8 @@ Aniflow's versioned CPU spatial/derived temporal assembly carriers own authority
 
 CPU retained-run preflight requires the exact CPU report families and no-effect
 flags. Target bypass must bind current observed geometry, with no neural roles.
-Selected RIFE gets explicit unavailable combined capacity and retained tool/source
-observations. Flow does not reproduce temporal resource or model algorithms.
+Selected RIFE can use complete combined capacity only from a matching pinned
+provider; older providers retain unavailable cost reports and tool/source evidence. Flow does not reproduce temporal resource or model algorithms.
 Source snapshots and authored controls remain unexecuted and unpublished.
 
 
@@ -50,8 +55,8 @@ Aniflow owns all model/native-scale/runtime/package/host/admission/acquisition
 and ordinary native recipe/checkpoint/assembly behavior. No curated CPU archive,
 native compatibility, creative acceptance or publication follows from this
 source transport. Native CPU target/bypass, accepted CPU-to-RIFE and plain CPU
-remaining-capacity report bridges are now source-authored; combined temporal
-capacity and real qualification remain open.
+remaining-capacity report bridges and complete temporal/cache/derived-assembly
+accounting are source-authored. Real qualification remains open.
 
 ## Explicit project preflight composition
 
