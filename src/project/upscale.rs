@@ -6,6 +6,7 @@ pub mod readiness;
 pub mod paths;
 pub mod preflight;
 const PROJECT_SCHEMA:&str="flow.upscale-project/v1";
+const PROJECT_SCHEMA_V2:&str="flow.upscale-project/v2";
 const RECORD_SCHEMA:&str="flow.upscale-project-record/v1";
 #[derive(Debug,Clone,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -34,11 +35,11 @@ pub(crate) fn configuration(value:&Value)->Result<Vec<std::path::PathBuf>,Error>
         "maximum_input_frame_bytes","maximum_frames","maximum_total_frame_bytes","frames_per_chunk","chunk_timeout_milliseconds",
         "maximum_working_bytes","minimum_free_bytes"];
     if object.keys().any(|k|!allowed.contains(&k.as_str()))
-        ||value["schema"]!="aniflow.managed-music-video/v1"||!value["interpolation"].is_null()
+        ||value["schema"]!="aniflow.managed-music-video/v1"
         ||value.get("output_scale").is_some_and(|v|!v.as_u64().is_some_and(|n|(2..=4).contains(&n)))
         ||value.get("delivery_crf").is_some_and(|v|!v.as_u64().is_some_and(|n|n<=51))
         ||value.get("preset").is_some_and(|v|!v.as_str().is_some_and(|s|["slow","medium","fast"].contains(&s))) {
-        return Err(error(Code::InvalidInput,"upscale-only v1 selects the closed managed family without interpolation"));
+        return Err(error(Code::InvalidInput,"upscale project selects the closed managed configuration family"));
     }
     let tools=value["tools"].as_object().ok_or_else(||error(Code::InvalidInput,"explicit managed tool settings required"))?;
     if tools.keys().any(|k|!["cache_directory","offline","no_download","upscayl","rife"].contains(&k.as_str())){
@@ -88,8 +89,11 @@ impl Project {
     }
     pub fn validate(&self)->Result<(),Error>{
         identifier(&self.project_id)?;self.limits.validate()?;
-        if self.schema_version!=PROJECT_SCHEMA||!release_cohort::is_digest(&self.installation.receipt_sha256)
+        if ![PROJECT_SCHEMA,PROJECT_SCHEMA_V2].contains(&self.schema_version.as_str())||!release_cohort::is_digest(&self.installation.receipt_sha256)
             ||self.tool_directories.len()>32{return Err(error(Code::InvalidInput,"upscale project family or installation bounds"));}
+        if self.schema_version==PROJECT_SCHEMA&&!self.aniflow_configuration["interpolation"].is_null(){
+            return Err(error(Code::InvalidInput,"upscale project v1 does not select interpolation; choose v2 explicitly"));
+        }
         let workspace=native::path(&self.workspace)?;
         let mut protected=configuration(&self.aniflow_configuration)?;
         for selected in [&self.installation.root,&self.video].into_iter().chain(self.tool_directories.iter()) {
@@ -137,11 +141,13 @@ pub fn resolve(preset_bytes:&[u8],selection_bytes:&[u8])->Result<Resolution,Erro
     if preset_bytes.len()>262_144||selection_bytes.len()>262_144{return Err(error(Code::InvalidInput,"upscale preset/selection bound"));}
     let preset:Preset=command::strict_json::decode(preset_bytes,262_144)?;
     let selection:Selection=command::strict_json::decode(selection_bytes,262_144)?;
-    if preset.schema_version!="flow.upscale-project-preset/v1"||selection.schema_version!="flow.upscale-project-selection/v1"{
-        return Err(error(Code::InvalidInput,"upscale preset/selection family mismatch"));
-    }
+    let project_schema=match (preset.schema_version.as_str(),selection.schema_version.as_str()){
+        ("flow.upscale-project-preset/v1","flow.upscale-project-selection/v1")=>PROJECT_SCHEMA,
+        ("flow.upscale-project-preset/v2","flow.upscale-project-selection/v2")=>PROJECT_SCHEMA_V2,
+        _=>return Err(error(Code::InvalidInput,"upscale preset/selection versions must match explicitly")),
+    };
     identifier(&preset.preset_id)?;
-    let project=Project{schema_version:PROJECT_SCHEMA.into(),project_id:selection.project_id.clone(),installation:preset.installation.clone(),
+    let project=Project{schema_version:project_schema.into(),project_id:selection.project_id.clone(),installation:preset.installation.clone(),
         video:selection.video.clone(),workspace:selection.workspace.clone(),
         aniflow_configuration:selection.aniflow_configuration.clone().unwrap_or_else(||preset.aniflow_configuration.clone()),
         allow_download:selection.allow_download,tool_directories:preset.tool_directories.clone(),limits:preset.limits.clone(),rows:preset.rows.clone()};
@@ -349,6 +355,42 @@ mod tests {
         }
         let mut p=cpu_project();p.aniflow_configuration["spatial_backend"]["selection"]["extra"]=json!(true);
         assert!(p.validate().is_err());
+    }
+
+    fn rife()->Value {json!({"schema":"aniflow.managed-rife/v1","tools":{"cache_directory":"/rife-cache",
+        "rife":{"executable":"/rife-tools/rife","model_directory":"/rife-models"}},
+        "host":{"operating_system":"macos","architecture":"arm64","total_memory_mib":16384,"available_memory_mib":8192},
+        "device_id":0,"preset":"conservative"})}
+    #[test]fn v2_explicit_temporal_selection_preserves_owner_bytes_and_protects_all_locators(){
+        let mut p=cpu_project();p.schema_version=PROJECT_SCHEMA_V2.into();
+        p.aniflow_configuration["interpolation"]=rife();
+        let original=bytes(&p).unwrap();let owner=owner_request(&p).unwrap();
+        assert_eq!(owner["configuration"],p.aniflow_configuration);assert_eq!(bytes(&p).unwrap(),original);
+        let mut changed=p.clone();changed.aniflow_configuration["interpolation"]["device_id"]=json!(-1);
+        assert_ne!(p.sha256().unwrap(),changed.sha256().unwrap());
+        for workspace in ["/rife-cache/run","/rife-tools","/rife-models/run"]{
+            let mut changed=p.clone();changed.workspace=NativePath::from_path(Path::new(workspace));assert!(changed.validate().is_err());
+        }
+        p.schema_version=PROJECT_SCHEMA.into();assert!(p.validate().is_err());
+    }
+    #[test]fn v2_preset_and_selection_must_match_without_upgrading_v1_or_merging_owner_settings(){
+        let mut p=cpu_project();p.schema_version=PROJECT_SCHEMA_V2.into();p.aniflow_configuration["interpolation"]=rife();
+        let preset=Preset{schema_version:"flow.upscale-project-preset/v2".into(),preset_id:"explicit-v2".into(),
+            installation:p.installation.clone(),aniflow_configuration:p.aniflow_configuration.clone(),
+            tool_directories:p.tool_directories.clone(),limits:p.limits.clone(),rows:p.rows.clone()};
+        let mut selection=Selection{schema_version:"flow.upscale-project-selection/v2".into(),project_id:p.project_id.clone(),
+            video:p.video.clone(),workspace:p.workspace.clone(),allow_download:false,aniflow_configuration:None};
+        let resolved=resolve(&bytes(&preset).unwrap(),&bytes(&selection).unwrap()).unwrap();
+        assert_eq!(resolved.project.schema_version,PROJECT_SCHEMA_V2);
+        assert_eq!(resolved.project.aniflow_configuration,p.aniflow_configuration);
+        assert!(!resolved.provider_invoked&&!resolved.approvals_generated&&!resolved.owner_configuration_replaced);
+        selection.schema_version="flow.upscale-project-selection/v1".into();
+        assert!(resolve(&bytes(&preset).unwrap(),&bytes(&selection).unwrap()).is_err());
+        selection.schema_version="flow.upscale-project-selection/v2".into();
+        selection.aniflow_configuration=Some(selected().aniflow_configuration);
+        let replaced=resolve(&bytes(&preset).unwrap(),&bytes(&selection).unwrap()).unwrap();
+        assert!(replaced.owner_configuration_replaced);assert!(replaced.project.aniflow_configuration["interpolation"].is_null());
+        assert!(replaced.project.aniflow_configuration["spatial_backend"].is_null());
     }
 
 }

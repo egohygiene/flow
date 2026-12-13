@@ -59,7 +59,7 @@ fn resource_checks(project:&Project)->Vec<Check>{
     if native::managed::spatial::is_cpu(value){
         let tile=value["spatial_backend"].get("tile_size").and_then(Value::as_u64).unwrap_or(64);
         checks.push(check("spatial_device","pending_execution",&format!(
-            "Explicit CPU/FP32 backend, tile {tile}; GPU is not selected. Aniflow owns full prefix/interpreter/checkpoint/model-scale admission and actual inference; RSS, speed and visual quality remain unmeasured"),None));
+            "Explicit CPU/FP32 backend, tile {tile}; spatial GPU is not selected. RIFE device selection is independent. Aniflow owns full prefix/interpreter/checkpoint/model-scale admission and actual inference; RSS, speed and visual quality remain unmeasured"),None));
     }else{
         let gpu=selected_limit(value,"upscayl_gpu_id",0,true).filter(|v|*v<=255);
         let tile=selected_limit(value,"upscayl_tile_size",32,false).filter(|v|(32..=4096).contains(v));
@@ -69,6 +69,12 @@ fn resource_checks(project:&Project)->Vec<Check>{
             _=>check("spatial_device","blocked",
                 "upscayl_gpu_id must be an unsigned integer0..255 and upscayl_tile_size32..4096; complete model/runtime admission remains Aniflow-owned",None),
         });
+    }
+    if let Some(temporal)=value.get("interpolation").filter(|v|!v.is_null()){
+        checks.push(check("temporal_device_and_capacity","pending_execution",&format!(
+            "Explicit RIFE device {}, host memory declarations total={}MiB available={}MiB; these are not observed GPU/RAM. Aniflow owns temporal clock/device/runtime admission. Combined fresh/remaining RIFE capacity remains unavailable and is not represented by spatial-only reports.",
+            temporal["device_id"],
+            temporal["host"]["total_memory_mib"],temporal["host"]["available_memory_mib"]),None));
     }
     checks
 }
@@ -117,7 +123,7 @@ pub fn observe(project:&Project,token:&dyn CancellationSignal)->Result<Report,Er
         else{"transport is not permitted by this selection; complete exact managed/manual assets must already be available"},None));
     checks.push(check("native_runtime","pending_execution",
         if native::managed::spatial::is_cpu(&project.aniflow_configuration){
-            "Explicit CPU needs an exact sealed full CPython prefix and official licensed checkpoint, locally pinned or selected from a real pinned custom catalog. No curated CPU bundle is shipped. Current bytes, relocation/ABI/dependencies, native inference and quality remain Aniflow-owned; CPU target/RIFE/remaining-credit bridges are not integrated"
+            "Explicit CPU needs an exact sealed full CPython prefix and official licensed checkpoint, locally pinned or selected from a real pinned custom catalog. No curated CPU bundle is shipped. Current bytes, relocation/ABI/dependencies, native inference and quality remain Aniflow-owned; CPU target/bypass, distinct CPU-to-RIFE and plain CPU remaining reports are authored; combined temporal capacity is still unavailable"
         }else{
             "When neural work is selected, curated Upscayl Mac objectives are arm64 macOS14+, Intel macOS13+; Vulkan/MoltenVK, GPU/tile and workload require native qualification. An observed target bypass needs no spatial GPU. Explicit CPU selection is separate and never an automatic fallback"
         },None));
@@ -219,6 +225,17 @@ mod resource_policy_tests {
         assert_eq!(device.state,"pending_execution");assert!(device.file.is_none());
         assert!(device.detail.contains("CPU/FP32"));assert!(device.detail.contains("GPU is not selected"));
         assert!(!device.detail.contains("Upscayl GPU"));
+    }
+
+    #[test]fn cpu_spatial_selection_does_not_erase_independent_rife_device_or_memory_limits(){
+        let mut p=project();p.schema_version="flow.upscale-project/v2".into();
+        p.aniflow_configuration["spatial_backend"]=json!({"backend":"cpu_realesrgan"});
+        p.aniflow_configuration["interpolation"]=json!({"device_id":0,"host":{"total_memory_mib":16384,"available_memory_mib":8192}});
+        let checks=resource_checks(&p);
+        let temporal=checks.iter().find(|row|row.id=="temporal_device_and_capacity").unwrap();
+        assert_eq!(temporal.state,"pending_execution");assert!(temporal.file.is_none());
+        assert!(temporal.detail.contains("capacity remains unavailable"));
+        assert!(checks.iter().find(|row|row.id=="spatial_device").unwrap().detail.contains("RIFE device selection is independent"));
     }
 
 }

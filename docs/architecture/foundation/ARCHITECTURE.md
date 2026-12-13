@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.58.5
+version: 0.58.6
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-12
+updated: 2026-12-13
 governed_by:
   - architecture-architecture
 depends_on:
@@ -20,6 +20,24 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Explicit temporal project transport
+
+Project/preset/selection v2 explicitly permits the independently selected native
+RIFE configuration; matching v1 families keep their no-interpolation behavior.
+Resolution does not upgrade versions, merge owner settings or choose a fallback.
+The shared native transport protects every selected RIFE cache/tool/model path
+alongside CPU locators. Native model/device/clock/admission algorithms remain in
+Aniflow, including distinct accepted CPU-to-RIFE and versioned assembly bindings.
+
+Readiness separately names spatial CPU and temporal device/RAM declarations.
+Preflight preserves exact tool/source evidence but does not call unsupported
+combined temporal fresh/remaining cost commands or present spatial-only capacity
+as complete. All processing/qualification/approval flags remain false. Plain CPU
+capacity reporting is a read-only estimate; native resume remains independent.
+The exact two-resource owner snapshot is pinned in snapshot.json to Aniflow344.
+No schema engine, native process, release or compatibility qualification ran.
+
 
 ## Expected owner tool bindings
 
@@ -40,10 +58,12 @@ No automatic fallback or sibling crate/algorithm dependency is introduced.
 
 CPU readiness remains pending; it does not invent a GPU or infer host/quality
 acceptance. Explicit resource preflight checks the CPU schema/backend/null-GPU/
-tile identity. Its conservative fresh demand does not call the NCNN retained-run
-credit adapter for CPU. Current native CPU per-chunk resume remains independent.
-CPU target/RIFE/remaining-credit bridges and a real curated CPU runtime bundle
-remain retained work. No source selection turns a release matrix row green.
+tile identity. Target bypass additionally requires an observed already/above
+target decision and zero selected neural roles. Plain CPU retained-run review
+uses the distinct native CPU remaining/resource report families, same fixed CLI
+and current preparation/configuration binding. No NCNN credit is relabeled CPU.
+Combined RIFE capacity remains explicitly unavailable. No real curated CPU
+runtime bundle or green release-matrix row follows from source selection.
 
 
 ## Explicit project owner preflight

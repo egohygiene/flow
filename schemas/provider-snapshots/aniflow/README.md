@@ -1,7 +1,7 @@
 # Aniflow schema resources for offline authoring
 
-These two exact resources come from the Aniflow335 source draft,
-revision `e67208c06e98779d0368c8bd906eb32003dcbc60`. snapshot.json records each actual Git blob.
+These two exact resources come from the stacked Aniflow344 source draft,
+revision `b3e910c5a1d1fc01d35b888f554b15b869abc5aa`. snapshot.json records each actual Git blob.
 This is source alignment, not publication or executable qualification.
 
 Register both local resources under their original Aniflow $id in a separately
@@ -22,3 +22,10 @@ prefix/package/host/source/media admission, acquisition and exact native resume.
 Flow adds no sibling Rust imports, domain algorithm or validation engine.
 No curated CPU bundle, Homebrew/provider availability, schema-engine result,
 native inference/quality or green compatibility matrix is established.
+
+The owner snapshot now includes CPU target selection and optional RIFE. Flow's
+explicit project/preset/selection v2 carries interpolation; v1 continues to
+refuse it. RIFE host/device declarations do not prove GPU/RAM availability or
+combined capacity. The current owner explicitly refuses combined temporal
+fresh/remaining resource reports. Plain CPU remaining reports have distinct
+CPU family identities and never substitute NCNN estimates.

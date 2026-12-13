@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: Aniflow Architecture
 kind: architecture-document
-version: 0.1.7
+version: 0.1.8
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-12
+updated: 2026-12-13
 governed_by:
   - architecture-architecture
 depends_on:
@@ -21,6 +21,20 @@ supersedes: []
 
 
 # Aniflow Architecture
+
+## Versioned temporal configuration and capacity evidence
+
+Flow's explicit upscale v2 transport retains separate RIFE device/host declarations
+and protects its selected paths through the same direct/project owner guard.
+The native CPU collector is never labeled NCNN. Current frozen preparation and
+Aniflow's versioned CPU spatial/derived temporal assembly carriers own authority.
+
+CPU retained-run preflight requires the exact CPU report families and no-effect
+flags. Target bypass must bind current observed geometry, with no neural roles.
+Selected RIFE gets explicit unavailable combined capacity and retained tool/source
+observations. Flow does not reproduce temporal resource or model algorithms.
+Source snapshots and authored controls remain unexecuted and unpublished.
+
 
 ## Optional expected tool identity transport
 
@@ -35,7 +49,9 @@ preserving source/configuration identity and protecting CPU external inputs.
 Aniflow owns all model/native-scale/runtime/package/host/admission/acquisition
 and ordinary native recipe/checkpoint/assembly behavior. No curated CPU archive,
 native compatibility, creative acceptance or publication follows from this
-source transport. CPU target/RIFE/remaining-credit bridges remain retained.
+source transport. Native CPU target/bypass, accepted CPU-to-RIFE and plain CPU
+remaining-capacity report bridges are now source-authored; combined temporal
+capacity and real qualification remain open.
 
 ## Explicit project preflight composition
 

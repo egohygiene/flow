@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-decisions
 title: Flow Decisions
 kind: architecture-document
-version: 0.17.2
+version: 0.17.3
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-12
+updated: 2026-12-13
 governed_by:
   - architecture-decisions
 depends_on:
@@ -24,6 +24,15 @@ supersedes: []
 ---
 
 # Flow Decisions
+
+## Temporal project and CPU report continuation
+
+Proposed ADR-0020 now includes explicit matching v2 project/preset/selection
+transport for optional RIFE and distinct CPU retained-capacity reports over the
+existing runner. V1's no-interpolation contract remains. Combined temporal
+capacity cannot be inferred from spatial reports. The proposal remains
+unratified/null; neither source commits nor draft PRs establish acceptance.
+
 
 ## Purpose
 

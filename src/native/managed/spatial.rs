@@ -22,7 +22,7 @@ pub(crate) fn is_cpu(settings:&Value)->bool{
 /// Return every selected external locator for the existing overlap guards.
 /// Complete semantic ranges, exact model/scale/Python/layout and current bytes
 /// stay with the selected Aniflow provider. Nothing is defaulted or rewritten.
-pub(crate) fn protected(settings:&Value)->Result<Vec<PathBuf>,Error>{
+fn spatial_paths(settings:&Value)->Result<Vec<PathBuf>,Error>{
     let Some(backend)=settings.get("spatial_backend").filter(|v|!v.is_null())else{return Ok(vec![]);};
     let fields=backend.as_object().ok_or_else(||invalid("spatial_backend must be an object or null"))?;
     match fields.get("backend").and_then(Value::as_str){
@@ -65,6 +65,46 @@ pub(crate) fn protected(settings:&Value)->Result<Vec<PathBuf>,Error>{
         _=>Err(invalid("unknown explicit spatial backend; no fallback selected")),
     }
 }
+
+/// Finite structural transport only. RIFE host/device/model admission stays native.
+fn temporal_paths(settings:&Value)->Result<Vec<PathBuf>,Error>{
+    let Some(value)=settings.get("interpolation").filter(|v|!v.is_null())else{return Ok(vec![]);};
+    record(value,&["schema","tools","host","device_id","preset"],&["schema","tools","host"])?;
+    if value["schema"]!="aniflow.managed-rife/v1"{return Err(invalid("explicit managed RIFE family required"));}
+    let host=&value["host"];
+    let keys=["operating_system","architecture","total_memory_mib","available_memory_mib"];
+    record(host,&keys,&keys)?;
+    for field in ["operating_system","architecture"]{text(&host[field],128)?;}
+    if ["total_memory_mib","available_memory_mib"].iter().any(|field|!host[*field].is_u64()){
+        return Err(invalid("explicit RIFE memory declarations must be unsigned integers"));
+    }
+    if value.get("device_id").is_some_and(|v|!v.as_i64().is_some_and(|id|i32::try_from(id).is_ok())){
+        return Err(invalid("RIFE device declaration must fit an integer; complete bounds are native-owned"));
+    }
+    if let Some(preset)=value.get("preset"){text(preset,128)?;}
+    let tools=&value["tools"];
+    record(tools,&["cache_directory","offline","no_download","upscayl","rife"],&["cache_directory"])?;
+    let mut paths=vec![absolute_string(&tools["cache_directory"])?];
+    for field in ["offline","no_download"]{
+        if tools.get(field).is_some_and(|v|!v.is_boolean()){return Err(invalid("RIFE transport policy must be boolean"));}
+    }
+    for role in ["upscayl","rife"]{
+        if let Some(selected)=tools.get(role){
+            record(selected,&["executable","model_directory","model_param","model_weights","version","model"],&[])?;
+            for field in ["executable","model_directory","model_param","model_weights"]{
+                if let Some(path)=selected.get(field).filter(|v|!v.is_null()){paths.push(absolute_string(path)?);}
+            }
+            for field in ["version","model"]{
+                if let Some(text_value)=selected.get(field).filter(|v|!v.is_null()){text(text_value,128)?;}
+            }
+        }
+    }
+    Ok(paths)
+}
+pub(crate) fn protected(settings:&Value)->Result<Vec<PathBuf>,Error>{
+    let mut paths=spatial_paths(settings)?;paths.extend(temporal_paths(settings)?);Ok(paths)
+}
+
 #[cfg(test)]
 mod tests{
     use super::*;
@@ -97,4 +137,17 @@ mod tests{
         let mut v=local();v["spatial_backend"]["backend"]=json!("automatic");assert!(protected(&v).is_err());
         let mut v=local();v["spatial_backend"]["selection"]["runtime"]["sha256"]=json!("wrong");assert!(protected(&v).is_err());
     }
+    #[test]fn interpolation_is_explicit_closed_and_protected_without_any_file_observation(){
+        let mut v=local();v["interpolation"]=json!({"schema":"aniflow.managed-rife/v1",
+            "tools":{"cache_directory":"/temporal-cache","rife":{"executable":"/temporal/rife","model_param":"/temporal/model.param",
+                "model_weights":"/temporal/model.bin"}},"host":{"operating_system":"macos","architecture":"arm64",
+                "total_memory_mib":16384,"available_memory_mib":8192},"device_id":-1});
+        let paths=protected(&v).unwrap();assert_eq!(paths.len(),7);assert!(paths.contains(&PathBuf::from("/temporal/model.bin")));
+        let before=serde_json::to_vec(&v).unwrap();protected(&v).unwrap();assert_eq!(before,serde_json::to_vec(&v).unwrap());
+        for field in ["cache_directory"]{let mut changed=v.clone();changed["interpolation"]["tools"][field]=Value::Null;assert!(protected(&changed).is_err());}
+        let mut changed=v.clone();changed["interpolation"]["host"]["memory"]="invented".into();assert!(protected(&changed).is_err());
+        let mut changed=v.clone();changed["interpolation"]["tools"]["rife"]["model_weights"]="relative.bin".into();assert!(protected(&changed).is_err());
+        let mut changed=v;changed["interpolation"]["fallback"]=true.into();assert!(protected(&changed).is_err());
+    }
+
 }

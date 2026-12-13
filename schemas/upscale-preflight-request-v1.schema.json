@@ -15,7 +15,14 @@
       "const": "flow.upscale-preflight-request/v1"
     },
     "project": {
-      "$ref": "upscale-project-v1.schema.json"
+      "oneOf": [
+        {
+          "$ref": "upscale-project-v1.schema.json"
+        },
+        {
+          "$ref": "upscale-project-v2.schema.json"
+        }
+      ]
     },
     "output_directory": {
       "oneOf": [

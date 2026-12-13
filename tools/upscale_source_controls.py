@@ -242,6 +242,37 @@ def run(args):
     require(source.read_bytes() == original and not (root / "project").exists()
             and not (root / "missing-installation").exists() and not (root / "missing-source.mp4").exists(),
             "owner export mutated protected or unavailable selections")
+    # V2 authoring is pure, even when separate temporal tools/cache do not exist.
+    temporal = document(encode(authoring))
+    temporal["schema_version"] = "flow.upscale-project/v2"
+    temporal["aniflow_configuration"]["interpolation"] = {
+        "schema": "aniflow.managed-rife/v1",
+        "tools": {"cache_directory": str(root / "unavailable-rife-cache"),
+                  "rife": {"executable": str(root / "unavailable-rife-tool"),
+                           "model_directory": str(root / "unavailable-rife-models")}},
+        "host": {"operating_system": "macos", "architecture": "arm64",
+                 "total_memory_mib": 16384, "available_memory_mib": 8192},
+        "device_id": 0, "preset": "conservative"}
+    put(root / "temporal-v2.json", encode(temporal))
+    projected = session.invoke("temporal-owner-export", [flow, "upscale-owner-request",
+        "--project", root / "temporal-v2.json", "--output", root / "temporal-owner.json", "--format", "json"])["result"]
+    require(projected["provider_invoked"] is False and projected["approvals_generated"] is False,
+            "temporal authoring granted launch/approval")
+    require(document((root / "temporal-owner.json").read_bytes())["configuration"] == temporal["aniflow_configuration"],
+            "temporal authoring changed owner settings")
+    legacy_temporal = document(encode(temporal))
+    legacy_temporal["schema_version"] = "flow.upscale-project/v1"
+    put(root / "temporal-v1-refused.json", encode(legacy_temporal))
+    session.invoke("temporal-v1-refused", [flow, "upscale-owner-request", "--project",
+        root / "temporal-v1-refused.json", "--output", root / "forbidden-v1-owner.json", "--format", "json"], "refused")
+    protected_temporal = document(encode(temporal))
+    protected_temporal["workspace"] = native(root / "unavailable-rife-cache" / "run")
+    put(root / "temporal-overlap.json", encode(protected_temporal))
+    session.invoke("temporal-cache-overlap-refused", [flow, "upscale-owner-request", "--project",
+        root / "temporal-overlap.json", "--output", root / "forbidden-overlap-owner.json", "--format", "json"], "refused")
+    require(not (root / "unavailable-rife-cache").exists() and not (root / "unavailable-rife-tool").exists()
+            and not (root / "unavailable-rife-models").exists() and not (root / "forbidden-v1-owner.json").exists()
+            and not (root / "forbidden-overlap-owner.json").exists(), "pure temporal authoring wrote protected inputs")
     # Read-only preflight may execute only the selected owner/tool observations.
     # These shims refuse every media scan, so a refused partial packet is expected.
     session.invoke("preflight-missing-ack", [flow, "upscale-preflight", "--project", root / "project.json",

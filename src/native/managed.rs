@@ -120,13 +120,10 @@ fn owner_selection(request:&Request)->Result<bool,Error>{
     let download=match owner.get("allow_download"){None=>false,Some(v)=>v.as_bool().ok_or_else(||error(Code::InvalidInput,"explicit boolean acquisition selection required"))?};
     let mut protected=vec![absolute_string(&owner["configuration"]["tools"]["cache_directory"])?];
     protected.extend(spatial::protected(&owner["configuration"])?);
-    if let Some(rife)=owner["configuration"].get("interpolation").filter(|v|!v.is_null()) {
-        protected.push(absolute_string(&rife["tools"]["cache_directory"])?);
-    }
     for cache in protected {
         for reserved in [&request.workspace,&request.run_directory,&request.source,&request.owner_request] {
             let reserved=path(reserved)?;
-            if cache.starts_with(&reserved)||reserved.starts_with(&cache){return Err(error(Code::InvalidInput,"managed cache must be explicit and disjoint from source/control/output"));}
+            if cache.starts_with(&reserved)||reserved.starts_with(&cache){return Err(error(Code::InvalidInput,"managed inputs/cache must be explicit and disjoint from source/control/output"));}
         }
     }
     Ok(download)

@@ -1,3 +1,25 @@
+## CPU continuation handoff — December13,2026
+
+The [current source ledger](../171/CPU-CONTINUATION-20261213.md) supersedes dated
+draft navigation below. Concurrent integration has merged Aniflow332–343 and Flow176.
+Nine native checkpoints336–344 and this Flow continuation add CPU target/bypass,
+distinct CPU-to-RIFE/assembly, same-run CPU remaining capacity and inert package
+authoring. Native344 and this Flow continuation remain for review. The two merged
+legacy CPU-field fixture repairs are retained; merged source is unqualified.
+
+Flow v2 explicitly transports optional RIFE, protects all selected temporal
+locators and keeps v1 no-interpolation behavior. Plain CPU reports require exact
+CPU families. Combined temporal capacity is explicitly unavailable; it is not
+replaced by spatial-only estimates. No curated CPU bundle or actual qualification
+is asserted. Original P/A/B scope remains open; last census38 issues.
+
+All build/compiler/tests/fmt/lint/schema/native/media/model/host/CI/download/
+install/Homebrew/tag/release execution remains deferred. Final Flow88 fresh-clone
+full-suite/operator audit/testing/polish precedes coordinated real releases.
+
+The following dated handoffs are historical, including their draft status and
+unfinished-work statements as of the recorded dates.
+
 ## Managed CPU source handoff — December12,2026
 
 Aniflow327 →328 →329 →330 →331, then Flow175, are merged in verified order.
