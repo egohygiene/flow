@@ -1,7 +1,7 @@
 {
   "schema_version": "flow.provider-schema-snapshot/v1",
   "owner": "egohygiene/aniflow",
-  "source_revision": "b3e910c5a1d1fc01d35b888f554b15b869abc5aa",
+  "source_revision": "8d3ce6fb6dab17830056ea3646f88f8d4adbff71",
   "source_state": "draft_source_not_publication",
   "resources": [
     {

@@ -1,31 +1,19 @@
 # Aniflow schema resources for offline authoring
 
-These two exact resources come from the stacked Aniflow344 source draft,
-revision `b3e910c5a1d1fc01d35b888f554b15b869abc5aa`. snapshot.json records each actual Git blob.
-This is source alignment, not publication or executable qualification.
+These two exact owner resources are read from stacked Aniflow348 source at
+`8d3ce6fb6dab17830056ea3646f88f8d4adbff71`. snapshot.json records the actual Git blobs and original IDs.
+Register both local resources explicitly in a separately selected schema tool;
+never fetch schemas or policy implicitly. No schema engine ran in this push.
 
-Register both local resources under their original Aniflow $id in a separately
-selected schema tool; never implicitly fetch policy/schema from the network.
-The relative temporal-selection reference is preserved. Mandatory FFmpeg/
-ffprobe expected pins and explicit CPU backend/selection definitions are now
-inline in managed settings; no unregistered prerequisites schema is required.
-The temporal resource's remaining references are internal.
+Managed settings retain inline mandatory-tool pins and CPU definitions, plus
+the original relative temporal-selection reference. Source input schemas are
+unchanged by temporal resource accounting; their snapshot revision advances
+with the reviewed native source. Source snapshots are not published binaries,
+native/runtime/host qualification or an available curated CPU package.
 
-Flow preserves optional spatial_backend and tool_pins as exact opaque owner
-configuration and protects their selected locators. Omission/null keeps legacy
-Vulkan selection; CPU is explicit, never fallback. Local CPU selects full prefix,
-interpreter and checkpoint pins; managed CPU selects exact catalog/package pins.
-The snapshot supplies structural data, not a runtime/model validator.
-
-Aniflow owns complete configuration, model/native-scale, tool banner/filter,
-prefix/package/host/source/media admission, acquisition and exact native resume.
-Flow adds no sibling Rust imports, domain algorithm or validation engine.
-No curated CPU bundle, Homebrew/provider availability, schema-engine result,
-native inference/quality or green compatibility matrix is established.
-
-The owner snapshot now includes CPU target selection and optional RIFE. Flow's
-explicit project/preset/selection v2 carries interpolation; v1 continues to
-refuse it. RIFE host/device declarations do not prove GPU/RAM availability or
-combined capacity. The current owner explicitly refuses combined temporal
-fresh/remaining resource reports. Plain CPU remaining reports have distinct
-CPU family identities and never substitute NCNN estimates.
+Flow uses versioned structured CLI contracts and descriptor schema inventory to
+select complete temporal source/cache/remaining reports. It checks transport
+identities, exact source/probe/preparation/native/RIFE/cache/device bindings and
+no-authority effects. All media, source clock, memory/storage, native checkpoint
+and admission algorithms remain Aniflow-owned; no sibling Rust import or copied
+media engine is added. Old providers keep unavailable combined costs.

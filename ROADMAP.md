@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-roadmap
 title: Flow Roadmap
 kind: architecture-document
-version: 1.3.18
+version: 1.3.19
 status: draft
 owners:
   - egohygiene
@@ -23,37 +23,24 @@ supersedes: []
 
 # Flow Roadmap
 
-## Current source continuation horizon
-
-The [ten-checkpoint source ledger](docs/work/171/CPU-CONTINUATION-20261213.md)
-supersedes dated draft navigation. Review the package-authoring and Flow continuation drafts before
-continuing combined temporal capacity, raw-export admission and independent
-remaining owners. Original P/A/B obligations and final Flow88 test/audit/polish/
-coordinated release sequencing remain unchanged.
-
-
 ## Current capability horizon
 
-The earlier finishing/exact-tool/native-CPU checkpoints are merged. Explicit
-managed CPU source preparation and Flow configuration transport are integrated
-source, reusing native checkpoint/assembly owners. Current implementation
-navigation and retained obligations live in the
-[CPU continuation ledger](docs/work/171/CPU-CONTINUATION-20261213.md); detailed
-checkpoints remain there and in the live tracker. Aniflow332–343 and Flow176 are merged;
-dated draft/count records below are history.
+Aniflow344 then Flow177 are merged in reviewed order. The
+[temporal accounting ledger](docs/work/171/TEMPORAL-CAPACITY-20261213.md) records
+the new five-checkpoint source stack, retained scope and limited evidence.
+Detailed tasks stay in that ledger and Flow171; dated navigation below is history.
 
-The near-term outcome remains a reproducible original-preserving local video
-journey with independently useful providers and honest dependency/resource
-diagnostics. CPU target/bypass, CPU-to-RIFE and plain CPU remaining-resource
-composition are now authored source. Combined temporal capacity and raw external
-export admission remain unfinished. Actual complete runtime bundles, native
-ABI/license/performance/quality and intended-video acceptance are unproved.
+The near-term outcome remains an original-preserving local video journey with
+independently useful providers and explicit resource/dependency diagnostics.
+Complete spatial/RIFE/cache/derived-assembly and accepted-run logical capacity
+composition is now source-authored. Raw/foreign export admission and independent
+remaining owners still need implementation. A real curated CPU bundle and
+actual ABI/license/offline/performance/quality/intended-video evidence remain.
 
-Implementation is followed by the final fresh-clone full-suite/operator tests,
-deep audit/refactor/fixes and a new polish roadmap. Actual coordinated immutable
-releases, checksums, installation channels and measured compatibility follow
-those acceptance gates. No current source draft establishes a working published
-one-shot install or waives original production requirements.
+After implementation, retain the agreed fresh-clone full-suite/operator tests,
+deep audit/refactor/fixes and new polish roadmap in Flow88. Actual coordinated
+immutable releases, checksums, Homebrew/install channels and measured
+compatibility follow those acceptance gates.
 
 ## Current Flow171 P1–P4 source review
 

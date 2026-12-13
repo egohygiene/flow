@@ -147,3 +147,20 @@ native plan/run authority and final qualification remain separate.
 
 Snapshot source: Aniflow344 at b3e910c5a1d1fc01d35b888f554b15b869abc5aa, two original owner schema IDs.
 No compiler/schema/native/host/release evidence is established. Approval: null.
+
+## Complete temporal resource continuation — December13,2026
+
+Aniflow345–348 author shared native RIFE declarations, complete source/derived
+assembly costs, independent cache capacity and accepted spatial credit plus full
+future RIFE. Flow consumes these distinct report families only when the exact
+selected provider descriptor advertises them. Its fixed runner, private capture
+and current source/tool/probe/preparation/configuration bindings remain.
+
+Flow validates transport identities and no-authority effects. It checks the
+retained frozen RIFE subconfiguration for remaining reports. Actual native clock,
+memory/resource algorithms, component/accepted-checkpoint validation and all
+processing remain Aniflow-owned. No temporal checkpoint credit is invented.
+
+Older cohorts retain doctor/source observations and unavailable combined costs.
+Plain v1 and explicit temporal project v2 behavior remain; dependency/media
+approvals and final qualification are unchanged. Approval remains null.

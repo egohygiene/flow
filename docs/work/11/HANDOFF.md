@@ -1,3 +1,31 @@
+## Complete temporal accounting handoff — December13,2026
+
+Aniflow344 then Flow177 are merged with exact reviewed source trees checked.
+The [current ledger](../171/TEMPORAL-CAPACITY-20261213.md) supersedes dated
+draft/count navigation below. New stacked native345 →346 →347 →348 and a
+dependent Flow continuation remain drafts for sync.
+
+Native serial RIFE arithmetic, source/derived-assembly costs, independent
+spatial/temporal caches and accepted-run future allowances now compose through
+existing owners. Only exact accepted spatial units earn logical credit. Full
+future RIFE is charged, even when a child exists; no temporal checkpoint credit
+is invented. Actual child filesystem locations and frozen components are
+reobserved. Filesystem v2 supports16 roles; legacy v1 stays8.
+
+Flow consumes complete temporal reports only from matching pinned descriptors,
+with current source/tool/probe/preparation/native/RIFE/cache/device bindings.
+Older providers retain bounded source observations and unavailable combined
+costs. Readiness/processing/qualification remain false. Native algorithms,
+acquisition, actual clock/frame admission and resume remain Aniflow-owned.
+
+Raw/foreign MP4 admission, a real curated CPU bundle and independent roadmap
+owners remain. Last issue census38 tickets; original P/A/B scope stays open.
+All compiler/build/tests/fmt/lint/schema/native/media/model/host/CI/download/
+install/Homebrew/tag/release execution remains deferred. Final fresh-clone
+Flow88 test/audit/polish precedes actual coordinated releases.
+
+The following dated handoffs retain their historical status and evidence.
+
 ## CPU continuation handoff — December13,2026
 
 The [current source ledger](../171/CPU-CONTINUATION-20261213.md) supersedes dated

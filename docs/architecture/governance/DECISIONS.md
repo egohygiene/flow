@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-decisions
 title: Flow Decisions
 kind: architecture-document
-version: 0.17.3
+version: 0.17.4
 status: draft
 owners:
   - egohygiene
@@ -24,6 +24,11 @@ supersedes: []
 ---
 
 # Flow Decisions
+
+## Complete temporal resource continuation
+
+Proposed ADR0020 now covers consuming complete Aniflow temporal source/cache/remaining report families through the existing pinned runner, while retaining unavailable behavior for old providers. Exact configuration, independent cache/device and no-authority protocol boundaries remain. The proposal is unratified/null; source integration and authored controls are not executed native qualification.
+
 
 ## Temporal project and CPU report continuation
 

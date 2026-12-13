@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.58.6
+version: 0.58.7
 status: draft
 owners:
   - egohygiene
@@ -20,6 +20,11 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Complete temporal resource evidence
+
+Flow's preflight now consumes distinct complete temporal source/cache and retained-run reports only when the selected exact Aniflow descriptor advertises the corresponding contracts. The existing fixed runner and current provider/source/probe/preparation/configuration pins remain. Protocol checks bind spatial backend, independent RIFE device, source and derived cardinality/geometry, selected cache roots, no-authority effects and supported filesystem report families. Frozen temporal subconfiguration is checked against the retained native packet for resume. Domain memory/storage/clock and accepted-checkpoint algorithms remain Aniflow-owned. Older providers keep bounded doctor/source evidence and unavailable cost reporting. Logical declarations never become measured memory, reservations, processing approval or qualification.
+
 
 ## Explicit temporal project transport
 
@@ -62,8 +67,9 @@ tile identity. Target bypass additionally requires an observed already/above
 target decision and zero selected neural roles. Plain CPU retained-run review
 uses the distinct native CPU remaining/resource report families, same fixed CLI
 and current preparation/configuration binding. No NCNN credit is relabeled CPU.
-Combined RIFE capacity remains explicitly unavailable. No real curated CPU
-runtime bundle or green release-matrix row follows from source selection.
+Complete RIFE source/cache/remaining capacity is available in source behind
+matching pinned provider contracts. Older providers retain unavailable reports.
+No real curated CPU runtime bundle or green release-matrix row follows.
 
 
 ## Explicit project owner preflight
