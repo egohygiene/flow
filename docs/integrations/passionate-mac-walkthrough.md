@@ -259,7 +259,7 @@ retain their own native acceptance.
 ## Exact tool bindings and optional finishing
 
 After deliberately selecting the exact FFmpeg8.0.1 tools, Aniflow's
-[ffmpeg-bind source interface](https://github.com/egohygiene/aniflow/blob/e0f3019fa0994544e9d355b45426b4fc4ac17f2a/docs/ffmpeg-tool-binding.md)
+[ffmpeg-bind source interface](https://github.com/egohygiene/aniflow/blob/8d3ce6fb6dab17830056ea3646f88f8d4adbff71/docs/ffmpeg-tool-binding.md)
 prepares a fresh owner request with optional expected tool_pins. Preserve these
 pins in aniflow_configuration when authoring the Flow project/preset. Do not
 rewrite a retained receipt, request or approval after changing executable bytes;
@@ -273,7 +273,7 @@ Native doctor/admission remains Aniflow-owned.
 Reviewed PNG/caption/share and selected bundles are optional later finishing.
 Current accepted-export navigation can reuse a supported retained clean master.
 The separate
-[CPU native guide](https://github.com/egohygiene/aniflow/blob/e0f3019fa0994544e9d355b45426b4fc4ac17f2a/docs/cpu-upscale.md)
+[CPU native guide](https://github.com/egohygiene/aniflow/blob/8d3ce6fb6dab17830056ea3646f88f8d4adbff71/docs/cpu-upscale.md)
 describes exact runtime/checkpoint admission and the native chunk/assembly owner.
 The [managed CPU guide](managed-cpu-upscale.md) explains the explicit limited
 selector; it is not a generic backend plugin mechanism or an availability claim.

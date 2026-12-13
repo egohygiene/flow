@@ -27,7 +27,7 @@ For CPU, select backend cpu_realesrgan, tile_size and one selection object:
 
 Exact structures are in
 [the pinned owner snapshot](../../schemas/provider-snapshots/aniflow/managed-source-settings-v1.schema.json)
-and [native guide](https://github.com/egohygiene/aniflow/blob/e0f3019fa0994544e9d355b45426b4fc4ac17f2a/docs/managed-cpu-journey.md).
+and [native guide](https://github.com/egohygiene/aniflow/blob/8d3ce6fb6dab17830056ea3646f88f8d4adbff71/docs/managed-cpu-journey.md).
 All hashes must identify real reviewed bytes; no sample digest or download URL
 in these documents is an installable CPU runtime.
 

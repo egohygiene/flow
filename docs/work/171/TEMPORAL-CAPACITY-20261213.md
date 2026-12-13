@@ -24,8 +24,8 @@ their historical status; this ledger supersedes navigation, not original scope.
 | 1 | [Aniflow345](https://github.com/egohygiene/aniflow/pull/345) | Shared native RIFE PNG/stage/copy declarations | `2fd99fd83225c22bda174a5afe07b6636808d206` |
 | 2 | [Aniflow346](https://github.com/egohygiene/aniflow/pull/346) | Complete spatial/RIFE/derived-assembly source review | `d33f74dd772f3b6dd156b1416ebb78a6b0ca9257` |
 | 3 | [Aniflow347](https://github.com/egohygiene/aniflow/pull/347) | Independent managed caches + explicit16-role filesystem v2 | `d42a0d75799f499e35b5b6319b8ccf18f468827a` |
-| 4 | [Aniflow348](https://github.com/egohygiene/aniflow/pull/348) | Exact accepted spatial credit + full future RIFE remaining capacity | `e0f3019fa0994544e9d355b45426b4fc4ac17f2a` |
-| 5 | [Flow continuation branch](https://github.com/egohygiene/flow/tree/codex/171-complete-temporal-preflight-20261213) | Match complete native temporal source/cache/remaining contracts through the existing fixed preflight runner | self revision omitted; query live branch |
+| 4 | [Aniflow348](https://github.com/egohygiene/aniflow/pull/348) | Exact accepted spatial credit + full future RIFE remaining capacity | `8d3ce6fb6dab17830056ea3646f88f8d4adbff71` |
+| 5 | [Flow178](https://github.com/egohygiene/flow/pull/178) | Match complete native temporal source/cache/remaining contracts through the existing fixed preflight runner | self revision omitted; query live branch |
 
 Native345 →346 →347 →348 form a draft stack; the Flow draft follows their source
 contracts across the independent repository boundary. New drafts stay unmerged
