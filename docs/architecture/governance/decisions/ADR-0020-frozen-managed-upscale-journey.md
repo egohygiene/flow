@@ -126,3 +126,24 @@ conservative fresh demand without invoking the NCNN credit owner; exact native
 CPU resume remains separately authoritative. CPU target/RIFE/remaining-credit
 bridges remain retained. This remains proposed with null acceptance; no new
 executed qualification, readiness or release availability is inferred.
+
+## Explicit temporal and CPU capacity continuation — December13,2026
+
+A matching project/preset/selection v2 permits optional owner RIFE settings; v1
+continues to refuse interpolation. There is no automatic upgrade, owner merge,
+model substitution or fallback. The same closed transport guard protects all
+CPU and RIFE cache/executable/model locators in direct preparation and projects.
+
+Aniflow336–344 author target/bypass, distinct CPU-to-RIFE native observation and
+assembly, and same-run plain CPU remaining-capacity reporting. Flow checks exact
+CPU report family, selected backend/tile/null spatial GPU, current source/probe/
+preparation/configuration and no-authority effects through its existing runner.
+A source-bound target bypass has no neural roles. It does not mint CPU credit.
+
+Combined temporal fresh/remaining capacity is still unavailable. Flow keeps
+doctor/source evidence and reports the missing combined cost owner; it does not
+issue unsupported cost calls or label spatial-only estimates complete. Explicit
+native plan/run authority and final qualification remain separate.
+
+Snapshot source: Aniflow344 at b3e910c5a1d1fc01d35b888f554b15b869abc5aa, two original owner schema IDs.
+No compiler/schema/native/host/release evidence is established. Approval: null.

@@ -97,13 +97,21 @@ fn compatibility(value:&Value,source:&FilePin,probe:&Value)->Result<bool,Error>{
         _=>Err(refuse("source profile observation has no recognized bounded state")),
     }
 }
+fn cpu_storage_selection(storage:&Value,settings:&Value)->bool{
+    if storage["selected"]["backend"]=="cpu"{return true;}
+    let target=&storage["selected"]["target_geometry"];
+    storage["selected"]["backend"]=="target_bypass_no_neural_selection"
+        &&settings.get("upscale_target").is_some_and(|v|!v.is_null())
+        &&target["status"].as_str().is_some_and(|v|["already_target","above_target"].contains(&v))
+        &&target["output_scale"].is_null()&&storage["selected"]["roles"].as_array().is_some_and(Vec::is_empty)
+}
 fn spatial_matches(value:&Value,settings:&Value)->Result<(),Error>{
     let policy=&value["native_policy"];let storage=&value["inspection"]["storage"];
     if native::managed::spatial::is_cpu(settings){
         schema(&storage["operator"],"aniflow.cpu-operator-preflight-report/v1")?;
         let tile=settings["spatial_backend"].get("tile_size").and_then(Value::as_u64).unwrap_or(64);
         if policy["spatial_backend"]!="cpu_realesrgan"||!policy["selected_gpu_id"].is_null()
-            ||policy["selected_tile_size"]!=tile||storage["selected"]["backend"]!="cpu"{
+            ||policy["selected_tile_size"]!=tile||!cpu_storage_selection(storage,settings){
             return Err(refuse("resource owner result does not bind the explicit CPU backend/tile without a GPU"));
         }
     }else if !policy["spatial_backend"].is_null(){
@@ -137,12 +145,21 @@ fn resources(value:&Value,source:&FilePin,probe:&Value,compatible:&Value,setting
         .map(|rows|rows.iter().any(|row|row["planning_fits"]!=true)).unwrap_or(true);
     Ok(blocked||capacity_blocked)
 }
-fn remaining(value:&Value)->Result<bool,Error>{
-    schema(value,"aniflow.managed-resume-resource-review/v1")?;
+fn remaining(value:&Value,settings:&Value)->Result<bool,Error>{
+    let cpu=native::managed::spatial::is_cpu(settings);
+    schema(value,if cpu{"aniflow.managed-cpu-resume-resource-review/v1"}else{"aniflow.managed-resume-resource-review/v1"})?;
     for field in ["processing_authorized","output_reuse_authorized","cleanup_authority","native_qualified"]{false_field(value,field)?;}
-    Ok(value["capacity_comparison"]["filesystems"].as_array()
-        .ok_or_else(||refuse("remaining-capacity owner result missing"))?.iter().any(|row|row["planning_fits"]==false))
+    if cpu{
+        schema(&value["remaining"],"aniflow.cpu-storage-remaining-report/v1")?;
+        schema(&value["native_resources"],"aniflow.cpu-resource-report/v1")?;
+        for field in ["processing_authorized","native_qualified"]{false_field(&value["remaining"],field)?;}
+        false_field(&value["native_resources"],"native_qualified")?;
+    }
+    let rows=value["capacity_comparison"]["filesystems"].as_array()
+        .filter(|v|!v.is_empty()).ok_or_else(||refuse("remaining-capacity owner result missing"))?;
+    Ok(value["capacity_comparison"]["all_placements_observed"]!=true||rows.iter().any(|row|row["planning_fits"]!=true))
 }
+fn temporal_selected(settings:&Value)->bool{settings.get("interpolation").is_some_and(|v|!v.is_null())}
 fn remaining_ms(started:Instant,maximum:u64,token:&dyn CancellationSignal)->Result<u64,Error>{
     cancelled(token)?;
     maximum.checked_sub(u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX))
@@ -200,8 +217,10 @@ pub fn observe(request:&Request,token:&dyn CancellationSignal)->Result<Report,Er
         if required.iter().any(|name|!schemas.iter().any(|schema|schema["name"]==*name))
             ||(request.project.aniflow_configuration.get("upscale_target").is_some_and(|v|!v.is_null())
                 &&!schemas.iter().any(|schema|schema["name"]=="music-video-target-bypass-mode-v1"))
-            ||(resume_pin.is_some()&&!native::managed::spatial::is_cpu(&request.project.aniflow_configuration)
-                &&!schemas.iter().any(|schema|schema["name"]=="managed-resume-resource-review-v1")){
+            ||(resume_pin.is_some()&&!temporal_selected(&request.project.aniflow_configuration)
+                &&!schemas.iter().any(|schema|schema["name"]==if native::managed::spatial::is_cpu(&request.project.aniflow_configuration){
+                    "managed-cpu-resume-resource-review-v1"
+                }else{"managed-resume-resource-review-v1"})){
             return Err(error(Code::Unavailable,"selected provider lacks current preflight contracts; select a matching reviewed cohort"));
         }
         let tool_observation=invoke(native::preflight::Phase::Doctor)?;
@@ -232,25 +251,29 @@ pub fn observe(request:&Request,token:&dyn CancellationSignal)->Result<Report,Er
             let observed=invoke(native::preflight::Phase::Compatibility)?;media_inspected=true;
             notes(&mut findings,"compatibility",&observed.result["diagnostics"]);
             if compatibility(&observed.result,&selected.preview.source,&probe)?{
+                if temporal_selected(&request.project.aniflow_configuration){
+                    // Current owner refuses combined temporal capacity. Keep the source
+                    // observations, without issuing an unsupported or partial cost call.
+                    state="unavailable";
+                    if findings.len()<32{findings.push(Finding{phase:"resources".into(),severity:"warning".into(),
+                        detail:"Combined RIFE fresh/remaining capacity is not implemented by the selected source contract; no temporal costs or retained-byte credit are estimated.".into(),
+                        next_action:"Retain this evidence and complete native temporal resource composition before relying on combined capacity. Source planning and separate native admission remain independent.".into()});}
+                }else{
                 let capacity=invoke(native::preflight::Phase::Resources)?;
                 state=if resources(&capacity.result,&selected.preview.source,&probe,&observed.result,&request.project.aniflow_configuration)?{"blocked"}else{"pending_native_checks"};
                 notes(&mut findings,"resources",&capacity.result["native_policy"]["findings"]);
                 notes(&mut findings,"resources",&capacity.result["inspection"]["advice"]["findings"]);
                 target_geometry=target_summary(&capacity.result["inspection"]["storage"]["selected"]["target_geometry"])?;
                 resource=Some(capacity.envelope);
-                if resume_pin.is_some()&&native::managed::spatial::is_cpu(&request.project.aniflow_configuration){
-                    // No NCNN remaining-credit call or invented CPU accepted-byte credit.
-                    if findings.len()<32{findings.push(Finding{phase:"resources".into(),severity:"warning".into(),
-                        detail:"CPU retained-run remaining-resource bridge is not integrated; conservative fresh demand is shown without checkpoint credit.".into(),
-                        next_action:"Keep native CPU exact-chunk status/resume as owner; review conservative source/cache capacity and retained run bytes separately.".into()});}
-                }else if resume_pin.is_some(){
+                if resume_pin.is_some(){
                     let remaining=invoke(native::preflight::Phase::Remaining)?;
                     if remaining.result["preparation_receipt_sha256"]!=resume_pin.as_ref().map(|(_,sha)|sha.as_str()).unwrap_or("")
                         ||remaining.result["configuration_sha256"]!=request.resume.as_ref().expect("selected resume").plan.native.configuration.sha256{
                         return Err(refuse("remaining owner result does not bind the exact retained preparation/configuration"));
                     }
-                    if self::remaining(&remaining.result)?{state="blocked";}
+                    if self::remaining(&remaining.result,&request.project.aniflow_configuration)?{state="blocked";}
                     retained=Some(remaining.envelope);
+                }
                 }
             }else{state="blocked";}
             profile=Some(observed.envelope);
@@ -321,6 +344,30 @@ mod tests{
         assert!(spatial_matches(&altered,&settings).is_err());
         let mut altered=report.clone();altered["native_policy"]["selected_tile_size"]=json!(64);assert!(spatial_matches(&altered,&settings).is_err());
         assert!(spatial_matches(&report,&json!({})).is_err());
+    }
+
+    #[test]fn cpu_bypass_requires_observed_target_and_empty_neural_roles(){
+        let settings=json!({"spatial_backend":{"backend":"cpu_realesrgan"},"upscale_target":{"mode":"exact"}});
+        let storage=json!({"selected":{"backend":"target_bypass_no_neural_selection","roles":[],
+            "target_geometry":{"status":"already_target","output_scale":null}}});
+        assert!(cpu_storage_selection(&storage,&settings));
+        assert!(!cpu_storage_selection(&storage,&json!({"spatial_backend":{"backend":"cpu_realesrgan"}})));
+        let mut changed=storage.clone();changed["selected"]["target_geometry"]["status"]=json!("execute");assert!(!cpu_storage_selection(&changed,&settings));
+        let mut changed=storage.clone();changed["selected"]["target_geometry"]["output_scale"]=json!(2);assert!(!cpu_storage_selection(&changed,&settings));
+        let mut changed=storage;changed["selected"]["roles"]=json!([{"role":"runtime"}]);assert!(!cpu_storage_selection(&changed,&settings));
+    }
+    #[test]fn remaining_families_cannot_cross_backends_or_hide_missing_capacity(){
+        let settings=json!({"spatial_backend":{"backend":"cpu_realesrgan"}});
+        let mut report=json!({"schema":"aniflow.managed-cpu-resume-resource-review/v1",
+            "processing_authorized":false,"output_reuse_authorized":false,"cleanup_authority":false,"native_qualified":false,
+            "remaining":{"schema":"aniflow.cpu-storage-remaining-report/v1","processing_authorized":false,"native_qualified":false},
+            "native_resources":{"schema":"aniflow.cpu-resource-report/v1","native_qualified":false},
+            "capacity_comparison":{"all_placements_observed":true,"filesystems":[{"planning_fits":true}]}});
+        assert!(!remaining(&report,&settings).unwrap());assert!(remaining(&report,&json!({})).is_err());
+        report["capacity_comparison"]["all_placements_observed"]=json!(false);assert!(remaining(&report,&settings).unwrap());
+        report["remaining"]["schema"]=json!("aniflow.upscayl-storage-remaining-report/v1");assert!(remaining(&report,&settings).is_err());
+        assert!(!temporal_selected(&json!({})));assert!(!temporal_selected(&json!({"interpolation":null})));
+        assert!(temporal_selected(&json!({"interpolation":{"schema":"aniflow.managed-rife/v1"}})));
     }
 
 }

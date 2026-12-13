@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-roadmap
 title: Flow Roadmap
 kind: architecture-document
-version: 1.3.17
+version: 1.3.18
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-12
+updated: 2026-12-13
 governed_by:
   - architecture-roadmap
 depends_on:
@@ -23,18 +23,29 @@ supersedes: []
 
 # Flow Roadmap
 
+## Current source continuation horizon
+
+The [ten-checkpoint source ledger](docs/work/171/CPU-CONTINUATION-20261213.md)
+supersedes dated draft navigation. Review the package-authoring and Flow continuation drafts before
+continuing combined temporal capacity, raw-export admission and independent
+remaining owners. Original P/A/B obligations and final Flow88 test/audit/polish/
+coordinated release sequencing remain unchanged.
+
+
 ## Current capability horizon
 
 The earlier finishing/exact-tool/native-CPU checkpoints are merged. Explicit
-managed CPU source preparation and Flow configuration transport are now source
-drafts, reusing native checkpoint/assembly owners. Current implementation
+managed CPU source preparation and Flow configuration transport are integrated
+source, reusing native checkpoint/assembly owners. Current implementation
 navigation and retained obligations live in the
-[managed CPU ledger](docs/work/171/MANAGED-CPU-20261212.md); detailed checkpoints
-remain there and in the live tracker. Dated draft/count records below are history.
+[CPU continuation ledger](docs/work/171/CPU-CONTINUATION-20261213.md); detailed
+checkpoints remain there and in the live tracker. Aniflow332–343 and Flow176 are merged;
+dated draft/count records below are history.
 
 The near-term outcome remains a reproducible original-preserving local video
 journey with independently useful providers and honest dependency/resource
-diagnostics. CPU target/temporal/remaining-resource composition and raw external
+diagnostics. CPU target/bypass, CPU-to-RIFE and plain CPU remaining-resource
+composition are now authored source. Combined temporal capacity and raw external
 export admission remain unfinished. Actual complete runtime bundles, native
 ABI/license/performance/quality and intended-video acceptance are unproved.
 

@@ -4,12 +4,15 @@ This is draft source integration, not a qualified install. Review Aniflow
 [332](https://github.com/egohygiene/aniflow/pull/332) →
 [333](https://github.com/egohygiene/aniflow/pull/333) →
 [334](https://github.com/egohygiene/aniflow/pull/334) →
-[335](https://github.com/egohygiene/aniflow/pull/335), then the matching Flow draft.
-The [current ledger](../work/171/MANAGED-CPU-20261212.md) records retained work.
+[335](https://github.com/egohygiene/aniflow/pull/335), then336 through344.
+Aniflow332–343 and Flow176 are now merged by concurrent integration;344 and
+this Flow continuation remain source review candidates.
+The [current ledger](../work/171/CPU-CONTINUATION-20261213.md) records retained work.
 
 ## Selection and ownership
 
-Use the ordinary flow.upscale-project/v1 (or preset plus explicit selection).
+Use flow.upscale-project/v1 for spatial-only selection, or explicitly choose
+flow.upscale-project/v2 for optional RIFE. Preset/selection versions must match.
 Its aniflow_configuration remains the complete opaque
 aniflow.managed-music-video/v1 owner configuration. Omitted/null spatial_backend
 keeps existing Vulkan defaults. An explicit object with backend upscayl_vulkan
@@ -24,7 +27,7 @@ For CPU, select backend cpu_realesrgan, tile_size and one selection object:
 
 Exact structures are in
 [the pinned owner snapshot](../../schemas/provider-snapshots/aniflow/managed-source-settings-v1.schema.json)
-and [native guide](https://github.com/egohygiene/aniflow/blob/e67208c06e98779d0368c8bd906eb32003dcbc60/docs/managed-cpu-journey.md).
+and [native guide](https://github.com/egohygiene/aniflow/blob/b3e910c5a1d1fc01d35b888f554b15b869abc5aa/docs/managed-cpu-journey.md).
 All hashes must identify real reviewed bytes; no sample digest or download URL
 in these documents is an installable CPU runtime.
 
@@ -73,15 +76,28 @@ workspace and separately selected catalog/cache acquisition demand. The prefix
 stays external/read-only rather than being charged as a repeated chunk copy.
 CPU tensor/RSS/performance/ABI/creative quality remains unmeasured.
 
-For an optional CPU retained-run query, no NCNN remaining-credit command runs.
-The summary keeps conservative fresh demand, leaves remaining null and records
-the missing bridge. Native exact-chunk resume does not turn this declaration
-into credit or cleanup/reuse authority.
+For an optional plain CPU retained-run query, the existing remaining command
+selects the distinct CPU outer/remaining/native-resource report families from
+the frozen preparation. Only currently reusable same-run native CPU chunks
+receive a single logical future-copy deduction. Native resume independently
+revalidates and may require conservative fresh capacity; this report grants no
+reuse, reservation or cleanup authority.
 
-CPU target sizing, CPU-to-RIFE and CPU accepted-byte resource credit remain
-unfinished/refused, not inferred. Keep interpolation and upscale_target null;
-do not combine CPU with old Upscayl/RIFE/manual/GPU selectors. The native owner
-enforces all finite tile/chunk/work/output/free-space bounds.
+Explicit target policy executes only at the selected CPU model factor. An
+admitted already/above-target bypass avoids CPU lookup/acquisition and carries
+no selected neural roles. CPU-to-RIFE uses its own accepted CPU spatial binding
+and versioned original-clock-derived assembly carrier. RIFE device/host-memory
+settings are independent of spatial CPU settings and are not observed capacity.
+
+Combined RIFE fresh/remaining resource accounting remains unfinished. Flow
+preflight retains tool/source evidence, leaves both capacity reports null and
+returns unavailable for selected interpolation; no spatial-only estimate is
+presented as complete. Native plan/run admission and final actual testing remain
+separate. Do not keep conflicting Upscayl spatial/GPU settings when selecting CPU.
+
+The native read-only cpu-package-plan helper can author exact catalog pins from
+a supplied existing prefix/model layout and matching ZIP. It does not create
+that runtime, approve redistribution/ABI/relocation, install or publish it.
 
 All compiler/build/tests/fmt/lint/schema engines/native/media/model/CPU/GPU/Mac/
 host/CI/download/install/Homebrew/tag/release execution remains NOT RUN.

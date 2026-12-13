@@ -1,7 +1,7 @@
 # One explicit project preflight
 
 After building/retaining the exact reviewed Flow/Aniflow candidates, use the
-installed Flow with a filled flow.upscale-project/v1 configuration:
+installed Flow with a filled flow.upscale-project/v1 or explicit v2 configuration:
 
 ```sh
 flow upscale-preflight --project /absolute/private/passionate.json --output-directory /absolute/project/.cache/flow/passionate-preflight-001 --acknowledge-trusted-unconfined --format json
@@ -46,7 +46,7 @@ are not established by this adapter.
 
 ## Target and cache choices
 
-The Vulkan/NCNN source route's optional owner configuration upscale_target selects the existing native policy:
+Either explicit spatial route's optional owner configuration upscale_target selects the existing native policy:
 
 ```json
 {"schema":"aniflow.upscale-target-policy/v1","width":3840,"height":2160,"mode":"exact","force_reprocess":false}
@@ -71,12 +71,12 @@ flow upscale-preflight --project /absolute/private/passionate.json --output-dire
 
 Supply the real returned source-run locator and exact existing Flow upscale
 plan. Both flags are required together. The plan/provider/source/preparation/
-configuration must still match this exact project selection. For Vulkan/NCNN,
-Flow asks the existing native remaining owner for credit; it cannot mint
-accepted counts. CPU remaining-resource credit is not integrated: this explicit
-CPU query keeps conservative fresh demand, leaves remaining null and records a
-warning without calling the NCNN credit command. Native CPU exact-chunk
-status/resume remains separately authoritative.
+configuration must still match this exact project selection. Plain Vulkan/NCNN
+and CPU selections use the same fixed remaining CLI, with distinct exact report
+families. The CPU result cannot substitute NCNN native resources or remaining
+credit. Current native acceptance supplies counts; Flow cannot mint them.
+Native exact-chunk status/resume remains independently authoritative and may
+require conservative fresh allowance even when a logical deduction is reported.
 A bypass/never-started upscale has no existing child credit and refuses this
 optional query. Accepted-output device placement remains conditional even when
 role-root free space is sampled; actual resume revalidates independently.
@@ -98,7 +98,18 @@ catalog/cache acquisition demand stay Aniflow-owned; Flow does not treat the
 external Python prefix as a per-chunk copy. Current file bytes and declared
 budgets do not prove native inference, ABI, host, memory/performance or quality.
 
-CPU target sizing and CPU-to-RIFE remain refused. A real curated CPU archive
-has not been provided; selecting CPU alone cannot acquire a fabricated bundle.
-Preparation/download/media approvals and all final verification gates remain
-unchanged. No native/preflight or schema engine was run in this source push.
+CPU target sizing/bypass and distinct CPU-to-RIFE are now source-authored.
+Target execute must equal the explicitly selected native model scale; observed
+bypass needs no neural roles. Choose project/preset/selection v2 explicitly for
+RIFE; v1 continues to refuse interpolation. All selected RIFE cache/tool/model
+paths are protected independently of CPU. Spatial CPU does not qualify a RIFE GPU.
+
+Combined RIFE fresh/remaining capacity remains unavailable in the native owner.
+For that selection Flow retains doctor/source observations, adds an actionable
+finding and skips unsupported capacity calls. Resources and remaining stay null,
+state unavailable, and readiness/qualification remain false. No temporal cost is
+silently excluded from a supposedly complete report.
+
+A real curated CPU archive has not been provided; selecting CPU alone cannot
+acquire a fabricated bundle. Preparation/download/media approvals and all final
+verification gates remain unchanged. No native/preflight/schema engine ran.

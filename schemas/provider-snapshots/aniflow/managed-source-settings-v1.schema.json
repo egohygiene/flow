@@ -765,12 +765,6 @@
               4
             ]
           },
-          "interpolation": {
-            "type": "null"
-          },
-          "upscale_target": {
-            "type": "null"
-          },
           "upscayl_gpu_id": {
             "const": 0
           },
