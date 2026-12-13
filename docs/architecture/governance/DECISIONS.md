@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-decisions
 title: Flow Decisions
 kind: architecture-document
-version: 0.17.4
+version: 0.17.5
 status: draft
 owners:
   - egohygiene
@@ -24,6 +24,11 @@ supersedes: []
 ---
 
 # Flow Decisions
+
+## Imported-video adapter continuation
+
+The proposed native-cohort boundary in ADR0017 now includes one finite existing-video import translation through the ordinary pinned runner and separate exact approval. Native Aniflow acceptance and retained Flow evidence remain distinct from creative/native/host/release qualification. Existing proposed status is unchanged.
+
 
 ## Complete temporal resource continuation
 

@@ -70,3 +70,11 @@ native/media/model/provider/CLI/SDK/CI or publication ran during authoring. Nati
 release/installation/qualification work stays open under provider owners and
 Flow #51/#52/#53/#70/#71/#72. Flow #88 stays last and unchanged, with the known
 alignment cancellation/start-marker failure unresolved and its cause unproven.
+
+## Existing MP4 finishing
+
+The [source-video import route](existing-video-import.md) now uses the same exact
+native candidate plan/approval/run/status/resume path for one already-existing
+MP4. It retains the original and asks Aniflow to admit a new FFV1 RGB8 master
+before ordinary finishing, without extraction/upscaling/models. Source and schema
+snapshots are authored; actual native/Mac/media/install/release gates remain.

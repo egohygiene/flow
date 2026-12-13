@@ -47,3 +47,16 @@ explicit candidate selection and exact local-input composition. Native candidate
 approval acknowledges both unqualified artifacts and trusted-unconfined execution.
 It does not create a release qualification fact. Native operation state and CLI
 translation remain separate from older v1 Optiflow scope plans and graph state.
+
+## Existing-video import continuation
+
+One source-video-import-v1 route may translate an explicit native MP4 import
+request through the existing pinned candidate approval/runner/receipt owner.
+The exact native descriptor must advertise the copied owner request schema.
+Source/provider/tool identities, native intent/plan/status/completion and the
+new FFV1 imported-master role are checked; raw H264 is never relabeled a master.
+Flow status describes retained acceptance and current bytes, not a new native
+reprobe or imported-history claim. The matrix retains missing artifact and
+qualification evidence and unsupported Windows execution. This continuation
+adds no media algorithm, backend fallback, install, creative or publication
+authority. Proposed status remains unchanged; authored controls are NOT RUN.

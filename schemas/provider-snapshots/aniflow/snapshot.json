@@ -1,7 +1,7 @@
 {
   "schema_version": "flow.provider-schema-snapshot/v1",
   "owner": "egohygiene/aniflow",
-  "source_revision": "8d3ce6fb6dab17830056ea3646f88f8d4adbff71",
+  "source_revision": "7d801be717832d7e38032fe55f1b59c294114850",
   "source_state": "draft_source_not_publication",
   "resources": [
     {
@@ -17,6 +17,13 @@
       "source_path": "docs/contracts/temporal-inspection-v1.schema.json",
       "git_blob_sha": "772846b35e8dae5abb3004859b140f712dcd3525",
       "payload_family": "aniflow.temporal-inspection/v1"
+    },
+    {
+      "id": "https://github.com/egohygiene/aniflow/docs/contracts/source-video-import-request-v1.schema.json",
+      "path": "schemas/provider-snapshots/aniflow/source-video-import-request-v1.schema.json",
+      "source_path": "docs/contracts/source-video-import-request-v1.schema.json",
+      "git_blob_sha": "5b0d3421b038d0cf0bc5ea536adc4c0f29162aaa",
+      "payload_family": "aniflow.source-video-import-request/v1"
     }
   ],
   "scope": "offline schema registry resources; no sibling Rust or runtime validator dependency; Aniflow remains the complete domain/admission owner",
