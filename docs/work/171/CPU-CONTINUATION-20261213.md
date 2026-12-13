@@ -33,7 +33,7 @@ their draft/count navigation, not original scope or evidence.
 | 7 | [Aniflow342](https://github.com/egohygiene/aniflow/pull/342) | CPU accepted-chunk remaining-byte observation | merged source | `7492487a4621e130eaa1d79c17e465fe0dffb6bf` |
 | 8 | [Aniflow343](https://github.com/egohygiene/aniflow/pull/343) | Managed CPU remaining capacity through existing CLI | merged source | `8c3a77b64746ccf6e02d756322c0cd1f8ebebd9b` |
 | 9 | [Aniflow344](https://github.com/egohygiene/aniflow/pull/344) | Read-only full-prefix/ZIP package catalog authoring | draft source | `b3e910c5a1d1fc01d35b888f554b15b869abc5aa` |
-| 10 | [Flow continuation branch](https://github.com/egohygiene/flow/tree/codex/171-cpu-temporal-capacity-transport-20261213) | Explicit project v2 RIFE transport, protected locators, CPU bypass/remaining report binding, honest unavailable temporal capacity and exact owner schema snapshot | draft source | self revision omitted; query live branch |
+| 10 | [Flow177](https://github.com/egohygiene/flow/pull/177) | Explicit project v2 RIFE transport, protected locators, CPU bypass/remaining report binding, honest unavailable temporal capacity and exact owner schema snapshot | draft source | self revision omitted; query live branch |
 
 The earlier native332–335 package/source/preparation/operator foundations and
 Flow176 transport are integrated.336–343 have matching native ownership, no
