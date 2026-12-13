@@ -136,7 +136,19 @@
     "optiflow.video.flow_route.x86_64-apple-darwin",
     "optiflow.video.standalone_cli.x86_64-pc-windows-msvc",
     "optiflow.video.rust_library.x86_64-pc-windows-msvc",
-    "optiflow.video.flow_route.x86_64-pc-windows-msvc"
+    "optiflow.video.flow_route.x86_64-pc-windows-msvc",
+    "aniflow.source-video-import.flow_route.aarch64-apple-darwin",
+    "aniflow.source-video-import.standalone_cli.aarch64-apple-darwin",
+    "aniflow.source-video-import.rust_library.aarch64-apple-darwin",
+    "aniflow.source-video-import.flow_route.x86_64-unknown-linux-gnu",
+    "aniflow.source-video-import.standalone_cli.x86_64-unknown-linux-gnu",
+    "aniflow.source-video-import.rust_library.x86_64-unknown-linux-gnu",
+    "aniflow.source-video-import.flow_route.x86_64-apple-darwin",
+    "aniflow.source-video-import.standalone_cli.x86_64-apple-darwin",
+    "aniflow.source-video-import.rust_library.x86_64-apple-darwin",
+    "aniflow.source-video-import.flow_route.x86_64-pc-windows-msvc",
+    "aniflow.source-video-import.standalone_cli.x86_64-pc-windows-msvc",
+    "aniflow.source-video-import.rust_library.x86_64-pc-windows-msvc"
   ],
   "rows": [
     {
@@ -2570,6 +2582,305 @@
       "requirements": [],
       "owner_issue": "https://github.com/egohygiene/optiflow/issues/146",
       "next_action": "Inventory the exact profile options, contracts, platform requirements and immutable artifacts; execute positive native qualification when the deferral lifts."
+    },
+    {
+      "id": "aniflow.source-video-import.flow_route.x86_64-unknown-linux-gnu",
+      "tool": "aniflow",
+      "interface": "flow_route",
+      "target": "x86_64-unknown-linux-gnu",
+      "profile": "source-video-import-v1",
+      "input": "one explicit local H264 YUV420p8 limited BT709 MP4; optional exact 48k AAC stream1",
+      "output": "retained accepted FFV1 RGB8 imported master; source history unattested",
+      "effects": [
+        "read_originals",
+        "write_new_outputs",
+        "direct_provider",
+        "trusted_unconfined"
+      ],
+      "implementation": "implemented",
+      "artifact": null,
+      "contracts": [],
+      "requirements": [],
+      "owner_issue": "https://github.com/egohygiene/flow/issues/171",
+      "next_action": "Pin an independently built candidate and exact release descriptor/request schema; retain separate trusted-unconfined approval. Native/Mac/media/install/publication/release qualification remains deferred."
+    },
+    {
+      "id": "aniflow.source-video-import.flow_route.aarch64-apple-darwin",
+      "tool": "aniflow",
+      "interface": "flow_route",
+      "target": "aarch64-apple-darwin",
+      "profile": "source-video-import-v1",
+      "input": "one explicit local H264 YUV420p8 limited BT709 MP4; optional exact 48k AAC stream1",
+      "output": "retained accepted FFV1 RGB8 imported master; source history unattested",
+      "effects": [
+        "read_originals",
+        "write_new_outputs",
+        "direct_provider",
+        "trusted_unconfined"
+      ],
+      "implementation": "implemented",
+      "artifact": null,
+      "contracts": [],
+      "requirements": [],
+      "owner_issue": "https://github.com/egohygiene/flow/issues/171",
+      "next_action": "Pin an independently built candidate and exact release descriptor/request schema; retain separate trusted-unconfined approval. Native/Mac/media/install/publication/release qualification remains deferred."
+    },
+    {
+      "id": "aniflow.source-video-import.flow_route.x86_64-apple-darwin",
+      "tool": "aniflow",
+      "interface": "flow_route",
+      "target": "x86_64-apple-darwin",
+      "profile": "source-video-import-v1",
+      "input": "one explicit local H264 YUV420p8 limited BT709 MP4; optional exact 48k AAC stream1",
+      "output": "retained accepted FFV1 RGB8 imported master; source history unattested",
+      "effects": [
+        "read_originals",
+        "write_new_outputs",
+        "direct_provider",
+        "trusted_unconfined"
+      ],
+      "implementation": "implemented",
+      "artifact": null,
+      "contracts": [],
+      "requirements": [],
+      "owner_issue": "https://github.com/egohygiene/flow/issues/171",
+      "next_action": "Pin an independently built candidate and exact release descriptor/request schema; retain separate trusted-unconfined approval. Native/Mac/media/install/publication/release qualification remains deferred."
+    },
+    {
+      "id": "aniflow.source-video-import.standalone_cli.aarch64-apple-darwin",
+      "tool": "aniflow",
+      "interface": "standalone_cli",
+      "target": "aarch64-apple-darwin",
+      "profile": "source-video-import-v1",
+      "input": "one explicit local H264 YUV420p8 limited BT709 MP4; optional exact 48k AAC stream1",
+      "output": "retained accepted FFV1 RGB8 imported master; foreign history and baked marks unattested",
+      "effects": [
+        "read_originals",
+        "write_new_outputs"
+      ],
+      "implementation": "implemented",
+      "artifact": null,
+      "contracts": [],
+      "requirements": [
+        {
+          "id": "fixed-import-tools",
+          "kind": "native-tools",
+          "constraint": "exact declared FFmpeg/ffprobe8.0.1, finite H264/BT709/CFR/AAC profile and disjoint bounded storage",
+          "preparation": "supply real pinned native executables; actual native/host/media/installation qualification remains deferred"
+        }
+      ],
+      "owner_issue": "https://github.com/egohygiene/flow/issues/171",
+      "next_action": "Pin independently built candidate/contracts and execute final native/host/media/install/release qualification; implementation is source only."
+    },
+    {
+      "id": "aniflow.source-video-import.rust_library.aarch64-apple-darwin",
+      "tool": "aniflow",
+      "interface": "rust_library",
+      "target": "aarch64-apple-darwin",
+      "profile": "source-video-import-v1",
+      "input": "one explicit local H264 YUV420p8 limited BT709 MP4; optional exact 48k AAC stream1",
+      "output": "retained accepted FFV1 RGB8 imported master; foreign history and baked marks unattested",
+      "effects": [
+        "read_originals",
+        "write_new_outputs"
+      ],
+      "implementation": "implemented",
+      "artifact": null,
+      "contracts": [],
+      "requirements": [
+        {
+          "id": "fixed-import-tools",
+          "kind": "native-tools",
+          "constraint": "exact declared FFmpeg/ffprobe8.0.1, finite H264/BT709/CFR/AAC profile and disjoint bounded storage",
+          "preparation": "supply real pinned native executables; actual native/host/media/installation qualification remains deferred"
+        }
+      ],
+      "owner_issue": "https://github.com/egohygiene/flow/issues/171",
+      "next_action": "Pin independently built candidate/contracts and execute final native/host/media/install/release qualification; implementation is source only."
+    },
+    {
+      "id": "aniflow.source-video-import.standalone_cli.x86_64-unknown-linux-gnu",
+      "tool": "aniflow",
+      "interface": "standalone_cli",
+      "target": "x86_64-unknown-linux-gnu",
+      "profile": "source-video-import-v1",
+      "input": "one explicit local H264 YUV420p8 limited BT709 MP4; optional exact 48k AAC stream1",
+      "output": "retained accepted FFV1 RGB8 imported master; foreign history and baked marks unattested",
+      "effects": [
+        "read_originals",
+        "write_new_outputs"
+      ],
+      "implementation": "implemented",
+      "artifact": null,
+      "contracts": [],
+      "requirements": [
+        {
+          "id": "fixed-import-tools",
+          "kind": "native-tools",
+          "constraint": "exact declared FFmpeg/ffprobe8.0.1, finite H264/BT709/CFR/AAC profile and disjoint bounded storage",
+          "preparation": "supply real pinned native executables; actual native/host/media/installation qualification remains deferred"
+        }
+      ],
+      "owner_issue": "https://github.com/egohygiene/flow/issues/171",
+      "next_action": "Pin independently built candidate/contracts and execute final native/host/media/install/release qualification; implementation is source only."
+    },
+    {
+      "id": "aniflow.source-video-import.rust_library.x86_64-unknown-linux-gnu",
+      "tool": "aniflow",
+      "interface": "rust_library",
+      "target": "x86_64-unknown-linux-gnu",
+      "profile": "source-video-import-v1",
+      "input": "one explicit local H264 YUV420p8 limited BT709 MP4; optional exact 48k AAC stream1",
+      "output": "retained accepted FFV1 RGB8 imported master; foreign history and baked marks unattested",
+      "effects": [
+        "read_originals",
+        "write_new_outputs"
+      ],
+      "implementation": "implemented",
+      "artifact": null,
+      "contracts": [],
+      "requirements": [
+        {
+          "id": "fixed-import-tools",
+          "kind": "native-tools",
+          "constraint": "exact declared FFmpeg/ffprobe8.0.1, finite H264/BT709/CFR/AAC profile and disjoint bounded storage",
+          "preparation": "supply real pinned native executables; actual native/host/media/installation qualification remains deferred"
+        }
+      ],
+      "owner_issue": "https://github.com/egohygiene/flow/issues/171",
+      "next_action": "Pin independently built candidate/contracts and execute final native/host/media/install/release qualification; implementation is source only."
+    },
+    {
+      "id": "aniflow.source-video-import.standalone_cli.x86_64-apple-darwin",
+      "tool": "aniflow",
+      "interface": "standalone_cli",
+      "target": "x86_64-apple-darwin",
+      "profile": "source-video-import-v1",
+      "input": "one explicit local H264 YUV420p8 limited BT709 MP4; optional exact 48k AAC stream1",
+      "output": "retained accepted FFV1 RGB8 imported master; foreign history and baked marks unattested",
+      "effects": [
+        "read_originals",
+        "write_new_outputs"
+      ],
+      "implementation": "implemented",
+      "artifact": null,
+      "contracts": [],
+      "requirements": [
+        {
+          "id": "fixed-import-tools",
+          "kind": "native-tools",
+          "constraint": "exact declared FFmpeg/ffprobe8.0.1, finite H264/BT709/CFR/AAC profile and disjoint bounded storage",
+          "preparation": "supply real pinned native executables; actual native/host/media/installation qualification remains deferred"
+        }
+      ],
+      "owner_issue": "https://github.com/egohygiene/flow/issues/171",
+      "next_action": "Pin independently built candidate/contracts and execute final native/host/media/install/release qualification; implementation is source only."
+    },
+    {
+      "id": "aniflow.source-video-import.rust_library.x86_64-apple-darwin",
+      "tool": "aniflow",
+      "interface": "rust_library",
+      "target": "x86_64-apple-darwin",
+      "profile": "source-video-import-v1",
+      "input": "one explicit local H264 YUV420p8 limited BT709 MP4; optional exact 48k AAC stream1",
+      "output": "retained accepted FFV1 RGB8 imported master; foreign history and baked marks unattested",
+      "effects": [
+        "read_originals",
+        "write_new_outputs"
+      ],
+      "implementation": "implemented",
+      "artifact": null,
+      "contracts": [],
+      "requirements": [
+        {
+          "id": "fixed-import-tools",
+          "kind": "native-tools",
+          "constraint": "exact declared FFmpeg/ffprobe8.0.1, finite H264/BT709/CFR/AAC profile and disjoint bounded storage",
+          "preparation": "supply real pinned native executables; actual native/host/media/installation qualification remains deferred"
+        }
+      ],
+      "owner_issue": "https://github.com/egohygiene/flow/issues/171",
+      "next_action": "Pin independently built candidate/contracts and execute final native/host/media/install/release qualification; implementation is source only."
+    },
+    {
+      "id": "aniflow.source-video-import.flow_route.x86_64-pc-windows-msvc",
+      "tool": "aniflow",
+      "interface": "flow_route",
+      "target": "x86_64-pc-windows-msvc",
+      "profile": "source-video-import-v1",
+      "input": "one explicit local H264 YUV420p8 limited BT709 MP4; optional exact 48k AAC stream1",
+      "output": "retained accepted FFV1 RGB8 imported master; foreign history and baked marks unattested",
+      "effects": [
+        "read_originals",
+        "write_new_outputs",
+        "direct_provider",
+        "trusted_unconfined"
+      ],
+      "implementation": "unsupported",
+      "artifact": null,
+      "contracts": [],
+      "requirements": [
+        {
+          "id": "fixed-import-tools",
+          "kind": "native-tools",
+          "constraint": "exact declared FFmpeg/ffprobe8.0.1, finite H264/BT709/CFR/AAC profile and disjoint bounded storage",
+          "preparation": "supply real pinned native executables; actual native/host/media/installation qualification remains deferred"
+        }
+      ],
+      "owner_issue": "https://github.com/egohygiene/flow/issues/171",
+      "next_action": "Retain unsupported native Windows execution honestly; current provider/runtime is Unix-only."
+    },
+    {
+      "id": "aniflow.source-video-import.standalone_cli.x86_64-pc-windows-msvc",
+      "tool": "aniflow",
+      "interface": "standalone_cli",
+      "target": "x86_64-pc-windows-msvc",
+      "profile": "source-video-import-v1",
+      "input": "one explicit local H264 YUV420p8 limited BT709 MP4; optional exact 48k AAC stream1",
+      "output": "retained accepted FFV1 RGB8 imported master; foreign history and baked marks unattested",
+      "effects": [
+        "read_originals",
+        "write_new_outputs"
+      ],
+      "implementation": "unsupported",
+      "artifact": null,
+      "contracts": [],
+      "requirements": [
+        {
+          "id": "fixed-import-tools",
+          "kind": "native-tools",
+          "constraint": "exact declared FFmpeg/ffprobe8.0.1, finite H264/BT709/CFR/AAC profile and disjoint bounded storage",
+          "preparation": "supply real pinned native executables; actual native/host/media/installation qualification remains deferred"
+        }
+      ],
+      "owner_issue": "https://github.com/egohygiene/flow/issues/171",
+      "next_action": "Retain unsupported native Windows execution honestly; current provider/runtime is Unix-only."
+    },
+    {
+      "id": "aniflow.source-video-import.rust_library.x86_64-pc-windows-msvc",
+      "tool": "aniflow",
+      "interface": "rust_library",
+      "target": "x86_64-pc-windows-msvc",
+      "profile": "source-video-import-v1",
+      "input": "one explicit local H264 YUV420p8 limited BT709 MP4; optional exact 48k AAC stream1",
+      "output": "retained accepted FFV1 RGB8 imported master; foreign history and baked marks unattested",
+      "effects": [
+        "read_originals",
+        "write_new_outputs"
+      ],
+      "implementation": "unsupported",
+      "artifact": null,
+      "contracts": [],
+      "requirements": [
+        {
+          "id": "fixed-import-tools",
+          "kind": "native-tools",
+          "constraint": "exact declared FFmpeg/ffprobe8.0.1, finite H264/BT709/CFR/AAC profile and disjoint bounded storage",
+          "preparation": "supply real pinned native executables; actual native/host/media/installation qualification remains deferred"
+        }
+      ],
+      "owner_issue": "https://github.com/egohygiene/flow/issues/171",
+      "next_action": "Retain unsupported native Windows execution honestly; current provider/runtime is Unix-only."
     }
   ]
 }

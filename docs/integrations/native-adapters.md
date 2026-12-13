@@ -94,3 +94,15 @@ CLI/SDK or CI execution occurred. Actual published providers, clean installation
 positive native workflows and platform/dependency qualification remain under
 Aniflow #212 / Flow #51/#70/#71/#72. #88 remains last and unchanged; known alignment
 cancellation/start-marker failure is unresolved with cause unproven.
+
+## Existing-video import
+
+The source-video-import-v1 route is a finite translation over Aniflow's explicit
+native import owner, using the same independent provider/descriptor/cohort pins,
+separate exact trusted-unconfined approval, bounded runner, retained attempts and
+immutable receipt owner. See the [operator guide](../cli/existing-video-import.md).
+Native source/frame/color/clock/audio/metadata admission stays in Aniflow; raw H264
+cannot acquire the clean-master role through a Flow filename or copied JSON.
+Only the new accepted FFV1 artifact is projected. Foreign history and baked marks
+remain unattested. Current Flow status is retained evidence/current byte readback,
+not fresh native/creative/publication/release qualification.

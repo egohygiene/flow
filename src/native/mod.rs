@@ -2,6 +2,7 @@
 //! Source-candidate execution requires explicit trusted-unconfined approval and
 //! does not establish publication, qualification, creative review or provenance.
 mod aniflow;
+mod source_import;
 pub mod managed;
 pub(crate) mod preflight;
 mod audio_policy;
@@ -108,6 +109,10 @@ pub struct SourceRoute {
     pub state: &'static str,
 }
 pub const SOURCE_ROUTES: &[SourceRoute] = &[
+    SourceRoute {
+        tool:Tool::Aniflow,profile:source_import::PROFILE,contract:"aniflow.release-contract/v1",
+        maximum_inputs:1,state:"implemented_explicit_existing_video_import_requires_native_acceptance_and_review",
+    },
     SourceRoute {
         tool: Tool::Aniflow,
         profile: "gain-video-v1",
@@ -516,6 +521,9 @@ impl Plan {
         for source in &self.sources {
             source.current(self.request.limits.max_input_bytes, token)?;
         }
+        if self.row.tool==Tool::Aniflow&&self.row.profile==source_import::PROFILE {
+            source_import::validate_configuration(&self.request,token)?;
+        }
         for value in &self.request.tool_directories {
             directory(&path(value)?)?;
         }
@@ -612,6 +620,10 @@ pub fn prepare(request: &Request, token: &dyn CancellationSignal) -> Result<Plan
         }
         Tool::Aniflow if audio_processing::supports(&row.profile) => {
             audio_processing::validate_configuration(request, &row.profile)?
+        }
+        Tool::Aniflow if row.profile==source_import::PROFILE => {
+            source_import::validate_descriptor(&description)?;
+            source_import::validate_configuration(request,token)?
         }
         Tool::Aniflow => aniflow::validate_configuration(request)?,
         Tool::Renderflow => renderflow::validate_configuration(request)?,
@@ -1110,6 +1122,9 @@ fn run_authorized<T: Serialize>(
             Tool::Aniflow if audio_processing::supports(&plan.row.profile) => {
                 audio_processing::execute(&context, None)
             }
+            Tool::Aniflow if plan.row.profile==source_import::PROFILE => {
+                source_import::execute(&context,None)
+            }
             Tool::Aniflow => aniflow::execute(&context, None),
             Tool::Renderflow => renderflow::execute(&context, None),
             _ => Err(error(Code::Unavailable, "native route unavailable")),
@@ -1177,6 +1192,9 @@ fn current_status(
         }
         Tool::Aniflow if audio_processing::supports(&plan.row.profile) => {
             audio_processing::validate_retained(plan, &receipt, &domain)?
+        }
+        Tool::Aniflow if plan.row.profile==source_import::PROFILE => {
+            source_import::validate_retained(plan,&receipt,&domain)?
         }
         Tool::Aniflow => aniflow::validate_retained(plan, &receipt, &domain)?,
         Tool::Renderflow => renderflow::validate_retained(plan, &receipt, &domain)?,
@@ -1252,6 +1270,10 @@ pub fn observe_receipt(
         value.next_action =
             "start a fresh explicitly approved owner check for current audio delivery readiness"
                 .into();
+    }
+    if plan.row.profile==source_import::PROFILE {
+        value.domain_evidence="retained imported-master native acceptance/report and current source/tool/output bytes; no fresh native reprobe or foreign-history claim".into();
+        value.next_action="use the exact native import run with ordinary finishing-from-export; preserve original and perform separate final-file QC/creative/release review".into();
     }
     if audio_processing::supports(&plan.row.profile) {
         value.domain_evidence="retained processing/QC handoff and current selected source/output bytes; current QC owner was not rechecked".into();
@@ -1341,7 +1363,9 @@ pub fn artifact_inventory(
         .map_err(|_| error(Code::RecoveryRequired, "domain acceptance malformed"))?;
     let mut result = vec![];
     let mut ids = BTreeSet::new();
-    if domain["schema_version"] == "flow.aniflow-audio-processing-acceptance/v1" {
+    if domain["schema_version"] == "flow.aniflow-source-import-acceptance/v1" {
+        result=source_import::inventory(&receipt,&domain)?;
+    } else if domain["schema_version"] == "flow.aniflow-audio-processing-acceptance/v1" {
         result = audio_processing::inventory(&receipt, &domain)?;
     } else if domain["schema_version"] == "flow.aniflow-audio-policy-acceptance/v1" {
         if receipt.artifacts.len() != 1 {
@@ -1538,6 +1562,9 @@ fn resume_authorized(
         }
         Tool::Aniflow if audio_processing::supports(&plan.row.profile) => {
             audio_processing::execute(&context, Some(native_run))
+        }
+        Tool::Aniflow if plan.row.profile==source_import::PROFILE => {
+            source_import::execute(&context,Some(native_run))
         }
         Tool::Aniflow => aniflow::execute(&context, Some(native_run)),
         Tool::Renderflow => renderflow::execute(&context, Some(native_run)),

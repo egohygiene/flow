@@ -1,8 +1,8 @@
 # Aniflow schema resources for offline authoring
 
-These two exact owner resources are read from stacked Aniflow348 source at
-`8d3ce6fb6dab17830056ea3646f88f8d4adbff71`. snapshot.json records the actual Git blobs and original IDs.
-Register both local resources explicitly in a separately selected schema tool;
+These three exact owner resources are read from stacked Aniflow351 source at
+`eac394f5a4a6e2a0419338e509ac0c64a8117770`. snapshot.json records the actual Git blobs and original IDs.
+Register all selected local resources explicitly in a separately selected schema tool;
 never fetch schemas or policy implicitly. No schema engine ran in this push.
 
 Managed settings retain inline mandatory-tool pins and CPU definitions, plus
@@ -17,3 +17,10 @@ identities, exact source/probe/preparation/native/RIFE/cache/device bindings and
 no-authority effects. All media, source clock, memory/storage, native checkpoint
 and admission algorithms remain Aniflow-owned; no sibling Rust import or copied
 media engine is added. Old providers keep unavailable combined costs.
+
+The additive existing-video import request snapshot also supplies its owned tool
+defaults to the finite Flow adapter. Flow requires the independently selected
+Aniflow descriptor to advertise the exact snapshot SHA256 before execution.
+Explicit metadata/audio/source/provider/tool values remain exact; native media
+admission and all qualification remain Aniflow's responsibility. No schema
+engine or native process was run to author these resources.

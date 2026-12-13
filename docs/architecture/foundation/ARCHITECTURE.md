@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.58.7
+version: 0.58.8
 status: draft
 owners:
   - egohygiene
@@ -20,6 +20,11 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Existing video import adapter
+
+A fixed source-video-import-v1 native route forwards one explicit MP4 import request to an independently built and byte-pinned Aniflow candidate through the existing approval/runner/receipt owner. Flow checks the exact advertised request-schema snapshot, owner-supplied defaults, source/provider/tool pins, native plan/intent and current accepted imported-master projection. It neither extracts/upscales frames nor invents a clean role from a filename. The new FFV1 master may feed Aniflow's ordinary finishing-from-export path; foreign history, baked source marks and creative/proof/publication authority remain unattested. Read-only Flow status rechecks retained evidence/current bytes without claiming a fresh native reprobe. Matrix rows retain unsupported Unix-only Windows execution and all missing real artifact/qualification facts.
+
 
 ## Complete temporal resource evidence
 
