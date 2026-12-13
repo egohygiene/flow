@@ -1,15 +1,19 @@
 # Passionate upscale on a Mac: the review and execution journey
 
-The previous native323–326 and Flow174 checkpoints are merged. The
-[current source ledger](../work/171/FINISHING-TOOLS-CPU-20261212.md) records
-drafts327–331 and the matching Flow snapshot/tool-pin followup. Current compiler,
-tests, native Mac/GPU/FFmpeg/model/media and Homebrew execution remains **NOT RUN**.
+The previous native327–331 and Flow175 checkpoints are merged. The
+[current source ledger](../work/171/MANAGED-CPU-20261212.md) records
+drafts332–335 and the matching explicit Flow CPU handoff. Current compiler,
+tests, native Mac/CPU/GPU/FFmpeg/model/media and Homebrew execution remains **NOT RUN**.
 Review exact draft heads; source packets and formulas are not published,
 qualified one-shot installs. The dated ledgers retain historical source evidence.
 
 ## What this journey needs
 
-Plain upscaling selects a video and managed/manual Upscayl model. It does not
+Plain upscaling selects a video and an explicit spatial backend/model.
+Omitting spatial_backend retains managed/manual Upscayl Vulkan. The
+[explicit CPU route](managed-cpu-upscale.md) needs exact local prefix/checkpoint
+pins or a real reviewed pinned custom catalog/package; no curated CPU bundle
+is currently shipped. It does not
 need SRT, captions, fonts, a visible watermark, provenance, OTS or publishing
 metadata. Those remain separate later production choices. Flow owns selection,
 receipts and explicit approvals; Aniflow owns source/timing/audio, model/tool
@@ -27,7 +31,10 @@ macOS14+ on Apple Silicon or macOS13+ on Intel. Actual OS/GPU/runtime, Gatekeepe
 codec/model and storage behavior remain unqualified until the native pass.
 The managed source profile defaults to GPU0/tile32. Optional upscayl_gpu_id
 and upscayl_tile_size select explicit native settings; they do not prove the
-GPU/runtime is usable. An independent native CPU source profile now exists, but this managed Flow journey does not select or provision it. There is no automatic CPU fallback.
+GPU/runtime is usable. Explicit CPU selection now passes through Flow's same
+preparation/source journey; it does not require or select an Upscayl GPU.
+Aniflow owns full CPU prefix/interpreter/checkpoint/native-scale admission.
+There is no automatic CPU fallback.
 Keep RIFE/interpolation null for this first upscale.
 
 ## Later source-contract check
@@ -226,7 +233,7 @@ qualification or permission to process the original. No probe was run here.
 
 Keep the same selected owner settings in the Flow project and preparation.
 Flags used to experiment cannot rewrite a retained packet or approval.
-Actual pinned build/Mac/GPU/full-video/storage/recovery acceptance, managed CPU selection/provisioning, CPU-to-RIFE and source conversion work and all retained production scope remain in
+Actual pinned build/Mac/CPU/GPU/full-video/storage/recovery acceptance, a curated CPU runtime bundle, CPU target/RIFE/remaining-credit bridges, source conversion and all retained production scope remain in
 [Flow171](https://github.com/egohygiene/flow/issues/171). Final fresh-clone
 testing/audit and coordinated release owners remain Flow88 and Aniflow302.
 
@@ -247,7 +254,7 @@ retain their own native acceptance.
 ## Exact tool bindings and optional finishing
 
 After deliberately selecting the exact FFmpeg8.0.1 tools, Aniflow's
-[ffmpeg-bind source interface](https://github.com/egohygiene/aniflow/blob/6e0bbe3947db9f52ef218b55d3d94f12270f1959/docs/ffmpeg-tool-binding.md)
+[ffmpeg-bind source interface](https://github.com/egohygiene/aniflow/blob/e67208c06e98779d0368c8bd906eb32003dcbc60/docs/ffmpeg-tool-binding.md)
 prepares a fresh owner request with optional expected tool_pins. Preserve these
 pins in aniflow_configuration when authoring the Flow project/preset. Do not
 rewrite a retained receipt, request or approval after changing executable bytes;
@@ -261,6 +268,7 @@ Native doctor/admission remains Aniflow-owned.
 Reviewed PNG/caption/share and selected bundles are optional later finishing.
 Current accepted-export navigation can reuse a supported retained clean master.
 The separate
-[CPU native guide](https://github.com/egohygiene/aniflow/blob/6e0bbe3947db9f52ef218b55d3d94f12270f1959/docs/cpu-upscale.md)
-describes its manual runtime/checkpoint setup and current native-only scope.
-Neither feature turns this managed project into a generic backend selector.
+[CPU native guide](https://github.com/egohygiene/aniflow/blob/e67208c06e98779d0368c8bd906eb32003dcbc60/docs/cpu-upscale.md)
+describes exact runtime/checkpoint admission and the native chunk/assembly owner.
+The [managed CPU guide](managed-cpu-upscale.md) explains the explicit limited
+selector; it is not a generic backend plugin mechanism or an availability claim.

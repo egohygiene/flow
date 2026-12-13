@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: Aniflow Architecture
 kind: architecture-document
-version: 0.1.6
+version: 0.1.7
 status: draft
 owners:
   - egohygiene
@@ -28,8 +28,14 @@ Flow carries optional expected FFmpeg/ffprobe pins without rewriting owner
 settings. Current file-byte readiness can refuse mismatches; Aniflow retains
 exact banner, complete configuration/filter/model/runtime/media admission.
 Source snapshot alignment is independent of published provider availability.
-The native CPU spatial and finishing source profiles are not implied managed
-Flow capabilities; their separate owner/runtime/review boundaries remain visible.
+Flow can also transport an explicit CPU spatial_backend: exact local full-prefix/
+interpreter/checkpoint pins or exact pinned-catalog/package selection. The same
+closed locator adapter serves project authoring and direct managed preparation,
+preserving source/configuration identity and protecting CPU external inputs.
+Aniflow owns all model/native-scale/runtime/package/host/admission/acquisition
+and ordinary native recipe/checkpoint/assembly behavior. No curated CPU archive,
+native compatibility, creative acceptance or publication follows from this
+source transport. CPU target/RIFE/remaining-credit bridges remain retained.
 
 ## Explicit project preflight composition
 
@@ -45,8 +51,8 @@ credit. Source success does not become native/media approval or qualification.
 
 Flow can author a private native preparation request without an installed suite.
 Only the selected project is read. Aniflow retains all source, tool, model,
-GPU and native resource admission. The request is not a preparation receipt,
-CPU capability or media approval. Explicit GPU/tile/source-pixel settings pass
+backend and native resource admission. The request is not a preparation receipt,
+qualified CPU capability or media approval. Explicit GPU/tile/source-pixel settings pass
 through to that owner; default declaration values do not prove usability.
 
 ## Managed preparation handoff

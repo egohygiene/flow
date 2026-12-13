@@ -1,6 +1,7 @@
 //! Separate preparation effects and exact owner readback before ordinary native planning.
 //! This adapter never upgrades a source candidate into a qualified release.
 use super::*;
+pub(crate) mod spatial;
 pub const REQUEST_SCHEMA:&str="flow.managed-source-preparation-request/v1";
 pub const PLAN_SCHEMA:&str="flow.managed-source-preparation-plan/v1";
 pub const PROFILE:&str="managed-source-preparation-v1";
@@ -118,6 +119,7 @@ fn owner_selection(request:&Request)->Result<bool,Error>{
     }
     let download=match owner.get("allow_download"){None=>false,Some(v)=>v.as_bool().ok_or_else(||error(Code::InvalidInput,"explicit boolean acquisition selection required"))?};
     let mut protected=vec![absolute_string(&owner["configuration"]["tools"]["cache_directory"])?];
+    protected.extend(spatial::protected(&owner["configuration"])?);
     if let Some(rife)=owner["configuration"].get("interpolation").filter(|v|!v.is_null()) {
         protected.push(absolute_string(&rife["tools"]["cache_directory"])?);
     }

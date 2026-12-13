@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-decisions
 title: Flow Decisions
 kind: architecture-document
-version: 0.17.1
+version: 0.17.2
 status: draft
 owners:
   - egohygiene
@@ -129,6 +129,9 @@ original records and the accepted/superseded status of earlier ADRs are retained
 ## Expected mandatory-tool transport
 
 Proposed ADR-0020 now records optional expected pin transport, protected locators
-and current file identity readiness. Native domain/banner/filter admission and
-independent CPU setup stay Aniflow-owned. The proposal remains unratified/null;
-source snapshot alignment is not executed native or release qualification.
+and current file identity readiness, plus explicit CPU local/managed locator
+transport through the same preparation/source owners. Native domain/banner/
+filter/model/prefix/host admission, acquisition and exact resume stay
+Aniflow-owned. CPU reports cannot fabricate a GPU or NCNN remaining credit.
+The proposal remains unratified/null; source snapshot alignment is not executed
+native/schema-engine qualification or release availability.

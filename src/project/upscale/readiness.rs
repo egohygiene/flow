@@ -28,7 +28,7 @@ fn resource_checks(project:&Project)->Vec<Check>{
         check("spatial_scale","pending_execution",
             "Explicit target policy selected; Aniflow owns oriented dimensions/exact-or-minimum/integer scale or source-bound bypass. Current source geometry is unobserved; no neural asset/device need is inferred.",None)
     }else{check("spatial_scale","pending_execution",&format!(
-        "selected {scale}x width and height ({}x pixels); source dimensions, complete native admission and GPU support remain unobserved; select output_scale=2 explicitly for 2x dimensions",scale*scale),None)}];
+        "selected {scale}x width and height ({}x pixels); source dimensions, complete native admission and selected backend support remain unobserved; select output_scale=2 explicitly for 2x dimensions",scale*scale),None)}];
     match selected_limit(value,"maximum_video_output_bytes",536_870_912,false) {
         Some(limit)=>checks.push(check("video_output_limit","pending_execution",&format!(
             "selected per-generated-video cap {limit} bytes; a lossless master may exceed it. Flow separately limits each output to {} bytes and selected outputs together to {} bytes. Review both policies using Aniflow source/storage inspection; actual encoded sizes are unknown",
@@ -51,19 +51,25 @@ fn resource_checks(project:&Project)->Vec<Check>{
         selected_limit(value,field,default,zero_allowed).map(|number|format!("{field}={number}"))).collect();
     checks.push(match selected {
         Some(selected)=>check("frame_and_workspace_limits","pending_execution",&format!(
-            "{}. These are policies, not observed sizes/free space or reservations. Complete owner bounds, native frame/codec/GPU admission and independent cache/retry occupancy still require Aniflow.",
+            "{}. These are policies, not observed sizes/free space or reservations. Complete owner bounds, native frame/codec/backend admission and independent cache/retry occupancy still require Aniflow.",
             selected.join("; ")),None),
         None=>check("frame_and_workspace_limits","blocked",
             "source/frame/pixel/count/work limits must be unsigned integers, positive except minimum_free_bytes; complete finite bounds remain Aniflow-owned",None),
     });
-    let gpu=selected_limit(value,"upscayl_gpu_id",0,true).filter(|v|*v<=255);
-    let tile=selected_limit(value,"upscayl_tile_size",32,false).filter(|v|(32..=4096).contains(v));
-    checks.push(match (gpu,tile) {
-        (Some(gpu),Some(tile))=>check("spatial_device","pending_execution",&format!(
-            "selected Upscayl GPU {gpu}, tile {tile}; these select the native argv, not proven Vulkan usability. Review Aniflow gpu-probe --plan, then explicitly run the tiny probe using the exact prepared configuration. No automatic CPU fallback"),None),
-        _=>check("spatial_device","blocked",
-            "upscayl_gpu_id must be an unsigned integer0..255 and upscayl_tile_size32..4096; complete model/runtime admission remains Aniflow-owned",None),
-    });
+    if native::managed::spatial::is_cpu(value){
+        let tile=value["spatial_backend"].get("tile_size").and_then(Value::as_u64).unwrap_or(64);
+        checks.push(check("spatial_device","pending_execution",&format!(
+            "Explicit CPU/FP32 backend, tile {tile}; GPU is not selected. Aniflow owns full prefix/interpreter/checkpoint/model-scale admission and actual inference; RSS, speed and visual quality remain unmeasured"),None));
+    }else{
+        let gpu=selected_limit(value,"upscayl_gpu_id",0,true).filter(|v|*v<=255);
+        let tile=selected_limit(value,"upscayl_tile_size",32,false).filter(|v|(32..=4096).contains(v));
+        checks.push(match (gpu,tile) {
+            (Some(gpu),Some(tile))=>check("spatial_device","pending_execution",&format!(
+                "selected Upscayl GPU {gpu}, tile {tile}; these select the native argv, not proven Vulkan usability. Review Aniflow gpu-probe --plan, then explicitly run the tiny probe using the exact prepared configuration. No automatic CPU fallback"),None),
+            _=>check("spatial_device","blocked",
+                "upscayl_gpu_id must be an unsigned integer0..255 and upscayl_tile_size32..4096; complete model/runtime admission remains Aniflow-owned",None),
+        });
+    }
     checks
 }
 
@@ -110,7 +116,11 @@ pub fn observe(project:&Project,token:&dyn CancellationSignal)->Result<Report,Er
         if project.allow_download&&!offline{"explicit preparation may acquire only selected pinned assets after exact approval; no acquisition has occurred"}
         else{"transport is not permitted by this selection; complete exact managed/manual assets must already be available"},None));
     checks.push(check("native_runtime","pending_execution",
-        "When neural work is selected, curated Upscayl Mac objectives are arm64 macOS14+, Intel macOS13+; Vulkan/MoltenVK, GPU/tile and workload require native qualification. An observed target bypass needs no spatial GPU. A separate native CPU source profile now exists, but managed/Flow CPU selection is not integrated",None));
+        if native::managed::spatial::is_cpu(&project.aniflow_configuration){
+            "Explicit CPU needs an exact sealed full CPython prefix and official licensed checkpoint, locally pinned or selected from a real pinned custom catalog. No curated CPU bundle is shipped. Current bytes, relocation/ABI/dependencies, native inference and quality remain Aniflow-owned; CPU target/RIFE/remaining-credit bridges are not integrated"
+        }else{
+            "When neural work is selected, curated Upscayl Mac objectives are arm64 macOS14+, Intel macOS13+; Vulkan/MoltenVK, GPU/tile and workload require native qualification. An observed target bypass needs no spatial GPU. Explicit CPU selection is separate and never an automatic fallback"
+        },None));
     checks.push(check("media_and_storage","pending_execution",
         "Aniflow owns stream selection, decoded timing/audio, geometry, working-byte/free-space admission and output bounds; declarations are not available disk/RAM or a reservation",None));
     checks.push(check("owner_settings","pending_execution",
@@ -197,4 +207,18 @@ mod resource_policy_tests {
         settings.as_object_mut().unwrap().remove("tool_pins");
         assert_eq!(expected_tool_mismatch(&settings,"ffmpeg",&"a".repeat(64)),None);
     }
+
+    #[test]fn cpu_diagnostics_do_not_invent_a_gpu_or_native_readiness(){
+        let mut selected=project();
+        selected.aniflow_configuration["spatial_backend"]=json!({"backend":"cpu_realesrgan","tile_size":64,
+            "selection":{"source":"managed","catalog":"/catalog/cpu.json","catalog_sha256":"a".repeat(64),
+                "package_id":"selected","package_sha256":"b".repeat(64),"model":"realesrgan_x2plus"}});
+        selected.aniflow_configuration["output_scale"]=json!(2);
+        let rows=resource_checks(&selected);
+        let device=rows.iter().find(|row|row.id=="spatial_device").unwrap();
+        assert_eq!(device.state,"pending_execution");assert!(device.file.is_none());
+        assert!(device.detail.contains("CPU/FP32"));assert!(device.detail.contains("GPU is not selected"));
+        assert!(!device.detail.contains("Upscayl GPU"));
+    }
+
 }

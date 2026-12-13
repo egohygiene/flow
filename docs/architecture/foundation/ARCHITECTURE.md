@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.58.4
+version: 0.58.5
 status: draft
 owners:
   - egohygiene
@@ -31,9 +31,19 @@ library/filter, model, source and native admission. Omitting pins preserves the
 legacy declaration; their presence grants no launch, acquisition or approval.
 
 Portable owner schemas are pinned source snapshots, not released providers.
-Aniflow's independent CPU/finishing surfaces do not automatically expand Flow's
-managed source selector or imply native/platform availability. Domain algorithms,
-CPU runtime acquisition and creative/native acceptance stay with their owners.
+Explicit spatial_backend now carries either existing Vulkan selection or CPU
+local-prefix/checkpoint pins or exact managed catalog/package pins. Shared native
+transport guards protect every CPU locator in both direct managed preparation
+and project authoring. Complete model/native-scale/prefix/host admission,
+acquisition, exact native checkpoint recovery and assembly stay Aniflow-owned.
+No automatic fallback or sibling crate/algorithm dependency is introduced.
+
+CPU readiness remains pending; it does not invent a GPU or infer host/quality
+acceptance. Explicit resource preflight checks the CPU schema/backend/null-GPU/
+tile identity. Its conservative fresh demand does not call the NCNN retained-run
+credit adapter for CPU. Current native CPU per-chunk resume remains independent.
+CPU target/RIFE/remaining-credit bridges and a real curated CPU runtime bundle
+remain retained work. No source selection turns a release matrix row green.
 
 
 ## Explicit project owner preflight

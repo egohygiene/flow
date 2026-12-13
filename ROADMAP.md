@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-roadmap
 title: Flow Roadmap
 kind: architecture-document
-version: 1.3.16
+version: 1.3.17
 status: draft
 owners:
   - egohygiene
@@ -23,21 +23,26 @@ supersedes: []
 
 # Flow Roadmap
 
-## Current finishing, exact-tool and CPU continuation
+## Current capability horizon
 
-Aniflow323–326 and Flow174 are merged in verified order. Current source drafts
-are Aniflow327 →328 →329 →330 →331 followed by Flow's matching tool-pin/schema
-handoff. The [current ledger](docs/work/171/FINISHING-TOOLS-CPU-20261212.md)
-records exact heads,38 open issue tickets, source boundaries and remaining work.
-Dated draft/count snapshots below are historical navigation.
+The earlier finishing/exact-tool/native-CPU checkpoints are merged. Explicit
+managed CPU source preparation and Flow configuration transport are now source
+drafts, reusing native checkpoint/assembly owners. Current implementation
+navigation and retained obligations live in the
+[managed CPU ledger](docs/work/171/MANAGED-CPU-20261212.md); detailed checkpoints
+remain there and in the live tracker. Dated draft/count records below are history.
 
-The native CPU profile is explicit and local; managed/Flow CPU provisioning/
-selection and CPU-to-RIFE remain retained. Accepted-export finishing requires a
-supported owner chain with a clean master; raw/foreign import is not implied.
-All builds/tests/schema/native/Mac/model/media/install/release execution remains
-NOT RUN. Flow171 P/A/B scope is unchanged. Flow88's final fresh-clone operator
-testing/audit/refactor/fix/polish remains after implementation, then coordinated
-actual releases and verified availability.
+The near-term outcome remains a reproducible original-preserving local video
+journey with independently useful providers and honest dependency/resource
+diagnostics. CPU target/temporal/remaining-resource composition and raw external
+export admission remain unfinished. Actual complete runtime bundles, native
+ABI/license/performance/quality and intended-video acceptance are unproved.
+
+Implementation is followed by the final fresh-clone full-suite/operator tests,
+deep audit/refactor/fixes and a new polish roadmap. Actual coordinated immutable
+releases, checksums, installation channels and measured compatibility follow
+those acceptance gates. No current source draft establishes a working published
+one-shot install or waives original production requirements.
 
 ## Current Flow171 P1–P4 source review
 

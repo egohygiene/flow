@@ -1,25 +1,24 @@
 # Aniflow schema resources for offline authoring
 
-These two exact resources come from the current Aniflow331 source draft,
-revision `6e0bbe3947db9f52ef218b55d3d94f12270f1959`. snapshot.json records each actual Git blob identity.
-The original Aniflow $id and relative temporal-selection reference are preserved.
+These two exact resources come from the Aniflow335 source draft,
+revision `e67208c06e98779d0368c8bd906eb32003dcbc60`. snapshot.json records each actual Git blob.
+This is source alignment, not publication or executable qualification.
 
-Register both local resources under their original $id in any separately
-selected schema tool. Never implicitly fetch policy/schema resources from a
-network. The first references the second's selection definition; the latter's
-remaining references are internal.
+Register both local resources under their original Aniflow $id in a separately
+selected schema tool; never implicitly fetch policy/schema from the network.
+The relative temporal-selection reference is preserved. Mandatory FFmpeg/
+ffprobe expected pins and explicit CPU backend/selection definitions are now
+inline in managed settings; no unregistered prerequisites schema is required.
+The temporal resource's remaining references are internal.
 
-This is portable source-contract data. Aniflow remains the complete domain,
-configuration, tool/model/runtime and source/media admission owner. No sibling
-Rust imports, copied algorithms or independent validation engine are added.
-No schema engine/native/build check was run or publication established.
+Flow preserves optional spatial_backend and tool_pins as exact opaque owner
+configuration and protects their selected locators. Omission/null keeps legacy
+Vulkan selection; CPU is explicit, never fallback. Local CPU selects full prefix,
+interpreter and checkpoint pins; managed CPU selects exact catalog/package pins.
+The snapshot supplies structural data, not a runtime/model validator.
 
-The settings include optional GPU/tile, source/output pixel limits, exact/
-minimum/force upscale_target and now optional expected tool_pins for FFmpeg and
-ffprobe. Omission retains native legacy serialization. Flow preserves explicit
-pins, protects their locators and can compare current file bytes without
-launching a provider. Exact version/banner/filter/media admission remains native.
-
-Aniflow's separate native CPU/finishing drafts are not automatically managed
-Flow capabilities or released providers. This snapshot only carries the named
-managed settings and temporal schemas; no availability matrix is turned green.
+Aniflow owns complete configuration, model/native-scale, tool banner/filter,
+prefix/package/host/source/media admission, acquisition and exact native resume.
+Flow adds no sibling Rust imports, domain algorithm or validation engine.
+No curated CPU bundle, Homebrew/provider availability, schema-engine result,
+native inference/quality or green compatibility matrix is established.
