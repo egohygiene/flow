@@ -1,3 +1,25 @@
+## Ordered integration handoff — December 14, 2026
+
+The maintainer approved merging all16 open Flow-suite PRs.
+The preceding15 are now merged: Renderflow543→544, Aniflow353→354→355→356→357→358→359→360,
+Optiflow263→264, then Flow180→181→182. This final Flow183 handoff is the last
+integration; query its live PR state for final completion. Exact source/merge/
+tree/parent observations are in [the merge snapshot](../171/SOURCE-MERGES-20261214.json).
+
+Optiflow264's branch includes a verified resolution retaining both independent
+features, original source parents and all CLI/contract/Task additions.
+The [Mac guide](../171/MAC-REVIEW-20261214.md) now pins its resolved head.
+No build/tests/schema/native/model/media/host/CI/install/Homebrew/tag/release
+execution or qualification is claimed. Genuine review/creative/trust decisions
+remain separate; proposed ADRs are not ratified by merge.
+
+[The current ledger](../171/SOURCE-PROGRESS-20261214.md) retains unfinished
+source and actual evidence requirements. Flow171/Flow3 remain open; Flow88
+remains unchanged as the final suite acceptance/audit/polish/release owner.
+Following draft snapshots are dated history, not the live open-PR queue.
+
+---
+
 ## Additional candidate-fact source handoff — December 14, 2026
 
 The [current ledger](../171/SOURCE-PROGRESS-20261214.md) now also records

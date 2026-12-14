@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-roadmap
 title: Flow Roadmap
 kind: architecture-document
-version: 1.3.21
+version: 1.3.22
 status: draft
 owners:
   - egohygiene
@@ -25,36 +25,36 @@ supersedes: []
 
 ## Current capability horizon — December 14, 2026
 
-The [current source ledger](docs/work/171/SOURCE-PROGRESS-20261214.md) records
-the ordered draft work for Flow171 and Flow3, exact provider heads, remaining
-implementation and separate final acceptance. The original twelve owner bodies,
-all current comments and 276 checklist lines were inspected; the machine
-inventory retains their requirements without inferring completion.
+The maintainer authorized merging all sixteen open Flow-suite PRs. Fifteen are
+merged in verified order; this final Flow183 documentation handoff is the last
+integration. The [source merge snapshot](docs/work/171/SOURCE-MERGES-20261214.json)
+and [current ledger](docs/work/171/SOURCE-PROGRESS-20261214.md) record exact
+source/merge/tree identities and remaining scope. The live PR state records
+the final merge without embedding a commit's own hash in its source.
 
-The new drafts add an actual local-summary consumer and retained native status,
-partial pilot inspection with durable-start checks, bounded automatic/OCIO SDR
-preparation, encrypted signing and explicit credential setup, trusted-node OTS
-verification, a real still-frame watermark lab and a Docling decision packet.
-Native algorithms remain with their independently usable providers.
+Current implementation includes local-summary consumption/retained status,
+partial pilot inspection/durable-start checks, bounded automatic/OCIO SDR
+preparation, encrypted signing/credential setup, trusted-node OTS, a real
+still-frame watermark lab, committed PNG/SVG/FFV1 advisory facts and the
+Docling decision packet. Independent transformed-preview comparison source is
+also integrated. Native algorithms remain with their independently usable tools.
 
 Neither Flow171 nor Flow3 is complete. Full-master temporal/other precision
-finishing and video-level watermark integration retain source work.
-The further independent Optiflow264 draft adds committed PNG/SVG/FFV1 facts
-through the existing advisory/runtime owners; noncommitted outcomes and
-whole-library totals are not fabricated. A curated CPU bundle, actual independent/two-provider
+finishing, video-level watermark integration, genuine curated CPU distribution
+and individual inherited reconciliation remain. Actual independent/two-provider
 interruption/resume proof, native/resource/creative/provider/trust evidence and
-a genuine Docling decision remain explicit. Draft source, retained byte checks
-and protocol references do not establish those facts.
+a genuine Docling decision are separate acceptance obligations.
 
-After implementation, preserve the agreed fresh-clone full-suite/operator tests,
-deep audit/refactor/fixes and new polish roadmap in Flow88. Actual coordinated
-immutable releases, checksums, Homebrew/install channels and measured
-compatibility follow those acceptance gates. The
-[operator handoff](docs/work/171/MAC-REVIEW-20261214.md) gives commands for that
-later selected session; none was executed in this source sprint.
+After remaining implementation, preserve the agreed fresh-clone full-suite/
+operator tests, deep audit/refactor/fixes and new polish roadmap in unchanged
+Flow88. Actual coordinated immutable releases/checksums/Homebrew/install channels
+and measured compatibility follow genuine acceptance. The
+[Mac source guide](docs/work/171/MAC-REVIEW-20261214.md) selects the combined
+Optiflow source correctly. All authored installation/testing commands remain
+unrun; source integration establishes no working installer or qualified release.
 
-Following dated sections retain their historical states/counts; the current
-ledger and live issues supersede their navigation, not their original scope.
+Following dated sections retain their historical states/counts. Current live
+issues and merge snapshots supersede navigation, not original scope.
 
 ## Current Flow171 P1–P4 source review
 

@@ -1,5 +1,39 @@
 # Flow171 and Flow3 source progress — December 14, 2026
 
+## Current source integration — December 14, 2026
+
+The maintainer authorized merging all open Flow-suite PRs. The preceding
+**fifteen PRs are merged**, including the earlier independent Optiflow263.
+This final Flow183 handoff records their exact merge/source/tree identities in
+[the integration snapshot](SOURCE-MERGES-20261214.json); its
+[current PR state](https://github.com/egohygiene/flow/pull/183) records the last
+integration. Each preceding merge preserved its reviewed source tree and exact
+ordered parent identities. No build/test/native qualification is inferred.
+
+The two Optiflow branches needed a shared architecture resolution.
+Original264 head aa366fc702e351bb5cc6a4def825a727ba359c71 and merged263 main e28d15b1f290528a6b1f1466e7597998b89e8c62
+are parents of resolved head 8b3af1f3915cc501a849b446921429ede5e67b95.
+Both feature sections, CLI commands, contracts and Task commands are preserved;
+the combined main is 04b42d91e39ef0357abb0a397e8c05cad0f21c33.
+The Mac guide now selects that exact resolved source, not the earlier pre-merge
+branch head. All other source head identities below remain valid authored
+subjects; actual merge commits are separate in the snapshot.
+
+Flow171 and Flow3 remain open. Full-master temporal/other precision, video
+watermark integration, genuine curated CPU distribution and individual inherited
+reconciliation still need work. Actual standalone/two-holon interrupted/resumed,
+model/native/media/resource/creative/trust/host/install/release proof remains
+deferred to existing owners and unchanged final Flow88. No original checkbox,
+optional disposition, genuine Docling decision or qualification was fabricated.
+
+## Preserved authored draft snapshot
+
+The remaining dated draft-status text records the earlier authoring phase.
+The integration snapshot and current PR/issue state supersede its status
+navigation, while all original scope, source identities and evidence limits
+remain authoritative.
+
+
 Both issues remain open. This is a source review and implementation handoff,
 not a complete source-phase closeout or native qualification. New changes are
 **stacked draft PRs**, not merged. No original checkbox or optional requirement

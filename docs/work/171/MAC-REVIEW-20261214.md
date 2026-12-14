@@ -13,7 +13,9 @@ for the focused source controls below.
 ## Source choices and repository-local work
 
 The [current ledger](SOURCE-PROGRESS-20261214.md) records exact native source
-heads and draft order. Re-query the reviewed PR heads before the later session.
+heads, integration order and the preceding fifteen verified merge commits.
+The final Flow183 handoff contains this guide. Its current GitHub PR state
+records whether that last source integration is complete. Re-query the reviewed PR heads before the later session.
 Do not use old installed binaries with new documentation.
 
 From an existing Flow checkout, these later commands create a private review
@@ -90,7 +92,9 @@ cargo +1.89.0 test --manifest-path "$FLOW_REVIEW_ROOT/optiflow/Cargo.toml" --loc
 ```
 
 Compare the actual Optiflow head with
-`aa366fc702e351bb5cc6a4def825a727ba359c71` before compilation/install/testing.
+`8b3af1f3915cc501a849b446921429ede5e67b95` before compilation/install/testing.
+This is the resolved branch head preserving both Optiflow263 and264; original
+explanation head aa366fc702e351bb5cc6a4def825a727ba359c71 remains its parent.
 The same offline-toolchain and source-selection prerequisites apply.
 Unrelated draft263 is not a required input or base; choose/review its comparison
 features separately. No mutable sibling source dependency is introduced.
