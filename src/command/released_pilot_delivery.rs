@@ -15,6 +15,11 @@ pub(super) fn execute(
     {
         return Ok(None);
     }
+    let control=pilot_delivery::control(args)?;
+    if control.pause_after_role.is_some(){
+        let plan=pilot::Plan::from_json_slice(&read_document(&path(args,"--plan")?,16_777_216)?)?;
+        control.validate(&plan)?;
+    }
     let request = release_evidence::Request::from_json_slice(&read_document(
         &path(args, "--evidence-request")?,
         1_048_576,
@@ -63,16 +68,9 @@ pub(super) fn execute(
                 )
             },
         )?;
-    success(
-        &args.command,
-        pilot::released::run(
-            &plan,
-            &approval,
-            &evidence,
-            args.command == "pilot-continue-released",
-            token,
-        )?,
-        Outcome::Complete,
-    )
-    .map(Some)
+    match pilot::released::run_controlled(&plan,&approval,&evidence,
+        args.command=="pilot-continue-released",&control,token)?{
+        pilot::Progress::Complete(value)=>success(&args.command,value,Outcome::Complete),
+        pilot::Progress::Paused(value)=>success(&args.command,value,Outcome::Partial),
+    }.map(Some)
 }

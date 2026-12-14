@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-decisions
 title: Flow Decisions
 kind: architecture-document
-version: 0.17.7
+version: 0.17.8
 status: draft
 owners:
   - egohygiene
@@ -24,6 +24,16 @@ supersedes: []
 ---
 
 # Flow Decisions
+
+## Deliberate pilot pause continuation
+
+The existing proposed native-cohort boundary now includes an explicit partial
+pause after a nonfinal accepted stage, exact retained plan/authority/native
+receipt/start-marker bindings, and ordinary explicit continuation. A boundary
+already crossed by later native work refuses rather than inventing a historical
+stop. Retained pause inspection is read-only; actual direct-provider, native
+reuse/failure, host and release proof remains unperformed. The proposal remains
+unratified.
 
 ## Pilot recovery continuation
 

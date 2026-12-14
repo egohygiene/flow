@@ -128,6 +128,8 @@ fn basis(
     }
     inspection::validate_existing(&p, &serde_json::to_value(&a)
         .map_err(|_|error(Code::InvalidInput,"released pilot authority encoding"))?, token)?;
+    pause::validate_existing(&p,root,&serde_json::to_value(&a)
+        .map_err(|_|error(Code::InvalidInput,"released pilot authority encoding"))?,token)?;
     Ok((p, a))
 }
 fn observe(
@@ -261,12 +263,18 @@ pub fn status(
 }
 /// Reuse accepted stages only; uncertainty never causes a native replay.
 pub fn run(
-    plan: &Plan,
-    approval: &Approval,
-    evidence: &VerifiedEvidence,
-    continue_existing: bool,
-    token: &dyn CancellationSignal,
-) -> Result<Handoff, Error> {
+    plan:&Plan,approval:&Approval,evidence:&VerifiedEvidence,continue_existing:bool,token:&dyn CancellationSignal,
+)->Result<Handoff,Error>{
+    match run_controlled(plan,approval,evidence,continue_existing,&RunControl::default(),token)?{
+        Progress::Complete(value)=>Ok(value),
+        Progress::Paused(_)=>Err(error(Code::RecoveryRequired,"unexpected released pause without a selected boundary")),
+    }
+}
+pub fn run_controlled(
+    plan:&Plan,approval:&Approval,evidence:&VerifiedEvidence,continue_existing:bool,
+    control:&RunControl,token:&dyn CancellationSignal,
+)->Result<Progress<Handoff>,Error>{
+    control.validate(plan)?;let boundary=control.boundary(plan)?;
     plan.require_current(token)?;
     approval.validate(plan, evidence, token)?;
     let root = native::path(&plan.request.run_directory)?;
@@ -331,10 +339,24 @@ pub fn run(
                 Err(_) => return Err(error(Code::Io, "released pilot stage state unavailable")),
             };
             completed.push(accepted);
+            if boundary==Some(index){
+                // Opaque current evidence is still required for every released prefix.
+                for(stage,accepted)in plan.stages.iter().zip(&completed){
+                    if observe(stage,evidence,token)?.completed.as_ref()!=Some(accepted){
+                        return Err(error(Code::RecoveryRequired,"released prefix changed before deliberate pause"));
+                    }
+                }
+                let receipts=completed.iter().map(|s|(s.role.clone(),s.native_receipt.clone())).collect::<Vec<_>>();
+                return Ok(Progress::Paused(pause::commit(plan,&root,index,
+                    &serde_json::to_value(approval).map_err(|_|error(Code::InvalidInput,"released authority encoding"))?,
+                    &receipts,token)?));
+            }
         }
         plan.require_current(token)?;
         inspection::validate_existing(plan, &serde_json::to_value(approval)
             .map_err(|_|error(Code::InvalidInput,"released authority encoding"))?, token)?;
+        pause::validate_existing(plan,&root,&serde_json::to_value(approval)
+            .map_err(|_|error(Code::InvalidInput,"released authority encoding"))?,token)?;
         for (stage, accepted) in plan.stages.iter().zip(&completed) {
             if observe(stage, evidence, token)?.completed.as_ref() != Some(accepted) {
                 return Err(error(
@@ -345,10 +367,11 @@ pub fn run(
         }
         let value = handoff(plan, completed, evidence);
         if let Some(saved) = saved(&root, plan, &value, token)? {
-            return Ok(saved);
+            return Ok(Progress::Complete(saved));
         }
         command::write_document(&root.join("released-handoff.json"), &value)?;
         saved(&root, plan, &value, token)?
+            .map(Progress::Complete)
             .ok_or_else(|| error(Code::RecoveryRequired, "released handoff commit is absent"))
     })();
     action.map_err(|mut e: Error| {
