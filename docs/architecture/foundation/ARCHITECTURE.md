@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.58.8
+version: 0.58.9
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-13
+updated: 2026-12-14
 governed_by:
   - architecture-architecture
 depends_on:
@@ -20,6 +20,24 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Optional local summary consumer
+
+A distinct publication-summary-local-v1 native profile composes Renderflow's
+existing exact-text recipe, private deployment profile/catalog and candidate
+receipt/status contract through the ordinary pinned runner and plan approval.
+The canonical build profile retains its AI/network denial. This separate row
+requires explicit AI and loopback-network effects and never inherits ambient
+credentials or permits a remote endpoint. Nested configuration and preparation
+pins are reobserved before launch and retained readback. Native profile budgets
+are selected explicitly; unsupported portable hard resource/cost guarantees
+are refused rather than translated. This is not a second inference runtime.
+
+A completed native summary stays review-required supporting text. Current
+receipt/CAS relationships, model claims, semantic review, publication and actual
+release qualification remain distinct. Interrupted attempts can only read an
+exact completed native receipt; they never replay an uncertain model call.
+
 
 ## Existing video import adapter
 

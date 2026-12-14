@@ -1,3 +1,18 @@
+## December14,2026 source continuation
+
+The [local summary adapter](../../ai/summary-consumer.md) now routes the exact
+native recipe/profile/catalog through the existing Flow candidate owner.
+Nested pins/preparation are current, loopback/AI effects are explicit, retained
+candidate/CAS evidence is independently observed and uncertain generation is
+never replayed. Renderflow543 owns the new retained native status contract.
+
+The original native comic example remains redistribution-safe and independent.
+Native budget selection is explicit; Flow portable hard context/memory/disk/cost
+translation remains unavailable and is refused, not silently dropped.
+Actual model identity/egress/resources, semantics, compiler/schema/host and
+released-provider qualification remain open. No inference or qualification ran.
+The dated inventory below is retained as the prior boundary.
+
 # Current optional-AI consumer handoff
 
 Owner [80](https://github.com/egohygiene/flow/issues/80). December10,2026.

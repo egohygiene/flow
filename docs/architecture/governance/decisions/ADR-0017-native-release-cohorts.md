@@ -60,3 +60,20 @@ reprobe or imported-history claim. The matrix retains missing artifact and
 qualification evidence and unsupported Windows execution. This continuation
 adds no media algorithm, backend fallback, install, creative or publication
 authority. Proposed status remains unchanged; authored controls are NOT RUN.
+
+## Local summary continuation
+
+A distinct publication-summary-local-v1 native row may compose the exact
+Renderflow recipe, native deployment profile/catalog and retained candidate
+status. It requires read_originals/write_new_outputs/ai/loopback_network plus
+the ordinary trusted candidate acknowledgement. Remote credentials/endpoints,
+automatic model installation and hidden retry/substitution are unavailable.
+The canonical-build-v1 offline/no-AI row is unchanged.
+
+Nested source/profile/catalog/preparation pins are current before every native
+call and retained readback. The selected native profile's bounds remain exact;
+no Flow portable context/RSS/disk/hard-cost promise is discarded in translation.
+A native candidate or disabled receipt is not a reviewed/publication artifact.
+Resume can admit an exact completed native receipt, but never replays an uncertain
+generation. The existing runner, domain validators and approval owner remain.
+This source-only continuation does not ratify the ADR or qualify a release.

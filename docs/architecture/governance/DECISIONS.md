@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-decisions
 title: Flow Decisions
 kind: architecture-document
-version: 0.17.5
+version: 0.17.6
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-13
+updated: 2026-12-14
 governed_by:
   - architecture-decisions
 depends_on:
@@ -24,6 +24,15 @@ supersedes: []
 ---
 
 # Flow Decisions
+
+## Local summary consumer continuation
+
+Proposed ADR0017 now includes a separate bounded native local-summary profile.
+Exact selected text/deployment/catalog/preparation pins, explicit loopback/AI
+effects and ordinary per-plan approval feed the existing Renderflow runtime.
+Readback preserves candidate-only authority and never retries inference.
+The proposal remains unratified; native/semantic/host/release checks are NOT RUN.
+
 
 ## Imported-video adapter continuation
 

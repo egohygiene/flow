@@ -10,6 +10,7 @@ mod audio_processing;
 mod preparation;
 mod released;
 mod renderflow;
+mod summary;
 use crate::command::{self, Code, Error};
 use crate::{
     CancellationSignal,
@@ -110,6 +111,11 @@ pub struct SourceRoute {
 }
 pub const SOURCE_ROUTES: &[SourceRoute] = &[
     SourceRoute {
+        tool: Tool::Renderflow, profile: summary::PROFILE,
+        contract: "renderflow.release-contract/v2", maximum_inputs: 8,
+        state: "implemented_explicit_local_summary_candidate_requires_separate_review_and_native_qualification",
+    },
+    SourceRoute {
         tool:Tool::Aniflow,profile:source_import::PROFILE,contract:"aniflow.release-contract/v1",
         maximum_inputs:1,state:"implemented_explicit_existing_video_import_requires_native_acceptance_and_review",
     },
@@ -188,6 +194,9 @@ fn configuration_limit(tool: Tool) -> u64 {
     }
 }
 fn validate_effects(row: &Row) -> bool {
+    if row.tool == Tool::Renderflow && row.profile == summary::PROFILE {
+        return summary::valid_effects(row);
+    }
     if row.tool == Tool::Aniflow && row.profile == audio_policy::PROFILE {
         return row.effects.iter().any(|e| e.as_str() == "read_originals")
             && row.effects.iter().all(|e| {
@@ -524,6 +533,9 @@ impl Plan {
         if self.row.tool==Tool::Aniflow&&self.row.profile==source_import::PROFILE {
             source_import::validate_configuration(&self.request,token)?;
         }
+        if self.row.tool == Tool::Renderflow && self.row.profile == summary::PROFILE {
+            summary::validate_configuration(&self.request, token)?;
+        }
         for value in &self.request.tool_directories {
             directory(&path(value)?)?;
         }
@@ -626,6 +638,10 @@ pub fn prepare(request: &Request, token: &dyn CancellationSignal) -> Result<Plan
             source_import::validate_configuration(request,token)?
         }
         Tool::Aniflow => aniflow::validate_configuration(request)?,
+        Tool::Renderflow if row.profile == summary::PROFILE => {
+            summary::validate_descriptor(&description)?;
+            summary::validate_configuration(request, token)?;
+        }
         Tool::Renderflow => renderflow::validate_configuration(request)?,
         _ => {
             return Err(error(
@@ -1126,6 +1142,7 @@ fn run_authorized<T: Serialize>(
                 source_import::execute(&context,None)
             }
             Tool::Aniflow => aniflow::execute(&context, None),
+            Tool::Renderflow if plan.row.profile == summary::PROFILE => summary::execute(&context, None),
             Tool::Renderflow => renderflow::execute(&context, None),
             _ => Err(error(Code::Unavailable, "native route unavailable")),
         }
@@ -1197,6 +1214,7 @@ fn current_status(
             source_import::validate_retained(plan,&receipt,&domain)?
         }
         Tool::Aniflow => aniflow::validate_retained(plan, &receipt, &domain)?,
+        Tool::Renderflow if plan.row.profile == summary::PROFILE => summary::validate_retained(plan, &receipt, &domain)?,
         Tool::Renderflow => renderflow::validate_retained(plan, &receipt, &domain)?,
         _ => {
             return Err(error(
@@ -1363,7 +1381,9 @@ pub fn artifact_inventory(
         .map_err(|_| error(Code::RecoveryRequired, "domain acceptance malformed"))?;
     let mut result = vec![];
     let mut ids = BTreeSet::new();
-    if domain["schema_version"] == "flow.aniflow-source-import-acceptance/v1" {
+    if domain["schema_version"] == "flow.renderflow-summary-acceptance/v1" {
+        result = summary::inventory(&receipt);
+    } else if domain["schema_version"] == "flow.aniflow-source-import-acceptance/v1" {
         result=source_import::inventory(&receipt,&domain)?;
     } else if domain["schema_version"] == "flow.aniflow-audio-processing-acceptance/v1" {
         result = audio_processing::inventory(&receipt, &domain)?;
@@ -1567,6 +1587,7 @@ fn resume_authorized(
             source_import::execute(&context,Some(native_run))
         }
         Tool::Aniflow => aniflow::execute(&context, Some(native_run)),
+        Tool::Renderflow if plan.row.profile == summary::PROFILE => summary::execute(&context, Some(native_run)),
         Tool::Renderflow => renderflow::execute(&context, Some(native_run)),
         _ => Err(error(Code::Unavailable, "native route unavailable")),
     }

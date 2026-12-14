@@ -78,3 +78,14 @@ native candidate plan/approval/run/status/resume path for one already-existing
 MP4. It retains the original and asks Aniflow to admit a new FFV1 RGB8 master
 before ordinary finishing, without extraction/upscaling/models. Source and schema
 snapshots are authored; actual native/Mac/media/install/release gates remain.
+
+
+## Optional local summary
+
+The [separate local summary profile](../ai/summary-consumer.md) consumes native
+Renderflow recipe/profile/catalog and retained candidate status. Explicit AI and
+loopback effects plus an exact preparation marker are required for local calls.
+Canonical builds retain their AI/network denial. No remote credentials or hidden
+retry is introduced. Native budget selection is explicit, and unsupported Flow
+portable resource guarantees are refused. Candidate text remains supporting
+evidence awaiting real review. Actual provider/release qualification is open.
