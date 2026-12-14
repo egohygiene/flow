@@ -1,5 +1,6 @@
 //! Fixed manual-lyrics publishing pilot. Domain work uses existing native SDKs.
 pub mod released;
+pub mod inspection;
 use crate::{
     CancellationSignal,
     command::{self, Code, Error},
@@ -516,7 +517,7 @@ pub struct Status {
     pub handoff: Option<Handoff>,
     pub next_action: String,
 }
-fn basis(root: &Path) -> Result<(Plan, Approval), Error> {
+fn basis(root: &Path, token: &dyn CancellationSignal) -> Result<(Plan, Approval), Error> {
     let p = Plan::from_json_slice(&command::read_document(&root.join("pilot-plan.json"), MAX)?)?;
     let a: Approval = read(&root.join("pilot-approval.json"))?;
     a.validate(&p)?;
@@ -526,6 +527,8 @@ fn basis(root: &Path) -> Result<(Plan, Approval), Error> {
             "pilot moved from approved destination",
         ));
     }
+    inspection::validate_existing(&p, &serde_json::to_value(&a)
+        .map_err(|_| error(Code::InvalidInput, "pilot authority encoding"))?, token)?;
     Ok((p, a))
 }
 fn retained(
@@ -557,7 +560,7 @@ fn retained(
 /// Read-only native receipt and current artifact readback, no provider contact.
 pub fn status(root: &Path, token: &dyn CancellationSignal) -> Result<Status, Error> {
     let _held = lock(root, false)?;
-    let (plan, _) = basis(root)?;
+    let (plan, _) = basis(root, token)?;
     plan.require_current(token)?;
     let stages = retained(&plan, token)?;
     let expected = if stages.iter().all(|(_, r)| r.is_some()) {
@@ -607,7 +610,7 @@ pub fn run(
     let _held = lock(&root, !continue_existing)?;
     let action = (|| {
         if continue_existing {
-            let (p, a) = basis(&root)?;
+            let (p, a) = basis(&root, token)?;
             if p != *plan || a != *approval {
                 return Err(error(
                     Code::RecoveryRequired,
@@ -628,6 +631,8 @@ pub fn run(
                     if !continue_existing {
                         return Err(error(Code::RecoveryRequired, "pilot stage already exists"));
                     }
+                    inspection::require_started(&root, plan, index,
+                        &serde_json::to_value(approval).map_err(|_|error(Code::InvalidInput,"pilot authority encoding"))?,token)?;
                     let value = native::status(&stage_root, token)?;
                     if value.plan_sha256 != stage.plan.plan_sha256 {
                         return Err(error(Code::RecoveryRequired, "retained stage plan differs"));
@@ -661,6 +666,8 @@ pub fn run(
         }
         // Later stages cannot turn an earlier changed artifact into a complete handoff.
         plan.require_current(token)?;
+        inspection::validate_existing(plan, &serde_json::to_value(approval)
+            .map_err(|_|error(Code::InvalidInput,"pilot authority encoding"))?, token)?;
         let now = retained(plan, token)?;
         if now
             .iter()

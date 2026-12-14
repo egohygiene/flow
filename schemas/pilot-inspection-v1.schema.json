@@ -1,0 +1,509 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://egohygiene.github.io/flow/schemas/pilot-inspection-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_sha256",
+    "saved_plan",
+    "authority_declaration",
+    "stages",
+    "all_native_stages_complete",
+    "independent_holons",
+    "release_qualification_established",
+    "standalone_execution_proven",
+    "interrupted_resume_proven",
+    "execution_authority",
+    "publication_authority",
+    "scope"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "flow.pilot-inspection/v1"
+    },
+    "plan_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "saved_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "byte_count"
+      ],
+      "properties": {
+        "path": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "encoding",
+                "value"
+              ],
+              "properties": {
+                "encoding": {
+                  "const": "utf8"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "encoding",
+                "base64"
+              ],
+              "properties": {
+                "encoding": {
+                  "const": "unix_bytes"
+                },
+                "base64": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 68719476736
+        }
+      }
+    },
+    "authority_declaration": {
+      "enum": [
+        "candidate",
+        "released_declaration_only"
+      ]
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "tool",
+          "row_id",
+          "row_subject_sha256",
+          "profile",
+          "provider",
+          "descriptor",
+          "configuration",
+          "inputs",
+          "effects",
+          "state",
+          "started_marker",
+          "receipt",
+          "diagnostic_code",
+          "next_action"
+        ],
+        "properties": {
+          "role": {
+            "enum": [
+              "video",
+              "timed_text",
+              "audio"
+            ]
+          },
+          "tool": {
+            "enum": [
+              "aniflow",
+              "renderflow"
+            ]
+          },
+          "row_id": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "row_subject_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "profile": {
+            "enum": [
+              "music-video-source-v1",
+              "canonical-build-v1"
+            ]
+          },
+          "provider": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "sha256",
+              "byte_count"
+            ],
+            "properties": {
+              "path": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "encoding",
+                      "value"
+                    ],
+                    "properties": {
+                      "encoding": {
+                        "const": "utf8"
+                      },
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "encoding",
+                      "base64"
+                    ],
+                    "properties": {
+                      "encoding": {
+                        "const": "unix_bytes"
+                      },
+                      "base64": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "byte_count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 68719476736
+              }
+            }
+          },
+          "descriptor": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "sha256",
+              "byte_count"
+            ],
+            "properties": {
+              "path": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "encoding",
+                      "value"
+                    ],
+                    "properties": {
+                      "encoding": {
+                        "const": "utf8"
+                      },
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "encoding",
+                      "base64"
+                    ],
+                    "properties": {
+                      "encoding": {
+                        "const": "unix_bytes"
+                      },
+                      "base64": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "byte_count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 68719476736
+              }
+            }
+          },
+          "configuration": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "sha256",
+              "byte_count"
+            ],
+            "properties": {
+              "path": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "encoding",
+                      "value"
+                    ],
+                    "properties": {
+                      "encoding": {
+                        "const": "utf8"
+                      },
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "encoding",
+                      "base64"
+                    ],
+                    "properties": {
+                      "encoding": {
+                        "const": "unix_bytes"
+                      },
+                      "base64": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "byte_count": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 68719476736
+              }
+            }
+          },
+          "inputs": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 8192,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256",
+                "byte_count"
+              ],
+              "properties": {
+                "path": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "encoding",
+                        "value"
+                      ],
+                      "properties": {
+                        "encoding": {
+                          "const": "utf8"
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "encoding",
+                        "base64"
+                      ],
+                      "properties": {
+                        "encoding": {
+                          "const": "unix_bytes"
+                        },
+                        "base64": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "byte_count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 68719476736
+                }
+              }
+            }
+          },
+          "effects": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          "state": {
+            "enum": [
+              "not_started",
+              "complete",
+              "recovery_required",
+              "blocked"
+            ]
+          },
+          "started_marker": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "sha256",
+                  "byte_count"
+                ],
+                "properties": {
+                  "path": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "encoding",
+                          "value"
+                        ],
+                        "properties": {
+                          "encoding": {
+                            "const": "utf8"
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "encoding",
+                          "base64"
+                        ],
+                        "properties": {
+                          "encoding": {
+                            "const": "unix_bytes"
+                          },
+                          "base64": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "byte_count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 68719476736
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "receipt": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "diagnostic_code": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "next_action": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        }
+      }
+    },
+    "all_native_stages_complete": {
+      "type": "boolean"
+    },
+    "independent_holons": {
+      "const": 2
+    },
+    "release_qualification_established": {
+      "const": false
+    },
+    "standalone_execution_proven": {
+      "const": false
+    },
+    "interrupted_resume_proven": {
+      "const": false
+    },
+    "execution_authority": {
+      "const": false
+    },
+    "publication_authority": {
+      "const": false
+    },
+    "scope": {
+      "const": "exact saved plan and current per-stage marker/native payload relationships only; no provider invocation, approval, authenticated release admission or executed acceptance proof"
+    }
+  }
+}

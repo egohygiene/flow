@@ -99,6 +99,7 @@ pub const COMMANDS: &[&str] = &[
     "pilot-approve",
     "pilot-run",
     "pilot-status",
+    "pilot-inspect",
     "pilot-continue",
     "suite-install",
     "suite-bundle",
@@ -394,6 +395,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             "pilot-approve" => &["--plan", "--approved-by", "--output"],
             "pilot-run" | "pilot-continue" => &["--plan", "--approval"],
             "pilot-status" => &["--run-directory"],
+            "pilot-inspect" => &["--plan","--run-directory"],
             "prepare-assets" => &["--request", "--output-directory"],
             "preparation-status" => &["--preparation-directory"],
             "suite-install" => &[
@@ -597,6 +599,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
         "pilot-approve" => &["--plan", "--approved-by", "--output"],
         "pilot-run" | "pilot-continue" => &["--plan", "--approval"],
         "pilot-status" => &["--run-directory"],
+            "pilot-inspect" => &["--plan","--run-directory"],
         "prepare-assets" => &["--request", "--output-directory"],
         "preparation-status" => &["--preparation-directory"],
         "suite-bundle" => &["--request", "--output-directory"],

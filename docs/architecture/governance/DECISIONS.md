@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-decisions
 title: Flow Decisions
 kind: architecture-document
-version: 0.17.6
+version: 0.17.7
 status: draft
 owners:
   - egohygiene
@@ -24,6 +24,15 @@ supersedes: []
 ---
 
 # Flow Decisions
+
+## Pilot recovery continuation
+
+The proposed native-cohort boundary now documents shared start-marker checks
+and per-stage read-only inspection over the existing two-holon manual-SRT pilot.
+No new orchestration engine, serialized release authority, automatic adoption or
+uncertain native replay is introduced. The older restore-and-assess scenario
+and all actual standalone/released-provider proof obligations remain retained.
+
 
 ## Local summary consumer continuation
 

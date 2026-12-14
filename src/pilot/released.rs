@@ -126,6 +126,8 @@ fn basis(
             "released pilot moved from approved destination",
         ));
     }
+    inspection::validate_existing(&p, &serde_json::to_value(&a)
+        .map_err(|_|error(Code::InvalidInput,"released pilot authority encoding"))?, token)?;
     Ok((p, a))
 }
 fn observe(
@@ -303,6 +305,8 @@ pub fn run(
                             "released pilot stage already exists",
                         ));
                     }
+                    inspection::require_started(&root,plan,index,
+                        &serde_json::to_value(approval).map_err(|_|error(Code::InvalidInput,"released authority encoding"))?,token)?;
                     observe(stage,evidence,token)?.completed.ok_or_else(||error(Code::RecoveryRequired,"partial released stage needs explicit native resume-released; no replay"))?
                 }
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
@@ -329,6 +333,8 @@ pub fn run(
             completed.push(accepted);
         }
         plan.require_current(token)?;
+        inspection::validate_existing(plan, &serde_json::to_value(approval)
+            .map_err(|_|error(Code::InvalidInput,"released authority encoding"))?, token)?;
         for (stage, accepted) in plan.stages.iter().zip(&completed) {
             if observe(stage, evidence, token)?.completed.as_ref() != Some(accepted) {
                 return Err(error(

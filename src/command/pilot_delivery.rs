@@ -8,6 +8,12 @@ pub(super) fn execute(
     if !args.command.starts_with("pilot-") {
         return Ok(None);
     }
+    if args.command == "pilot-inspect" {
+        let plan=pilot::Plan::from_json_slice(&read_document(&path(args,"--plan")?,16_777_216)?)?;
+        let value=pilot::inspection::inspect(&path(args,"--run-directory")?,&plan,token)?;
+        let outcome=if value.all_native_stages_complete { Outcome::Complete } else { Outcome::Partial };
+        return success("pilot-inspect",value,outcome).map(Some);
+    }
     if args.command == "pilot-status" {
         let value = pilot::status(&path(args, "--run-directory")?, token)?;
         let outcome = if value.handoff.is_some() {
