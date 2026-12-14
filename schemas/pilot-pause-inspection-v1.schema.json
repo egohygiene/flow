@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://egohygiene.github.io/flow/schemas/pilot-pause-inspection-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_sha256",
+    "records",
+    "execution_authority",
+    "publication_authority",
+    "scope"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "flow.pilot-pause-inspection/v1"
+    },
+    "plan_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "records": {
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "$ref": "#/$defs/pause"
+      }
+    },
+    "execution_authority": {
+      "const": false
+    },
+    "publication_authority": {
+      "const": false
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "$defs": {
+    "filePin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256",
+        "byte_count"
+      ],
+      "properties": {
+        "path": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "encoding",
+                "value"
+              ],
+              "properties": {
+                "encoding": {
+                  "const": "utf8"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "encoding",
+                "base64"
+              ],
+              "properties": {
+                "encoding": {
+                  "const": "unix_bytes"
+                },
+                "base64": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "byte_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 68719476736
+        }
+      }
+    },
+    "pause": {
+      "description": "Private deliberate partial boundary record. SDK additionally binds exact selected plan/authority/native receipts/start markers and refuses later work at creation. Retained absence is historical, not a current-state or execution/qualification attestation.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "plan_sha256",
+        "authority_sha256",
+        "authority_declaration",
+        "after_role",
+        "next_role",
+        "accepted_stages",
+        "next_stage_unstarted_when_recorded",
+        "final_handoff_committed",
+        "standalone_execution_proven",
+        "interrupted_resume_proven",
+        "release_qualification_established",
+        "publication_authority"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "flow.pilot-pause/v1"
+        },
+        "plan_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "authority_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "authority_declaration": {
+          "enum": [
+            "candidate",
+            "released_declaration_only"
+          ]
+        },
+        "after_role": {
+          "enum": [
+            "video",
+            "timed_text"
+          ]
+        },
+        "next_role": {
+          "enum": [
+            "timed_text",
+            "audio"
+          ]
+        },
+        "accepted_stages": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role",
+              "stage_plan_sha256",
+              "native_receipt_sha256",
+              "started_marker"
+            ],
+            "properties": {
+              "role": {
+                "enum": [
+                  "video",
+                  "timed_text"
+                ]
+              },
+              "stage_plan_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "native_receipt_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "started_marker": {
+                "$ref": "#/$defs/filePin"
+              }
+            }
+          }
+        },
+        "next_stage_unstarted_when_recorded": {
+          "const": true
+        },
+        "final_handoff_committed": {
+          "const": false
+        },
+        "standalone_execution_proven": {
+          "const": false
+        },
+        "interrupted_resume_proven": {
+          "const": false
+        },
+        "release_qualification_established": {
+          "const": false
+        },
+        "publication_authority": {
+          "const": false
+        }
+      }
+    }
+  }
+}

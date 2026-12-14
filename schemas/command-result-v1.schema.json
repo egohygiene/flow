@@ -100,7 +100,8 @@
         "brew-registration-status",
         "upscale-owner-request",
         "upscale-preflight",
-        "pilot-inspect"
+        "pilot-inspect",
+        "pilot-pause-status"
       ]
     },
     "outcome": {

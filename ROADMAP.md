@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-roadmap
 title: Flow Roadmap
 kind: architecture-document
-version: 1.3.22
+version: 1.3.23
 status: draft
 owners:
   - egohygiene
@@ -23,7 +23,23 @@ supersedes: []
 
 # Flow Roadmap
 
-## Current capability horizon — December 14, 2026
+## Current source continuation — December14,2026,23:16 UTC
+
+The prior16 PR integration is complete, including Flow183. New source drafts
+Aniflow361→362 and the Flow deliberate-pilot-pause checkpoint continue Flow171/3.
+See [the current ledger](docs/work/171/SOURCE-PROGRESS-20261214.md), bounded
+[clip lab](https://github.com/egohygiene/aniflow/pull/362) and
+[pause/continue guide](docs/pilot-pause-and-continue.md).
+All new controls are authored NOT RUN; no draft merge or release/host/native
+acceptance is inferred. Preserve every retained A1–A20/inherited criterion,
+genuine review/decision and final Flow88 gate. The suite is not finished or
+qualified for an effortless installation merely because source has progressed.
+
+
+## Recorded merge-preparation horizon — December 14, 2026
+
+This paragraph preserves the earlier preparation snapshot; final Flow183 is
+now merged as recorded in the newer continuation above.
 
 The maintainer authorized merging all sixteen open Flow-suite PRs. Fifteen are
 merged in verified order; this final Flow183 documentation handoff is the last

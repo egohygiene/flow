@@ -91,3 +91,16 @@ evidence, invoke a provider or approve a replay. Actual standalone and
 interrupted-and-resumed released-provider proof remains required. The earlier
 Optiflow/Aniflow restore-and-assess proposal is retained; this continuation does
 not claim its scans ran. Proposed status remains unchanged.
+
+## Deliberate pilot boundary continuation — December14,2026
+
+The existing fixed pilot can pause after a uniquely selected nonfinal accepted
+stage, before later native state/start markers or aggregate handoff exist.
+Exact plan/authority/native receipt/start-marker relationships are retained in a
+private partial record. Old complete-run SDK signatures remain; additive control
+returns a typed pause without introducing a runner or domain implementation.
+Ordinary continuation still requires original current authority and accepted
+receipts. Missing/foreign/changed evidence or a boundary already crossed refuses.
+A read-only pause projection cannot authenticate release declarations, establish
+actual standalone/interrupted-resumed proof or grant publishing authority.
+The source procedure and authored controls are unrun; this proposal is unratified.

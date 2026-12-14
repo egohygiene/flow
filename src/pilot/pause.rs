@@ -153,7 +153,7 @@ pub fn inspect(root:&Path,expected:&Plan,token:&dyn CancellationSignal)->Result<
     let pin=FilePin::observe(&NativePath::from_path(&root.join("pilot-plan.json")),MAX,token)?;
     let saved=Plan::from_json_slice(&command::read_document(&root.join("pilot-plan.json"),MAX)?)?;
     if saved!=*expected{return Err(error(Code::StalePlan,"pause inspection saved plan differs"));}
-    let authority:Value=read(&root.join("pilot-approval.json"))?;
+    let authority:Value=read(&root.join("pilot-approval.json"))?;mode(&authority)?;
     let records=validate_existing(expected,root,&authority,token)?;pin.current(MAX,token)?;
     Ok(Observation{schema_version:"flow.pilot-pause-inspection/v1".into(),plan_sha256:expected.plan_sha256.clone(),records,
         execution_authority:false,publication_authority:false,
@@ -164,11 +164,11 @@ mod tests{
     use super::*;
     #[test]
     fn boundary_refuses_last_unknown_or_ambiguous_role_before_execution(){
-        assert_eq!(boundary(&["video","lyrics"],Some("video")).unwrap(),Some(0));
-        assert!(boundary(&["video","lyrics"],Some("lyrics")).is_err());
-        assert!(boundary(&["video","lyrics"],Some("other")).is_err());
-        assert!(boundary(&["video","video","lyrics"],Some("video")).is_err());
-        assert_eq!(boundary(&["video","lyrics"],None).unwrap(),None);
+        assert_eq!(boundary(&["video","timed_text"],Some("video")).unwrap(),Some(0));
+        assert!(boundary(&["video","timed_text"],Some("timed_text")).is_err());
+        assert!(boundary(&["video","timed_text"],Some("other")).is_err());
+        assert!(boundary(&["video","video","timed_text"],Some("video")).is_err());
+        assert_eq!(boundary(&["video","timed_text"],None).unwrap(),None);
     }
     #[test]
     fn existing_directory_marker_or_symlink_cannot_be_called_unstarted(){
@@ -183,7 +183,7 @@ mod tests{
     #[test]
     fn partial_pause_refuses_qualification_resume_or_publish_claims(){
         let mut p=Pause{schema_version:SCHEMA.into(),plan_sha256:"a".repeat(64),authority_sha256:"b".repeat(64),
-            authority_declaration:"candidate".into(),after_role:"video".into(),next_role:"lyrics".into(),accepted_stages:vec![],
+            authority_declaration:"candidate".into(),after_role:"video".into(),next_role:"timed_text".into(),accepted_stages:vec![],
             next_stage_unstarted_when_recorded:true,final_handoff_committed:false,standalone_execution_proven:false,
             interrupted_resume_proven:false,release_qualification_established:false,publication_authority:false};
         scope(&p).unwrap();p.interrupted_resume_proven=true;assert!(scope(&p).is_err());

@@ -1,3 +1,18 @@
+## Current continuation handoff — December14,2026,23:16 UTC
+
+All16 prior suite PRs are merged. This push adds unmerged Aniflow361→362
+(temporal/SDR16 finishing, private complete-clip watermark experiment) and the
+Flow `codex/3-deliberate-pilot-pause-20261214` checkpoint over merged main66c283f.
+Review the exact live draft heads and [current source ledger](../171/SOURCE-PROGRESS-20261214.md).
+The [pause/continue guide](../../pilot-pause-and-continue.md) supplies a deliberate
+between-provider boundary; actual independent native runs and accepted-work
+reuse proof still belong to the later operator session.
+
+Flow171/3, every retained broader source criterion, all genuine creative/
+identity/Docling decisions and final Flow88 remain open. Compiler/build/tests/
+fmt/lint/schema/native/model/media/host/CI/install/release remain NOT RUN/deferred.
+No new draft was automatically merged and no actual qualification is inferred.
+
 ## Ordered integration handoff — December 14, 2026
 
 The maintainer approved merging all16 open Flow-suite PRs.
