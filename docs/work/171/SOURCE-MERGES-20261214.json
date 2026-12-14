@@ -1,0 +1,191 @@
+{
+  "schema_version": "flow.source-integration-snapshot/v1",
+  "observed_at": "2026-12-14T21:10:35Z",
+  "scope": "all16 then-open Flow-suite PRs; original15 new sprint drafts plus earlier Optiflow263",
+  "merged_prior_pr_count": 15,
+  "merged_prior_prs": [
+    {
+      "repo": "renderflow",
+      "number": 543,
+      "head": "22fd35737ecd71f6405cd69080345d79d77a3e9e",
+      "base": "99a7c0c2e69289629a5c833abd50aea17ff08fc6",
+      "merge": "b2b0c28993dde983e9c86f3839362b7c223ead2c",
+      "tree": "45c9159dc3809d2ad0d6e427a297baa784d94c80",
+      "url": "https://github.com/egohygiene/renderflow/pull/543"
+    },
+    {
+      "repo": "renderflow",
+      "number": 544,
+      "head": "81f1ca25d53a7e9f3aad907af80e09d81ae8b386",
+      "base": "b2b0c28993dde983e9c86f3839362b7c223ead2c",
+      "merge": "be4dbe6bf2059007ba2bcb998b9129c933fc622f",
+      "tree": "a82aa20cd7f324fbbf3c01e790c5c141a883f62e",
+      "url": "https://github.com/egohygiene/renderflow/pull/544"
+    },
+    {
+      "repo": "aniflow",
+      "number": 353,
+      "head": "379b045091152ffda5010e31c514213e4c1c5dc7",
+      "base": "9c2ff31ba4ef2fbee07cfb009865c98f31d139e5",
+      "merge": "89c8fb3d96b165e57e88822ce47aa5dce31b2a6a",
+      "tree": "882d0162d1cc3f8caca70f566615f01f64478acb",
+      "url": "https://github.com/egohygiene/aniflow/pull/353"
+    },
+    {
+      "repo": "aniflow",
+      "number": 354,
+      "head": "942a42dd82c4ec4d597da80377564c32e5fc6cdb",
+      "base": "89c8fb3d96b165e57e88822ce47aa5dce31b2a6a",
+      "merge": "467094b7574f9ef3395682afd1cb23cf13f93635",
+      "tree": "2706197122f00f01aa092cce7b66fe5ed746bb60",
+      "url": "https://github.com/egohygiene/aniflow/pull/354"
+    },
+    {
+      "repo": "aniflow",
+      "number": 355,
+      "head": "7012c36e159de1a54abefb1937eeecc6da105abb",
+      "base": "467094b7574f9ef3395682afd1cb23cf13f93635",
+      "merge": "5a931b91fb7649883ca0d1d314dc1c6c4a583e5c",
+      "tree": "323edcec3d7393024a7f583b09b3bfd596a872aa",
+      "url": "https://github.com/egohygiene/aniflow/pull/355"
+    },
+    {
+      "repo": "aniflow",
+      "number": 356,
+      "head": "8d9c723c8273a8481d0fb893e05211e2b293ce8d",
+      "base": "5a931b91fb7649883ca0d1d314dc1c6c4a583e5c",
+      "merge": "a3f7b3152ee955796804607725d34e1ce67e6590",
+      "tree": "0c2efdb331b988da5840d10c4c561a35fc809f2e",
+      "url": "https://github.com/egohygiene/aniflow/pull/356"
+    },
+    {
+      "repo": "aniflow",
+      "number": 357,
+      "head": "795d54e31dae24a91986f9070822ca2f092c7787",
+      "base": "a3f7b3152ee955796804607725d34e1ce67e6590",
+      "merge": "730603d8bad585812ef9963479068ce764de537f",
+      "tree": "cb7c1218144e12e79706dbb13f0a0f2b4e1e3aee",
+      "url": "https://github.com/egohygiene/aniflow/pull/357"
+    },
+    {
+      "repo": "aniflow",
+      "number": 358,
+      "head": "2e74aee365192b53da23e4958c4248c0babd9c71",
+      "base": "730603d8bad585812ef9963479068ce764de537f",
+      "merge": "ff3b0abf77c462ef4bda83a045befb2ad6eeee04",
+      "tree": "9db32f023dfb82cea416c3cb463df207de23746a",
+      "url": "https://github.com/egohygiene/aniflow/pull/358"
+    },
+    {
+      "repo": "aniflow",
+      "number": 359,
+      "head": "6ca30da418bfc17b6f7b13944908309b015f7b95",
+      "base": "ff3b0abf77c462ef4bda83a045befb2ad6eeee04",
+      "merge": "a62a4824c94beafda356c5005f19e21bb7606baa",
+      "tree": "32d118e60c047eefe5ba8784bab959e8cb91a09c",
+      "url": "https://github.com/egohygiene/aniflow/pull/359"
+    },
+    {
+      "repo": "aniflow",
+      "number": 360,
+      "head": "760499ef4350cc9dc2be3016693565933038c482",
+      "base": "a62a4824c94beafda356c5005f19e21bb7606baa",
+      "merge": "20d11312cede653be10f492645dcbda78e73a5df",
+      "tree": "0540a18af08a0383da4a6d4bb9203566a5585e1a",
+      "url": "https://github.com/egohygiene/aniflow/pull/360"
+    },
+    {
+      "repo": "optiflow",
+      "number": 263,
+      "head": "a7b196de81618864d2992ae4195b0a6f45b71ea7",
+      "base": "93741618a28f9e2f2a2ce2393548729e6b2a5f90",
+      "merge": "e28d15b1f290528a6b1f1466e7597998b89e8c62",
+      "tree": "a591c1c54ff705218fd5f3b94da4d1e59bdee76e",
+      "url": "https://github.com/egohygiene/optiflow/pull/263"
+    },
+    {
+      "repo": "optiflow",
+      "number": 264,
+      "head": "8b3af1f3915cc501a849b446921429ede5e67b95",
+      "base": "e28d15b1f290528a6b1f1466e7597998b89e8c62",
+      "merge": "04b42d91e39ef0357abb0a397e8c05cad0f21c33",
+      "tree": "277fc37706a188d83ea431cd31d0878f5f6cc969",
+      "url": "https://github.com/egohygiene/optiflow/pull/264"
+    },
+    {
+      "repo": "flow",
+      "number": 180,
+      "head": "ae4662d9ed0f03ea3a9743594770ea5403d2eedc",
+      "base": "2b45f8db4393e93b9dee0b97768e5f0270498d43",
+      "merge": "b59bf2301b478b35db9a7f323fa4f347b1ede542",
+      "tree": "1a3759fa2eceafd39db141cf6c9c29a37386aeb7",
+      "url": "https://github.com/egohygiene/flow/pull/180"
+    },
+    {
+      "repo": "flow",
+      "number": 181,
+      "head": "4ce0930aa889bd378849107dd954e2cc89bce897",
+      "base": "b59bf2301b478b35db9a7f323fa4f347b1ede542",
+      "merge": "c5f64c5e672345b1b3147b1fa2a6cb67b185e5fc",
+      "tree": "dfc68f93402edb121f95a30ec344094a734e8a8c",
+      "url": "https://github.com/egohygiene/flow/pull/181"
+    },
+    {
+      "repo": "flow",
+      "number": 182,
+      "head": "194e43e35dd87c2551efa923dc3f3b7830234d90",
+      "base": "c5f64c5e672345b1b3147b1fa2a6cb67b185e5fc",
+      "merge": "f3703937ae6a36b9552a3bc1cbecdd1a4e0de262",
+      "tree": "c9f21f8c33070b49ff01bf7776e4389f10dd3019",
+      "url": "https://github.com/egohygiene/flow/pull/182"
+    }
+  ],
+  "final_handoff": {
+    "repository": "egohygiene/flow",
+    "pr": 183,
+    "url": "https://github.com/egohygiene/flow/pull/183",
+    "state_at_authoring": "awaiting_source_merge",
+    "exact_final_subject": "query current PR head/merge; a file cannot contain its own commit hash"
+  },
+  "optiflow_resolution": {
+    "oldHead": "aa366fc702e351bb5cc6a4def825a727ba359c71",
+    "main": "e28d15b1f290528a6b1f1466e7597998b89e8c62",
+    "head": "8b3af1f3915cc501a849b446921429ede5e67b95",
+    "tree": "277fc37706a188d83ea431cd31d0878f5f6cc969",
+    "paths": [
+      "ARCHITECTURE.md",
+      "Taskfile.yml",
+      "docs/decisions/ADR-0003-evidence-explanations.md",
+      "docs/evidence-explanations.md",
+      "docs/work/133/ARTIFACT-FACTS-20261214.md",
+      "schemas/explanation-packet-v3.schema.json",
+      "schemas/explanation-sidecar-v3.schema.json",
+      "schemas/local-explanation-setup-report-v3.schema.json",
+      "src/app/explanation_commands.rs",
+      "src/cli.rs",
+      "src/contracts.rs",
+      "src/explanation/artifact.rs",
+      "src/explanation/artifact/tests.rs",
+      "src/explanation/mod.rs",
+      "src/explanation/ollama/mod.rs",
+      "src/explanation/ollama/setup.rs",
+      "src/explanation/ollama/tests.rs",
+      "src/explanation/provider.rs",
+      "src/explanation/runtime.rs",
+      "src/release_contract.rs"
+    ],
+    "shared": [
+      "ARCHITECTURE.md",
+      "Taskfile.yml",
+      "src/cli.rs",
+      "src/contracts.rs"
+    ]
+  },
+  "qualification_established": false,
+  "executed_build_tests_native_ci_install_release": "not_run",
+  "roadmap_issues_remain_open": [
+    171,
+    3
+  ],
+  "unchanged_final_owner": "https://github.com/egohygiene/flow/issues/88"
+}

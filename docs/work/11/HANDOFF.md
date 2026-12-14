@@ -1,3 +1,52 @@
+## Ordered integration handoff — December 14, 2026
+
+The maintainer approved merging all16 open Flow-suite PRs.
+The preceding15 are now merged: Renderflow543→544, Aniflow353→354→355→356→357→358→359→360,
+Optiflow263→264, then Flow180→181→182. This final Flow183 handoff is the last
+integration; query its live PR state for final completion. Exact source/merge/
+tree/parent observations are in [the merge snapshot](../171/SOURCE-MERGES-20261214.json).
+
+Optiflow264's branch includes a verified resolution retaining both independent
+features, original source parents and all CLI/contract/Task additions.
+The [Mac guide](../171/MAC-REVIEW-20261214.md) now pins its resolved head.
+No build/tests/schema/native/model/media/host/CI/install/Homebrew/tag/release
+execution or qualification is claimed. Genuine review/creative/trust decisions
+remain separate; proposed ADRs are not ratified by merge.
+
+[The current ledger](../171/SOURCE-PROGRESS-20261214.md) retains unfinished
+source and actual evidence requirements. Flow171/Flow3 remain open; Flow88
+remains unchanged as the final suite acceptance/audit/polish/release owner.
+Following draft snapshots are dated history, not the live open-PR queue.
+
+---
+
+## Additional candidate-fact source handoff — December 14, 2026
+
+The [current ledger](../171/SOURCE-PROGRESS-20261214.md) now also records
+independent Optiflow264, exact head aa366fc702e351bb5cc6a4def825a727ba359c71.
+This final Flow documentation checkpoint follows182. The sprint has15 new
+draft checkpoints: Aniflow353–360, Renderflow543–544, Flow180–this checkpoint,
+and Optiflow264. None is merged or executed; mains remain unchanged.
+
+Optiflow264 fills the explicit committed PNG/SVG/FFV1 candidate explanation
+lane through existing native artifact readers and advisory/runtime owners.
+Two independently pinned private record identities and twelve numeric facts
+enter packet v3, with a fresh capability/setup version. Old locks stay closed.
+It invents no accepted record for noncommitted attempts, whole-library savings,
+fresh originals, native/semantic qualification or mutation/publication authority.
+Nine authored controls are NOT RUN. Independent Optiflow263 remains untouched.
+
+The [Mac source guide](../171/MAC-REVIEW-20261214.md) includes the exact optional
+Optiflow draft and focused test commands. Actual toolchain/dependency/native/
+model/host/release gates remain. Full-master temporal/other precision and video
+watermark source work, genuine curated CPU distribution inputs and individual
+inherited reconciliation remain; neither Flow171 nor Flow3 is closed.
+All execution deferrals and unchanged final Flow88 ordering continue.
+
+The following handoff is the immediately preceding source snapshot.
+
+---
+
 ## Flow171 and Flow3 source handoff — December 14, 2026
 
 The [current source ledger](../171/SOURCE-PROGRESS-20261214.md) supersedes dated

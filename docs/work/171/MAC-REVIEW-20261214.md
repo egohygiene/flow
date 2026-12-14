@@ -13,7 +13,9 @@ for the focused source controls below.
 ## Source choices and repository-local work
 
 The [current ledger](SOURCE-PROGRESS-20261214.md) records exact native source
-heads and draft order. Re-query the reviewed PR heads before the later session.
+heads, integration order and the preceding fifteen verified merge commits.
+The final Flow183 handoff contains this guide. Its current GitHub PR state
+records whether that last source integration is complete. Re-query the reviewed PR heads before the later session.
 Do not use old installed binaries with new documentation.
 
 From an existing Flow checkout, these later commands create a private review
@@ -24,7 +26,7 @@ FLOW_REVIEW_ROOT="$PWD/.cache/flow-review-20261214"
 mkdir -m 700 -p "$FLOW_REVIEW_ROOT"
 git clone --single-branch --branch codex/171-retained-private-packet-handoff-20261214 https://github.com/egohygiene/aniflow.git "$FLOW_REVIEW_ROOT/aniflow"
 git clone --single-branch --branch codex/171-docling-review-packet-20261214 https://github.com/egohygiene/renderflow.git "$FLOW_REVIEW_ROOT/renderflow"
-git clone --single-branch --branch codex/171-source-reconciliation-20261214 https://github.com/egohygiene/flow.git "$FLOW_REVIEW_ROOT/flow"
+git clone --single-branch --branch codex/171-candidate-facts-handoff-20261214 https://github.com/egohygiene/flow.git "$FLOW_REVIEW_ROOT/flow"
 git -C "$FLOW_REVIEW_ROOT/aniflow" rev-parse HEAD
 git -C "$FLOW_REVIEW_ROOT/renderflow" rev-parse HEAD
 git -C "$FLOW_REVIEW_ROOT/flow" rev-parse HEAD
@@ -78,9 +80,24 @@ lockfile failures are observations to repair, not grounds to remove --locked,
 change toolchains silently or claim installation succeeded.
 
 Optional standalone Optiflow uses its own reviewed checkout and declared
-Rust1.89. Its unrelated draft263 is not a required input to this two-provider
-source pilot; choose and record that draft separately if reviewing comparison
-features. No mutable sibling source dependency is introduced into Flow.
+Rust1.89. To review the independent candidate-fact draft264 in the same local
+root, the later commands are:
+
+```sh
+git clone --single-branch --branch codex/171-pinned-candidate-explanations-20261214 https://github.com/egohygiene/optiflow.git "$FLOW_REVIEW_ROOT/optiflow"
+git -C "$FLOW_REVIEW_ROOT/optiflow" rev-parse HEAD
+cargo +1.89.0 install --locked --offline --path "$FLOW_REVIEW_ROOT/optiflow" --root "$FLOW_REVIEW_ROOT/install" --bin optiflow
+cargo +1.89.0 test --manifest-path "$FLOW_REVIEW_ROOT/optiflow/Cargo.toml" --locked --offline --lib explanation::artifact::tests
+cargo +1.89.0 test --manifest-path "$FLOW_REVIEW_ROOT/optiflow/Cargo.toml" --locked --offline --lib artifact_setup_binds_fresh_v3
+```
+
+Compare the actual Optiflow head with
+`8b3af1f3915cc501a849b446921429ede5e67b95` before compilation/install/testing.
+This is the resolved branch head preserving both Optiflow263 and264; original
+explanation head aa366fc702e351bb5cc6a4def825a727ba359c71 remains its parent.
+The same offline-toolchain and source-selection prerequisites apply.
+Unrelated draft263 is not a required input or base; choose/review its comparison
+features separately. No mutable sibling source dependency is introduced.
 
 There is no new qualified Homebrew release/tap from this sprint. The future
 [Homebrew registration guide](../../integrations/homebrew-upscale.md) requires

@@ -1,5 +1,39 @@
 # Flow171 and Flow3 source progress — December 14, 2026
 
+## Current source integration — December 14, 2026
+
+The maintainer authorized merging all open Flow-suite PRs. The preceding
+**fifteen PRs are merged**, including the earlier independent Optiflow263.
+This final Flow183 handoff records their exact merge/source/tree identities in
+[the integration snapshot](SOURCE-MERGES-20261214.json); its
+[current PR state](https://github.com/egohygiene/flow/pull/183) records the last
+integration. Each preceding merge preserved its reviewed source tree and exact
+ordered parent identities. No build/test/native qualification is inferred.
+
+The two Optiflow branches needed a shared architecture resolution.
+Original264 head aa366fc702e351bb5cc6a4def825a727ba359c71 and merged263 main e28d15b1f290528a6b1f1466e7597998b89e8c62
+are parents of resolved head 8b3af1f3915cc501a849b446921429ede5e67b95.
+Both feature sections, CLI commands, contracts and Task commands are preserved;
+the combined main is 04b42d91e39ef0357abb0a397e8c05cad0f21c33.
+The Mac guide now selects that exact resolved source, not the earlier pre-merge
+branch head. All other source head identities below remain valid authored
+subjects; actual merge commits are separate in the snapshot.
+
+Flow171 and Flow3 remain open. Full-master temporal/other precision, video
+watermark integration, genuine curated CPU distribution and individual inherited
+reconciliation still need work. Actual standalone/two-holon interrupted/resumed,
+model/native/media/resource/creative/trust/host/install/release proof remains
+deferred to existing owners and unchanged final Flow88. No original checkbox,
+optional disposition, genuine Docling decision or qualification was fabricated.
+
+## Preserved authored draft snapshot
+
+The remaining dated draft-status text records the earlier authoring phase.
+The integration snapshot and current PR/issue state supersede its status
+navigation, while all original scope, source identities and evidence limits
+remain authoritative.
+
+
 Both issues remain open. This is a source review and implementation handoff,
 not a complete source-phase closeout or native qualification. New changes are
 **stacked draft PRs**, not merged. No original checkbox or optional requirement
@@ -36,16 +70,19 @@ are not immutable released-provider admission.
 | [Renderflow544](https://github.com/egohygiene/renderflow/pull/544) | Structured review-ready Docling decision packet, with genuine decision and unmeasured fields unset | `81f1ca25d53a7e9f3aad907af80e09d81ae8b386` |
 | [Flow180](https://github.com/egohygiene/flow/pull/180) | Actual disabled/local-only native summary adapter, explicit budget scope, retained result and no uncertain inference replay | `ae4662d9ed0f03ea3a9743594770ea5403d2eedc` |
 | [Flow181](https://github.com/egohygiene/flow/pull/181) | Partial pilot inspection and exact start-marker checks for candidate/released paths | `4ce0930aa889bd378849107dd954e2cc89bce897` |
+| [Flow182](https://github.com/egohygiene/flow/pull/182) | Existing test-workspace repair, complete direct-owner intake and later Mac source commands | `194e43e35dd87c2551efa923dc3f3b7830234d90` |
+| [Optiflow264](https://github.com/egohygiene/optiflow/pull/264) | Pinned committed PNG/SVG/FFV1 candidate facts, explicit packet/capability/setup v3 through existing advisory owners | `aa366fc702e351bb5cc6a4def825a727ba359c71` |
 
-This final Flow reconciliation checkpoint follows181 on
-`codex/171-source-reconciliation-20261214`. Its own exact head is the GitHub
+Flow182 replaces new tests' undeclared `tempfile` use with the existing
+owned test workspace, without adding a dependency. This further documentation
+checkpoint follows182 on `codex/171-candidate-facts-handoff-20261214` and records
+the additional independent Optiflow264 source. Its own exact head is the GitHub
 PR head containing this file; a document cannot contain its own commit hash.
-It replaces new tests' undeclared `tempfile` dependency with Flow's existing
-owned test workspace, without adding a dependency, and supplies this ledger,
-the criterion inventory and later operator commands.
 
 Aniflow353→354→355→356→357→358→359→360 form one stack.
-Renderflow543→544 form another. Flow180→181→this checkpoint form the third.
+Renderflow543→544 form another. Flow180→181→182→this checkpoint form the third.
+Optiflow264 independently starts from its recorded main; it is not based on263.
+
 Independent [Optiflow263](https://github.com/egohygiene/optiflow/pull/263),
 head `a7b196de81618864d2992ae4195b0a6f45b71ea7`, remains an unrelated unmerged
 comparison draft; it was not changed or silently integrated by this sprint.
@@ -86,7 +123,7 @@ for the eventual individual source/evidence closeout.
 | A13 |358/360 pin licensed upstream code and implement real bounded still-frame embed/detect, unmarked/wrong-token controls, JPEG/crop/resize retained outputs and quality metrics | **Source still unfinished:** whole-video/time/audio/final-share encoding integration through existing owners. Frame lab is not a production video profile; actual quality/false-positive/false-negative/robustness decision remains |
 | A14 | Existing stamp/pending/upgrade/restore/public packaging;357 adds exact retained proof/header-to-trusted-node active mainnet chain and confirmation checks | Actual node/client/calendar/trust/tamper/time/offline/native proof. Block nTime is not accurate UTC or ownership. Node protocol reference is not client-build source attestation |
 | A15 | Existing [17-criterion Sonic mapping](https://github.com/egohygiene/renderflow/blob/99a7c0c2e69289629a5c833abd50aea17ff08fc6/docs/work/397/SOURCE-CLOSEOUT-20261210.md), deterministic baseline, native-signal projections, provenance/hygiene/cache and advisory graph | Actual current model/semantic/direct-audio/native/provider proof; text-only interpretation is not hearing audio or creative approval |
-| A16 | Existing Optiflow immutable scan/v2 MP4 fact packets, configuration/default/environment/explicit setup, wrapper/Ollama preparation/current status and synthetic walkthrough | **Source still unfinished:** PNG/SVG/FFV1 optimization-outcome explanation projections. Real model/semantic/resource/native checks remain. Explanation never authorizes deletion/mutation/publication |
+| A16 | Existing scan/v2 MP4 facts/configuration/local runtime and walkthrough;264 now adds real committed PNG/SVG/FFV1 candidate readback and pinned path-free packet/sidecar/setup v3 through those same owners | Committed technical candidates only; no fabricated accepted/zero-savings record for noncommitted unchanged/refused/failed attempts or whole-library totals. Individual inherited coverage and actual model/semantic/resource/native checks remain; explanation never authorizes deletion/mutation/publication |
 | A17 | Existing official pinned synthetic Docling evaluator, native structural baseline and bounded comparison;544 adds structured decision packet | Unavailable RSS/runtime/quality/offline/failure fields remain null. Actual adopt/adapt/defer/reject decision is B4 after real evaluation, before defaults change |
 | A18 | Existing independent Renderflow SVG raster/social-card and viewport owners plus Optiflow SVGO/comparison source and provider/gradient repairs | Current real provider/pixel/coordinates/namespace/reference/accessibility/resource/publication/platform acceptance; no duplicate renderer or blanket qualified matrix |
 | A19 |353 privately inspects actual original Python and package provenance, verifies exact archive hash, records no license/lock and reference-only disposition for that specific artifact | Not permission to copy private/unlicensed or AGPL source; not rejection of restoration generally. Existing private VectorLogoZone archive/original/notices and previously scoped website/CDN references remain retained |
@@ -140,8 +177,9 @@ remain unchecked until their complete evidence is genuinely reconciled.
    control/candidate lab through existing decode/frame/assembly/process owners;
    retain actual final-encode transformations and private/clean fallback.
    Production integration depends on actual quality and robustness evidence.
-3. Finish PNG/SVG/FFV1 optimization explanation projections from immutable
-   existing outcome facts, keeping optimization and runtime owners unchanged.
+3. Review/integrate Optiflow264's committed PNG/SVG/FFV1 source and reconcile
+   any remaining inherited outcome scope individually. Do not invent records
+   for noncommitted attempts; keep existing optimization/runtime owners.
 4. Complete genuine licensed CPU distribution inputs and individual inherited
    source reconciliation without manufacturing missing artifacts or evidence.
 5. Integrate reviewed draft stacks, then perform the deferred full-suite proof,
