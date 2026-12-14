@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-roadmap
 title: Flow Roadmap
 kind: architecture-document
-version: 1.3.20
+version: 1.3.21
 status: draft
 owners:
   - egohygiene
@@ -38,8 +38,10 @@ verification, a real still-frame watermark lab and a Docling decision packet.
 Native algorithms remain with their independently usable providers.
 
 Neither Flow171 nor Flow3 is complete. Full-master temporal/other precision
-finishing, video-level watermark integration and broader optimization-explanation
-inputs retain source work. A curated CPU bundle, actual independent/two-provider
+finishing and video-level watermark integration retain source work.
+The further independent Optiflow264 draft adds committed PNG/SVG/FFV1 facts
+through the existing advisory/runtime owners; noncommitted outcomes and
+whole-library totals are not fabricated. A curated CPU bundle, actual independent/two-provider
 interruption/resume proof, native/resource/creative/provider/trust evidence and
 a genuine Docling decision remain explicit. Draft source, retained byte checks
 and protocol references do not establish those facts.

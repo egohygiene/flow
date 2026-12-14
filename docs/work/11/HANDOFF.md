@@ -1,3 +1,30 @@
+## Additional candidate-fact source handoff — December 14, 2026
+
+The [current ledger](../171/SOURCE-PROGRESS-20261214.md) now also records
+independent Optiflow264, exact head aa366fc702e351bb5cc6a4def825a727ba359c71.
+This final Flow documentation checkpoint follows182. The sprint has15 new
+draft checkpoints: Aniflow353–360, Renderflow543–544, Flow180–this checkpoint,
+and Optiflow264. None is merged or executed; mains remain unchanged.
+
+Optiflow264 fills the explicit committed PNG/SVG/FFV1 candidate explanation
+lane through existing native artifact readers and advisory/runtime owners.
+Two independently pinned private record identities and twelve numeric facts
+enter packet v3, with a fresh capability/setup version. Old locks stay closed.
+It invents no accepted record for noncommitted attempts, whole-library savings,
+fresh originals, native/semantic qualification or mutation/publication authority.
+Nine authored controls are NOT RUN. Independent Optiflow263 remains untouched.
+
+The [Mac source guide](../171/MAC-REVIEW-20261214.md) includes the exact optional
+Optiflow draft and focused test commands. Actual toolchain/dependency/native/
+model/host/release gates remain. Full-master temporal/other precision and video
+watermark source work, genuine curated CPU distribution inputs and individual
+inherited reconciliation remain; neither Flow171 nor Flow3 is closed.
+All execution deferrals and unchanged final Flow88 ordering continue.
+
+The following handoff is the immediately preceding source snapshot.
+
+---
+
 ## Flow171 and Flow3 source handoff — December 14, 2026
 
 The [current source ledger](../171/SOURCE-PROGRESS-20261214.md) supersedes dated
