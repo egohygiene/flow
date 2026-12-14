@@ -99,7 +99,8 @@
         "brew-register",
         "brew-registration-status",
         "upscale-owner-request",
-        "upscale-preflight"
+        "upscale-preflight",
+        "pilot-inspect"
       ]
     },
     "outcome": {

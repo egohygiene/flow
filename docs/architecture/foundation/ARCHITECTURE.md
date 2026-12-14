@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.58.9
+version: 0.58.10
 status: draft
 owners:
   - egohygiene
@@ -20,6 +20,24 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Two-holon pilot inspection
+
+The existing fixed manual-SRT pilot is the current Aniflow/Renderflow source
+composition for Flow3. An additive read-only inspection projects the exact
+saved plan, native contract/row/provider/configuration/input identities, start
+markers, accepted outputs and per-stage recovery diagnostics. One blocked
+stage does not hide another stage's accepted results. Candidate and released
+execution continue through their existing separate authority paths; inspection
+cannot authenticate a serialized release admission or authorize replay.
+
+Started markers are checked before retained stage reuse in both paths. An
+unknown, stale, orphaned or missing marker requires explicit reconciliation.
+The earlier restore-and-assess document remains an independent retained
+scenario proposal; no inspection report pretends its Optiflow rescan ran.
+Standalone/native/released interrupted-and-resumed proof remains real evidence
+required by Flow3/51/52/53, separate from authored source and fixtures.
+
 
 ## Optional local summary consumer
 

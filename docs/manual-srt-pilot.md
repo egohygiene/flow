@@ -66,3 +66,30 @@ domain/review operations after native completion.
 This source checkpoint used no private Akashic media and ran no build, test,
 validator, CLI, provider, model, media, installation or publishing operation.
 Qualification and final sweep remain open in the existing issues; #88 is last.
+
+
+## Partial results and exact start markers
+
+The SDK `pilot::inspection::inspect` and additive command inspect the exact
+independently supplied plan against retained state:
+
+```text
+flow pilot-inspect --plan /private/pilot-plan.json --run-directory /private/akashic-pilot --format json
+```
+
+The versioned result lists each stage's exact provider/contract/row/configuration,
+source/effect identity, start-marker pin, current native receipt/artifact pins,
+and not-started/complete/recovery-required/blocked state. A blocked or missing
+stage does not hide accepted results from another stage. Inspection launches
+nothing and does not create missing paths. A partial report uses exit9.
+
+Both candidate and released continuation now require the matching original start
+marker before existing native state is reused. A missing/foreign marker, lost
+started directory, changed selected bytes or partial native run requires explicit
+reconciliation; inspection grants no replay or adoption authority.
+
+A report can say all current native stages are complete while separately leaving
+standalone, actual interrupted/resumed execution and released-provider proof
+unestablished. Released authority still requires the existing opaque verifier.
+See the [Flow3 acceptance mapping](work/3/SOURCE-CLOSEOUT-20261214.md).
+The marker/oversize/symlink controls are authored, NOT RUN.

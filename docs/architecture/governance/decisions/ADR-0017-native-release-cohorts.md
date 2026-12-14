@@ -77,3 +77,17 @@ A native candidate or disabled receipt is not a reviewed/publication artifact.
 Resume can admit an exact completed native receipt, but never replays an uncertain
 generation. The existing runner, domain validators and approval owner remain.
 This source-only continuation does not ratify the ADR or qualify a release.
+
+## Two-holon pilot recovery continuation
+
+The existing manual-SRT pilot composes native Aniflow and Renderflow rows.
+Its read-only per-stage inspection projects exact provider/contract/configuration/
+source/output identities and recovery diagnostics even when another stage is
+blocked. It checks the saved plan and exact candidate/released start markers.
+Both existing execution paths require matching start markers before reuse.
+
+Inspection deliberately does not deserialize released declarations into trusted
+evidence, invoke a provider or approve a replay. Actual standalone and
+interrupted-and-resumed released-provider proof remains required. The earlier
+Optiflow/Aniflow restore-and-assess proposal is retained; this continuation does
+not claim its scans ran. Proposed status remains unchanged.
