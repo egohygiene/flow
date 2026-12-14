@@ -1,3 +1,48 @@
+## Flow171 and Flow3 source handoff — December 14, 2026
+
+The [current source ledger](../171/SOURCE-PROGRESS-20261214.md) supersedes dated
+navigation below while preserving every original scope/evidence limit.
+
+New ordered drafts: Aniflow353→354→355→356→357→358→359→360;
+Renderflow543→544; Flow180→181→this final reconciliation checkpoint.
+Renderflow543's new public native descriptor/status is required by Flow180.
+No new draft was merged. Mains remain Aniflow9c2ff31b, Renderflow99a7c0c2,
+Flow2b45f8db and Optiflow93741618. Independent Optiflow263 stays untouched.
+
+The drafts add private prototype source disposition, bounded automatic/OCIO
+SDR preparation, encrypted key use/setup, trusted-node OTS verification, actual
+still-frame watermark lab, retained local summary/Flow consumer, partial pilot
+inspection/exact durable starts, and a review-ready Docling packet. The final
+checkpoint repairs undeclared test-fixture dependency use through Flow's existing
+workspace helper. No new dependency or sibling domain engine is introduced.
+
+Twelve complete direct owner bodies and current comment collections were read.
+The [machine inventory](../171/REQUIREMENT-INVENTORY-20261214.json) preserves276
+current checklist lines (272 unchecked, four already checked), preserving their
+original states without inferring new completion. Historical272 counted only
+unchecked lines. Complete original non-checkbox/
+predecessor/comment scope remains authoritative.
+
+Both Flow171 and Flow3 remain open. Still-unfinished source includes full-master
+temporal/other precision finishing, video-level watermark integration and broader
+PNG/SVG/FFV1 explanation projections. A real licensed curated CPU distribution
+and individual inherited source reconciliation remain. Flow3 needs actual
+standalone/two-provider/interrupted/resumed native proof, not source composition
+alone. No optional-feature waiver or genuine Docling decision was manufactured.
+
+[Later Mac source installation and focused test commands](../171/MAC-REVIEW-20261214.md)
+use repository-local .cache and exact reviewed source candidates; they do not
+provide a qualified Homebrew release or fabricated cohort. All compiler/build/
+tests/fmt/lint/schema/native/model/media/host/CI/download/install/Homebrew/tag/
+release execution remains **NOT RUN/deferred**. Credentials/RPC/inference/
+service/provider/upload/spend actions were not performed.
+
+After remaining suite implementation, Flow88 remains the unchanged final owner
+for fresh-clone full-suite/operator tests, deep audit/refactor/fixes, a new polish
+roadmap and actual coordinated releases. Following handoffs are dated history.
+
+---
+
 ## Complete temporal accounting handoff — December13,2026
 
 Aniflow344 then Flow177 are merged with exact reviewed source trees checked.
