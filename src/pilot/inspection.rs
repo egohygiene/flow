@@ -196,7 +196,7 @@ mod tests {
     use super::*;
     #[test]
     fn started_marker_cannot_be_retargeted_or_silently_repaired(){
-        let root=tempfile::tempdir().unwrap();
+        let root=crate::test_workspace::Workspace::new().unwrap();
         let expected=json!({"schema_version":"flow.pilot-stage-start/v1","pilot_plan_sha256":"a".repeat(64),"stage_plan_sha256":"b".repeat(64),"role":"video"});
         let p=root.path().join("stage-00-started.json");
         assert!(read_marker(root.path(),0,&expected,&crate::NeverCancelled).unwrap().is_none());
@@ -209,7 +209,7 @@ mod tests {
     }
     #[test]
     fn marker_symlinks_and_oversized_documents_are_not_adopted(){
-        let root=tempfile::tempdir().unwrap();
+        let root=crate::test_workspace::Workspace::new().unwrap();
         let p=root.path().join("stage-00-started.json");
         fs::write(&p,vec![b'x';16385]).unwrap();
         assert!(read_marker(root.path(),0,&json!({}),&crate::NeverCancelled).is_err());

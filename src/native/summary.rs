@@ -299,8 +299,8 @@ mod tests {
         assert!(validate_descriptor(&serde_json::json!({"profiles":[{"id":PROFILE,"source_mutation":false}]})).is_err());
         validate_descriptor(&serde_json::json!({"profiles":[{"id":PROFILE,"source_mutation":false,"schemas":["renderflow.publication-summary/v1","renderflow.ai-runtime-profile/v1","renderflow.summary-status/v1"]}]})).unwrap();
     }
-    fn local_fixture() -> (tempfile::TempDir, Request, Configuration) {
-        let root=tempfile::tempdir().unwrap();
+    fn local_fixture() -> (crate::test_workspace::Workspace, Request, Configuration) {
+        let root=crate::test_workspace::Workspace::new().unwrap();
         let p=|name:&str|NativePath::from_path(&root.path().join(name));
         let text=b"Original synthetic comic text.";
         fs::write(root.path().join("comic.txt"),text).unwrap();

@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-roadmap
 title: Flow Roadmap
 kind: architecture-document
-version: 1.3.19
+version: 1.3.20
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-13
+updated: 2026-12-14
 governed_by:
   - architecture-roadmap
 depends_on:
@@ -23,24 +23,36 @@ supersedes: []
 
 # Flow Roadmap
 
-## Current capability horizon
+## Current capability horizon — December 14, 2026
 
-Aniflow344 then Flow177 are merged in reviewed order. The
-[temporal accounting ledger](docs/work/171/TEMPORAL-CAPACITY-20261213.md) records
-the new five-checkpoint source stack, retained scope and limited evidence.
-Detailed tasks stay in that ledger and Flow171; dated navigation below is history.
+The [current source ledger](docs/work/171/SOURCE-PROGRESS-20261214.md) records
+the ordered draft work for Flow171 and Flow3, exact provider heads, remaining
+implementation and separate final acceptance. The original twelve owner bodies,
+all current comments and 276 checklist lines were inspected; the machine
+inventory retains their requirements without inferring completion.
 
-The near-term outcome remains an original-preserving local video journey with
-independently useful providers and explicit resource/dependency diagnostics.
-Complete spatial/RIFE/cache/derived-assembly and accepted-run logical capacity
-composition is now source-authored. Raw/foreign export admission and independent
-remaining owners still need implementation. A real curated CPU bundle and
-actual ABI/license/offline/performance/quality/intended-video evidence remain.
+The new drafts add an actual local-summary consumer and retained native status,
+partial pilot inspection with durable-start checks, bounded automatic/OCIO SDR
+preparation, encrypted signing and explicit credential setup, trusted-node OTS
+verification, a real still-frame watermark lab and a Docling decision packet.
+Native algorithms remain with their independently usable providers.
 
-After implementation, retain the agreed fresh-clone full-suite/operator tests,
+Neither Flow171 nor Flow3 is complete. Full-master temporal/other precision
+finishing, video-level watermark integration and broader optimization-explanation
+inputs retain source work. A curated CPU bundle, actual independent/two-provider
+interruption/resume proof, native/resource/creative/provider/trust evidence and
+a genuine Docling decision remain explicit. Draft source, retained byte checks
+and protocol references do not establish those facts.
+
+After implementation, preserve the agreed fresh-clone full-suite/operator tests,
 deep audit/refactor/fixes and new polish roadmap in Flow88. Actual coordinated
 immutable releases, checksums, Homebrew/install channels and measured
-compatibility follow those acceptance gates.
+compatibility follow those acceptance gates. The
+[operator handoff](docs/work/171/MAC-REVIEW-20261214.md) gives commands for that
+later selected session; none was executed in this source sprint.
+
+Following dated sections retain their historical states/counts; the current
+ledger and live issues supersede their navigation, not their original scope.
 
 ## Current Flow171 P1–P4 source review
 
