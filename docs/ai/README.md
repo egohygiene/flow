@@ -1,5 +1,10 @@
 # Optional AI integration inventory
 
+The [explicit local summary consumer](summary-consumer.md) adds a source candidate
+route over Renderflow's native runtime/receipt contract. It does not silently
+translate unsupported portable resource guarantees or establish a released
+interface. The dated inventories below retain their historical evidence.
+
 Current source reconciliation: [December10 consumer handoff](../work/80/CONSUMER-CLOSEOUT-20261210.md). The dated absence/release observations below remain historical; current domain consumers exist, while released Flow summary interoperability and actual runtime qualification remain unfinished.
 
 Source continuation: [main command setup delivery](cli.md) exposes the existing
