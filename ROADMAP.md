@@ -23,6 +23,20 @@ supersedes: []
 
 # Flow Roadmap
 
+## Source-gap reconciliation checkpoint — December15,2026
+
+The [current source trace](docs/work/88/source-reconciliation-20261215/README.md)
+maps the full38-packet intake and preserves its655 historical checklist
+occurrences without accepting them. Four bounded source fixes are drafted:
+finishing member admission, stable explicit managed settings, cache defaults
+and actual locked wheel identity. The complete broader source/native/decision/
+release scope remains with [flow#88](https://github.com/egohygiene/flow/issues/88).
+
+This is source-only review and draft authoring. No execution or qualification
+occurred. See the trace for genuine remaining observability/OTel, shared-owner,
+Mac cross-volume, native recovery/route and reviewed restoration handoff gaps.
+The dated notes below preserve earlier state and do not define live PR counts.
+
 ## One final boss-session owner — December15,2026
 
 The maintainer requested the remaining four-repo queue converge on

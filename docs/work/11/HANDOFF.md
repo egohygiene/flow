@@ -1,3 +1,27 @@
+## Source-gap reconciliation drafts — December15,2026
+
+The maintainer authorized source-gap reconciliation and bounded fixes under
+[flow#88](https://github.com/egohygiene/flow/issues/88).
+[The current source trace](../88/source-reconciliation-20261215/README.md)
+preserves all38 intake owner packets,84 comments and655 historical body-checklist
+occurrences. It records four concrete source repairs and broader unaccepted
+source, dependency, native, review and release scope.
+
+New source drafts: flow190, then this ledger checkpoint; aniflow365→366→367
+independently. Current main snapshots are recorded in the ledger; re-query
+live refs and PRs before more work. All seven prior finishing/project/CPU/native
+transaction/PNG source PRs are merged. None of these new drafts is merged.
+
+Only source/JSON-text/local-reference/Git/file inspection is in scope.
+Compiler/build/tests/fmt/lint/schema engines/native/media/model/host/dependency/
+download/install/Homebrew/CI/tags/releases remain NOT RUN/deferred.
+Source trace/navigation is not exhaustive transitive predecessor reconciliation
+or acceptance. The live final owner and complete original scope remain active.
+
+Earlier dated handoffs below retain their historical subjects and limits.
+
+---
+
 ## Final boss-session handoff — December15,2026
 
 The maintainer authorized merging the open source drafts and converging the
