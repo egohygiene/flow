@@ -1,0 +1,18 @@
+{
+  "schema": "flow.issue-source-snapshot/v1",
+  "captured_at": "2026-12-15T01:48:51Z",
+  "context_only": true,
+  "execution_authority": false,
+  "publication_authority": false,
+  "repository": "egohygiene/flow",
+  "number": 73,
+  "url": "https://github.com/egohygiene/flow/issues/73",
+  "title": "[Adapter] Orchestrate released Optiflow exact-dedup transactions with explicit authority",
+  "state_at_intake": "open",
+  "created_at": "2026-09-27T14:24:59Z",
+  "updated_at": "2026-09-27T14:24:59Z",
+  "labels": [],
+  "body": "Suite roadmap: #11\nDepends on: #50 and egohygiene/optiflow#93\nFollows the first read-only Flow release path; does not block #53/#54.\n\n## Outcome\n\nAdd separately authorized Flow orchestration of the exact-duplicate `v0.2.0` Optiflow quarantine, status/resume/restore, and retained-copy finalization capabilities after their immutable release is qualified. The initial #50 read-only adapter can close against v0.1.1 without claiming mutation.\n\n## Acceptance criteria\n\n- [ ] Pin the independently verified v0.2 asset digest, structured CLI/schema versions, supported OS/filesystem matrix, release qualification, and capability identities; reject earlier read-only releases for mutation.\n- [ ] Map Flow effect class, plan/approval fingerprints, root/subtree and resource bounds, volume identity, and explicit finalization authority into Optiflow's own versioned transaction contract without forging historical records.\n- [ ] Preserve provider journal/evidence references and distinguish in-flight, quarantined, restored, irreversible-finalized, ambiguous, and refused states in aggregate Flow evidence.\n- [ ] Fail closed on stale identity, disconnect/remount, insufficient reserves, unsupported host, approval mismatch, and version skew. No implicit mutation from an inspect/plan request.\n- [ ] Prove synthetic same/cross-volume success, refusal, interruption, recovery, and logical-versus-observed-physical accounting through clean-installed artifacts; no private user media.\n- [ ] Publish a new Flow compatibility manifest and operator runbook. Existing Flow/provider releases and original read-only capabilities remain immutable.\n\n## Non-goals\n\nDirect deletion, PNG optimization, automatic finalization, or applying plans to real user media as a test.\n",
+  "comments": [],
+  "attachments": "preserved by original public references; attachment bytes were not fetched"
+}

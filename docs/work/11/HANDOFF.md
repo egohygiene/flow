@@ -1,3 +1,21 @@
+## Final boss-session handoff — December15,2026
+
+The maintainer authorized merging the open source drafts and converging the
+remaining Flow suite queue on [Flow88](https://github.com/egohygiene/flow/issues/88).
+Aniflow361→362 and Flow184 are merged with exact reviewed trees/ordered parents.
+The37 other trackers' remaining scope transfers to this final owner, with full
+original bodies/current comments captured in [the source intake](../88/source-intake-20261215/README.md).
+
+Use [the boss-session guide](../88/BOSS-SESSION-20261215.md). Finish independent
+source gaps and criterion reconciliation under Flow88; defer the genuinely
+maintainer-dependent decisions and hands-on checks to the final session. All
+technical ownership, original non-checkbox/predecessor scope and actual release/
+review/consumer gates survive. Closed trackers do not mean finished features.
+
+Compiler/build/tests/fmt/lint/schema/native/model/media/host/CI/download/install/
+release remain NOT RUN/deferred. No final session, qualification or publication
+occurred. Earlier dated handoffs below are retained history and source references.
+
 ## Current continuation handoff — December14,2026,23:16 UTC
 
 All16 prior suite PRs are merged. This push adds unmerged Aniflow361→362

@@ -1,0 +1,18 @@
+{
+  "schema": "flow.issue-source-snapshot/v1",
+  "captured_at": "2026-12-15T01:48:51Z",
+  "context_only": true,
+  "execution_authority": false,
+  "publication_authority": false,
+  "repository": "egohygiene/flow",
+  "number": 74,
+  "url": "https://github.com/egohygiene/flow/issues/74",
+  "title": "[Adapter] Consume released Optiflow lossless-PNG replacement profile",
+  "state_at_intake": "open",
+  "created_at": "2026-09-27T14:25:08Z",
+  "updated_at": "2026-09-27T14:25:08Z",
+  "labels": [],
+  "body": "Suite roadmap: #11\nDepends on: #73 and egohygiene/optiflow#95\nDoes not block the first Flow release (#54).\n\n## Outcome\n\nExpose Optiflow's independently released, validated lossless-PNG replacement profile through a versioned Flow capability without treating a smaller candidate as permission to mutate a source.\n\n## Acceptance criteria\n\n- [ ] Lock the exact Optiflow release, OxiPNG provider/validator evidence, profile/schema versions, artifact digests, and supported static PNG subset.\n- [ ] Present candidate generation, independent validation, transaction approval, quarantine/restore, and irreversible finalization as distinct authority/effect steps in Flow's plan and durable state.\n- [ ] Preserve source/candidate byte identities, decoded-sample and metadata/chunk preservation evidence, strict size reduction, resource bounds, and no unsupported APNG/interlace claims.\n- [ ] Reject stale candidates, mismatched locks, larger/invalid outputs, unsupported formats, missing property guarantees, and ambiguous transactions with typed recoverable diagnostics.\n- [ ] Prove a synthetic clean-install positive route plus failure/interruption/restore fixtures; distinguish encoded-byte savings from observed physical reclamation.\n- [ ] Publish a compatible Flow release/manifest and docs; preserve independently usable Optiflow and immutable historical Flow releases.\n\n## Non-goals\n\nLossy conversion, bulk media optimization, automatic source replacement, or tests against private user collections.\n",
+  "comments": [],
+  "attachments": "preserved by original public references; attachment bytes were not fetched"
+}
