@@ -1207,3 +1207,13 @@ plan after source acceptance. It does not introduce a workflow graph, process
 engine, automatic lyric recognition, caption approval or publishing authority.
 Reusable settings replace whole values; originals, installations, preparation,
 tools and review evidence remain outside new private writable project bundles.
+
+## Native finishing output admission
+
+The finite finishing bridge checks the native portable output-name and
+case-insensitive ancestor-collision rules before planning or saving a project.
+This is protocol admission, not a second media validator. It preserves exact
+names rather than sanitizing them. Unicode source, tool, asset and workspace
+paths remain supported where the selected native interface admits them;
+relative delivery member names retain Aniflow's portable ASCII contract.
+Native plan/status/QC and separate approvals retain their existing authority.

@@ -36,21 +36,38 @@ struct Selection {
     destinations: Vec<String>,
     audio: String,
 }
+// Match the selected native wire contract before a Flow workspace is written.
+// This validates portable member names only; native owners still validate media.
+fn output_key(output: &Path) -> Result<String, Error> {
+    let name = output.to_str().ok_or_else(|| error(Code::InvalidInput, "UTF-8 delivery member required"))?;
+    if name.is_empty() || name.len() > 240 || output.is_absolute()
+        || output.extension().and_then(|v| v.to_str()) != Some("mp4")
+        || name.split('/').any(|part| {
+            let stem = part.split('.').next().unwrap_or_default().to_ascii_lowercase();
+            part.is_empty() || matches!(part, "." | "..") || part.ends_with([' ', '.'])
+                || !part.bytes().all(|b| b.is_ascii_alphanumeric() || b" ._-".contains(&b))
+                || matches!(stem.as_str(), "con" | "prn" | "aux" | "nul")
+                || (stem.len() == 4 && (stem.starts_with("com") || stem.starts_with("lpt"))
+                    && matches!(stem.as_bytes()[3], b'1'..=b'9'))
+        })
+    { return Err(error(Code::InvalidInput, "native finishing requires portable relative ASCII .mp4 delivery members")); }
+    Ok(name.to_ascii_lowercase())
+}
 fn selections(config: &Value) -> Result<Vec<Selection>, Error> {
     let rows: Vec<Selection> = decode(config["project"]["variants"].clone())?;
     let mut ids = BTreeSet::new();
-    let mut outputs = BTreeSet::new();
+    let mut outputs = BTreeSet::<String>::new();
     if rows.is_empty() || rows.len() > 16 || !rows.iter().any(|v| v.required) {
         return Err(error(Code::InvalidInput, "one to sixteen variants and at least one required variant"));
     }
     for row in &rows {
-        let name = row.output_path.to_str().ok_or_else(|| error(Code::InvalidInput, "UTF-8 delivery path"))?;
+        let key = output_key(&row.output_path)?;
         if row.id.is_empty() || row.id.len() > 64 || !row.id.as_bytes()[0].is_ascii_lowercase()
             || !row.id.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"-_".contains(&b))
-            || !ids.insert(row.id.clone()) || name.is_empty() || name.len() > 240
-            || row.output_path.is_absolute() || name.split('/').any(|p| p.is_empty() || matches!(p, "." | ".."))
-            || row.output_path.extension().and_then(|p| p.to_str()) != Some("mp4")
-            || !outputs.insert(name.to_ascii_lowercase()) || !row.destinations.is_empty()
+            || !ids.insert(row.id.clone())
+            || outputs.iter().any(|other| key == *other
+                || key.starts_with(&format!("{other}/")) || other.starts_with(&format!("{key}/")))
+            || !outputs.insert(key) || !row.destinations.is_empty()
             || !matches!(row.audio.as_str(), "preserve_exact" | "require_silent_source")
             || !matches!(row.role.as_str(), "clean" | "watermarked" | "captioned" | "watermarked_captioned"
                 | "clean_share" | "watermarked_share" | "captioned_share" | "watermarked_captioned_share")
@@ -333,6 +350,7 @@ pub(super) fn inventory(receipt: &Receipt, value: &Value) -> Result<Vec<Artifact
 mod tests;
 
 pub(super) fn inputs(config: &Value, master: &FilePin) -> Result<Vec<NativePath>, Error> {
+    selections(config)?;
     let (mut files, _) = selected_paths(config)?;
     files.remove(&location(config, "provider_executable")?);
     files.remove(&path(&master.path)?);
@@ -340,6 +358,7 @@ pub(super) fn inputs(config: &Value, master: &FilePin) -> Result<Vec<NativePath>
         .chain(files.into_iter().map(|p| NativePath::from_path(&p))).collect())
 }
 pub(super) fn paths(config: &Value) -> Result<Vec<PathBuf>, Error> {
+    selections(config)?;
     let (files, dirs) = selected_paths(config)?;
     Ok(files.into_iter().chain(dirs).collect())
 }
