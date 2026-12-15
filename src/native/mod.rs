@@ -1618,3 +1618,56 @@ fn resume_authorized(
     }
     .map_err(|e| context_error(e, root))
 }
+
+/// Exact retained source-master projection for finite project composition.
+/// Native finishing will independently reobserve its parent before execution.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SourceMaster {
+    pub native_run: NativePath,
+    pub master: FilePin,
+    pub master_artifact_id: String,
+    pub original_source_id: String,
+    pub completion_id: String,
+}
+pub fn source_master(plan: &Plan, token: &dyn CancellationSignal) -> Result<SourceMaster, Error> {
+    if plan.row.tool != Tool::Aniflow
+        || !["source-video-import-v1", "music-video-source-v1"].contains(&plan.row.profile.as_str())
+        || plan.sources.len() != 1
+    { return Err(error(Code::Unavailable, "one exact source/import plan required")); }
+    plan.require_current(token)?;
+    let root = path(&plan.request.run_directory)?;
+    let status = observe_receipt(&root, &plan.plan_sha256, token)?;
+    let receipt = status.receipt.ok_or_else(|| error(Code::RecoveryRequired, "source master is not accepted yet"))?;
+    let bytes = command::read_document(&path(&receipt.acceptance_file)?, MAX_DOCUMENT)?;
+    if release_cohort::sha256(&bytes) != receipt.acceptance_sha256 {
+        return Err(error(Code::StalePlan, "source acceptance changed"));
+    }
+    let domain: Value = command::strict_json::decode(&bytes, MAX_DOCUMENT)?;
+    let completion = &domain["native_completion"];
+    let originals = completion["source_lineage"].as_array()
+        .ok_or_else(|| error(Code::RecoveryRequired, "source lineage missing"))?
+        .iter().filter(|s| s["sha256"] == plan.sources[0].sha256
+            && s["byte_count"].as_u64() == Some(plan.sources[0].byte_count)
+            && s["file_count"] == 1).collect::<Vec<_>>();
+    let masters = artifact_inventory(&root, &plan.plan_sha256, token)?.into_iter()
+        .filter(|a| a.purpose == "clean_archival_master").collect::<Vec<_>>();
+    if originals.len() != 1 || masters.len() != 1 {
+        return Err(error(Code::RecoveryRequired, "source original/master selection is ambiguous"));
+    }
+    let id = |v: &Value, name: &str| -> Result<String, Error> {
+        v[name].as_str().filter(|s| !s.is_empty() && s.len() <= 256)
+            .map(str::to_owned).ok_or_else(|| error(Code::RecoveryRequired, "source identity missing"))
+    };
+    let value = SourceMaster {native_run:receipt.native_run,master:masters[0].file.clone(),
+        master_artifact_id:masters[0].artifact_id.clone(),original_source_id:id(originals[0], "id")?,
+        completion_id:id(completion, "completion_id")?};
+    plan.require_current(token)?;
+    Ok(value)
+}
+pub(crate) fn finishing_inputs(config: &Value, master: &FilePin) -> Result<Vec<NativePath>, Error> {
+    finishing::inputs(config, master)
+}
+pub(crate) fn finishing_selected_paths(config: &Value) -> Result<Vec<PathBuf>, Error> {
+    finishing::paths(config)
+}

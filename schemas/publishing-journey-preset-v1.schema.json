@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/flow/schemas/publishing-journey-preset-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "preset_id",
+    "installation",
+    "finishing",
+    "finishing_row",
+    "tool_directories",
+    "limits"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "flow.publishing-journey-preset/v1"
+    },
+    "preset_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96
+    },
+    "installation": {
+      "$ref": "publishing-journey-v1.schema.json#/properties/installation"
+    },
+    "finishing": {
+      "$ref": "publishing-journey-v1.schema.json#/properties/finishing"
+    },
+    "finishing_row": {
+      "$ref": "publishing-journey-v1.schema.json#/properties/finishing_row"
+    },
+    "tool_directories": {
+      "$ref": "publishing-journey-v1.schema.json#/properties/tool_directories"
+    },
+    "limits": {
+      "$ref": "publishing-journey-v1.schema.json#/properties/limits"
+    }
+  }
+}

@@ -88,6 +88,7 @@ pub const COMMANDS: &[&str] = &[
     "publication-project-catalog",
     "publication-project-status",
     "project-resolve",
+    "project-source-plan",
     "project-preview",
     "project-prepare",
     "project-status",
@@ -323,6 +324,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
                 "--verifier-sha256",
             ],
             "project-resolve" => &["--preset", "--selection", "--output"],
+            "project-source-plan" => &["--project", "--output"],
             "project-preview" | "project-prepare" => &["--project"],
             "project-status" => &["--workspace", "--record-sha256"],
             "publisher-verify" => &[
@@ -531,6 +533,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             "--verifier-sha256",
         ],
         "project-resolve" => &["--preset", "--selection", "--output"],
+            "project-source-plan" => &["--project", "--output"],
         "project-preview" | "project-prepare" => &["--project"],
         "project-status" => &["--workspace", "--record-sha256"],
         "publisher-verify" => &[

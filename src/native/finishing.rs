@@ -331,3 +331,15 @@ pub(super) fn inventory(receipt: &Receipt, value: &Value) -> Result<Vec<Artifact
 }
 #[cfg(test)]
 mod tests;
+
+pub(super) fn inputs(config: &Value, master: &FilePin) -> Result<Vec<NativePath>, Error> {
+    let (mut files, _) = selected_paths(config)?;
+    files.remove(&location(config, "provider_executable")?);
+    files.remove(&path(&master.path)?);
+    Ok(std::iter::once(master.path.clone())
+        .chain(files.into_iter().map(|p| NativePath::from_path(&p))).collect())
+}
+pub(super) fn paths(config: &Value) -> Result<Vec<PathBuf>, Error> {
+    let (files, dirs) = selected_paths(config)?;
+    Ok(files.into_iter().chain(dirs).collect())
+}

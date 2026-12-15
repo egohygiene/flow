@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/flow/schemas/publishing-journey-selection-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "metadata",
+    "source",
+    "manual_srt",
+    "workspace",
+    "finishing",
+    "finishing_row"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "flow.publishing-journey-selection/v1"
+    },
+    "metadata": {
+      "$ref": "publishing-journey-v1.schema.json#/properties/metadata"
+    },
+    "source": {
+      "$ref": "publishing-journey-v1.schema.json#/properties/source"
+    },
+    "manual_srt": {
+      "$ref": "publishing-journey-v1.schema.json#/properties/manual_srt"
+    },
+    "workspace": {
+      "$ref": "publishing-journey-v1.schema.json#/properties/workspace"
+    },
+    "finishing_row": {
+      "$ref": "publishing-journey-v1.schema.json#/properties/finishing_row"
+    },
+    "finishing": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "publishing-journey-v1.schema.json#/properties/finishing"
+        }
+      ]
+    }
+  }
+}

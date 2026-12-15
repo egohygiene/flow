@@ -1,0 +1,122 @@
+{
+  "schema_version": "flow.publishing-journey-preset/v1",
+  "preset_id": "reviewed-logo-delivery",
+  "installation": {
+    "root": {
+      "encoding": "utf8",
+      "value": "/REPLACE/installation"
+    },
+    "receipt_sha256": "REPLACE_WITH_OBSERVED_INSTALLATION_RECEIPT_SHA256"
+  },
+  "finishing": {
+    "coordinator_schema": "aniflow.finishing-coordinator-request/v6",
+    "project_schema": "aniflow.finishing-variants-request/v5",
+    "delivery": {
+      "schema": "aniflow.video-assembly-configuration/v1",
+      "ffmpeg": {
+        "executable": "/synthetic/ffmpeg",
+        "version": "8.0.1",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "ffprobe": {
+        "executable": "/synthetic/ffprobe",
+        "version": "8.0.1",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "delivery_crf": 18,
+      "preset": "medium",
+      "delivery_metadata": {
+        "schema": "aniflow.delivery-metadata-policy/v1",
+        "mode": "preserve",
+        "approved": {}
+      },
+      "timeout_milliseconds": 21600000,
+      "maximum_capture_bytes": 67108864,
+      "maximum_source_bytes": 68719476736,
+      "maximum_output_bytes": 137438953472,
+      "maximum_frame_bytes": 268435456,
+      "maximum_total_frame_bytes": 274877906944,
+      "maximum_pixels": 134217728,
+      "maximum_working_bytes": 2199023255552,
+      "minimum_free_bytes": 67108864
+    },
+    "variants": [
+      {
+        "id": "logo",
+        "role": "watermarked",
+        "required": true,
+        "output_path": "logo.mp4",
+        "destinations": [],
+        "audio": "preserve_exact"
+      }
+    ],
+    "creator_text": null,
+    "creator_image": {
+      "schema": "aniflow.creator-image-configuration/v1",
+      "tools": {
+        "schema": "aniflow.video-assembly-configuration/v1",
+        "ffmpeg": {
+          "executable": "/synthetic/ffmpeg",
+          "version": "8.0.1",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "ffprobe": {
+          "executable": "/synthetic/ffprobe",
+          "version": "8.0.1",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        },
+        "delivery_crf": 18,
+        "preset": "medium",
+        "delivery_metadata": {
+          "schema": "aniflow.delivery-metadata-policy/v1",
+          "mode": "preserve",
+          "approved": {}
+        },
+        "timeout_milliseconds": 21600000,
+        "maximum_capture_bytes": 67108864,
+        "maximum_source_bytes": 68719476736,
+        "maximum_output_bytes": 137438953472,
+        "maximum_frame_bytes": 268435456,
+        "maximum_total_frame_bytes": 274877906944,
+        "maximum_pixels": 134217728,
+        "maximum_working_bytes": 2199023255552,
+        "minimum_free_bytes": 67108864
+      },
+      "image": {
+        "file": "/synthetic/creator-logo.png",
+        "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "width": 512,
+        "height": 256,
+        "color_intent": "srgb",
+        "alpha_mode": "straight",
+        "style": {
+          "position": "bottom_right",
+          "width_basis_points": 2000,
+          "margin_x_width_basis_points": 200,
+          "margin_y_width_basis_points": 200,
+          "opacity_basis_points": 10000
+        }
+      }
+    },
+    "clean_delivery": null,
+    "captions": null,
+    "caption_review": null,
+    "share": null,
+    "share_selection": null,
+    "watermark_owner_configuration_sha256": "f136e46888a021067d2e0aee74cdf2eb60eafe4a358443735deb77f65c7ff0fb"
+  },
+  "finishing_row": null,
+  "tool_directories": [
+    {
+      "encoding": "utf8",
+      "value": "/synthetic"
+    }
+  ],
+  "limits": {
+    "timeout_ms": 3600000,
+    "max_input_bytes": 8589934592,
+    "max_output_bytes": 8589934592,
+    "max_total_output_bytes": 17179869184,
+    "max_artifacts": 256
+  }
+}
