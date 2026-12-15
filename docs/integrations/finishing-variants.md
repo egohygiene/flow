@@ -35,6 +35,16 @@ or saved-plan overlap. Native owners validate their retained acceptance/reviews.
 Manual SRT delivery is selected only when caption variants are requested.
 No automatic transcription or automatic caption review is added.
 
+## Delivery member names
+
+Flow preflight uses the native portable ASCII relative `.mp4` member contract.
+Spaces and safe subdirectories are supported. Traversal, backslashes, terminal
+controls, reserved device stems, trailing spaces/dots, case aliases and file/
+directory ancestor collisions refuse before a native attempt. Names are never
+silently rewritten. This restriction is for relative delivery members; Unicode
+source/workspace directories, tools, fonts and other selected input paths keep
+their exact supported native representation.
+
 ## Existing native delivery commands
 
 Use the existing Flow command family; these commands are documented for a later

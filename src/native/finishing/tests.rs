@@ -4,7 +4,7 @@ use serde_json::json;
 
 fn fixture() -> (OwnerPlan, OwnerStatus) {
     let selection = Selection { id:"share".into(),role:"clean_share".into(),required:true,
-        output_path:PathBuf::from("曲 share.mp4"),destinations:vec![],audio:"preserve_exact".into() };
+        output_path:PathBuf::from("song share.mp4"),destinations:vec![],audio:"preserve_exact".into() };
     let mut request = json!({"schema":"aniflow.finishing-coordinator-request/v1",
         "project":{"output_directory":"/synthetic/native/deliveries",
         "share":{"exclusive_maximum_bytes":105000000},"variants":[selection]}});
@@ -18,7 +18,7 @@ fn fixture() -> (OwnerPlan, OwnerStatus) {
         variants:vec![VariantStatus {id:"share".into(),role:"clean_share".into(),required:true,
             binding_sha256:"c".repeat(64),state:"accepted".into(),
             child_run_directory:PathBuf::from("/synthetic/native/coordinator/children").join("c".repeat(64)).join("run"),
-            output_path:PathBuf::from("/synthetic/native/deliveries/曲 share.mp4"),
+            output_path:PathBuf::from("/synthetic/native/deliveries/song share.mp4"),
             artifact_sha256:Some("d".repeat(64)),artifact_bytes:Some(104999999),failure_category:None}],
         required_ready:true,all_selected_ready:true,
         clean_parent_role:"retained_clean_archival_master; not_a_new_clean_encode".into(),
@@ -87,4 +87,38 @@ fn traversal_and_duplicate_case_alias_outputs_refuse_before_native_invocation() 
     alias["id"]=json!("other");alias["output_path"]=json!("SHARE.mp4");
     config["project"]["variants"].as_array_mut().unwrap().push(alias);
     assert!(selections(&config).is_err());
+}
+
+#[test]
+fn native_portable_member_refusals_happen_before_provider_execution() {
+    for name in ["曲.mp4", "dir\\share.mp4", "dir//share.mp4", "./share.mp4",
+        "con.mp4", "DIR/Lpt9.mp4", "bad./share.mp4", "bad /share.mp4",
+        "/share.mp4", "../share.mp4", "share.MP4", "share\u{1b}.mp4"] {
+        assert!(output_key(Path::new(name)).is_err(), "{name:?}");
+    }
+    for name in ["song share.mp4", "dir/clip-01.mp4", "companion.mp4", "com0.mp4"] {
+        assert!(output_key(Path::new(name)).is_ok(), "{name:?}");
+    }
+}
+#[test]
+fn file_directory_aliases_are_refused_in_either_selection_order() {
+    let row = |id: &str, name: &str| json!({"id":id,"role":"clean_share","required":true,
+        "output_path":name,"destinations":[],"audio":"preserve_exact"});
+    for values in [vec![row("first","share.mp4"),row("second","SHARE.mp4/clip.mp4")],
+        vec![row("first","share.mp4/clip.mp4"),row("second","SHARE.mp4")]] {
+        let config = json!({"project":{"variants":values}});
+        assert!(selections(&config).is_err());
+        assert!(paths(&config).is_err());
+    }
+}
+#[test]
+fn unicode_source_and_asset_roots_are_not_sanitized() {
+    let config = json!({"provider_executable":"/tools 作品/aniflow",
+        "project":{"video_run_directory":"/source 曲/native","variants":[{
+            "id":"share","role":"clean_share","required":true,
+            "output_path":"deliveries/song share.mp4","destinations":[],"audio":"preserve_exact"}]},
+        "captions":{"font":{"file":"/fonts 作品/font.otf"}}});
+    let protected = paths(&config).unwrap();
+    assert!(protected.contains(&PathBuf::from("/source 曲/native")));
+    assert!(protected.contains(&PathBuf::from("/fonts 作品/font.otf")));
 }

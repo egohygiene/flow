@@ -5,7 +5,7 @@ fn settings()->Finishing{
         project_schema:"aniflow.finishing-variants-request/v1".into(),
         delivery:json!({"explicit_tool_settings":"unchanged"}),
         variants:vec![json!({"id":"share","role":"clean_share","required":true,
-            "output_path":"曲 share.mp4","destinations":[],"audio":"preserve_exact"})],
+            "output_path":"song share.mp4","destinations":[],"audio":"preserve_exact"})],
         creator_text:None,creator_image:None,clean_delivery:None,captions:None,caption_review:None,
         share:Some(json!({"explicit_native_settings":"unchanged"})),
         share_selection:Some(json!({"owner_configuration_sha256":"a".repeat(64),"exclusive_maximum_bytes":105000000})),
