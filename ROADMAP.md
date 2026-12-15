@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-roadmap
 title: Flow Roadmap
 kind: architecture-document
-version: 1.3.23
+version: 1.3.24
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-14
+updated: 2026-12-15
 governed_by:
   - architecture-roadmap
 depends_on:
@@ -22,6 +22,25 @@ supersedes: []
 ---
 
 # Flow Roadmap
+
+## One final boss-session owner — December15,2026
+
+The maintainer requested the remaining four-repo queue converge on
+[Flow88](https://github.com/egohygiene/flow/issues/88). The37 other trackers' remaining scope transfers to this final owner;
+administrative supersession is tracked in the live issue after their complete bodies/current comments
+are captured in the [source intake](docs/work/88/source-intake-20261215/README.md).
+The [boss-session guide](docs/work/88/BOSS-SESSION-20261215.md) separates remaining
+source/decision work, later hands-on proof, and findings-based repair/releases.
+This is ownership transfer, not37 implemented/passing features.
+
+Aniflow361→362 and Flow184 are merged with exact source-tree/ordered-parent
+readback. Current source remains uncompiled/unrun/unqualified; all existing
+build/test/native/CI/install/release deferrals and genuine review gates persist.
+Unfinished CPU distribution, individual inherited coverage, observability
+ownership/package/migration and any adapter/source gaps remain explicit blockers
+under the final owner. Earlier dated navigation below is historical; its full
+requirements remain retained.
+
 
 ## Current source continuation — December14,2026,23:16 UTC
 
