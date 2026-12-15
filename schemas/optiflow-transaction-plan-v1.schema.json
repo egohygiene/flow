@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/flow/schemas/optiflow-transaction-plan-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_sha256",
+    "row_subject_sha256",
+    "request",
+    "row",
+    "native_intent"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "flow.optiflow-transaction-plan/v1"
+    },
+    "plan_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "row_subject_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "request": {
+      "$ref": "optiflow-transaction-request-v1.schema.json"
+    },
+    "row": {
+      "type": "object",
+      "$comment": "Validated against the exact current release cohort by the Rust owner."
+    },
+    "native_intent": {
+      "$ref": "provider-snapshots/optiflow/execution-v1.schema.json#/$defs/plan"
+    }
+  }
+}

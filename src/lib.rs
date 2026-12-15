@@ -25,6 +25,7 @@ pub mod hermetic;
 pub mod local_input;
 pub mod native;
 pub mod optiflow;
+pub mod optiflow_transaction;
 pub mod pilot;
 pub mod process;
 pub mod project;

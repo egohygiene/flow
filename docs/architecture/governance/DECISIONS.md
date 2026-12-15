@@ -182,3 +182,10 @@ filter/model/prefix/host admission, acquisition and exact resume stay
 Aniflow-owned. CPU reports cannot fabricate a GPU or NCNN remaining credit.
 The proposal remains unratified/null; source snapshot alignment is not executed
 native/schema-engine qualification or release availability.
+
+## Separate transaction proposal
+
+[ADR-0021](decisions/ADR-0021-qualified-optiflow-transactions.md) is **proposed**.
+It describes a separate qualified native mutation boundary while preserving the
+immutable read-only adapter and native journal ownership. It records no accepted
+architecture, mutation execution or real qualification.

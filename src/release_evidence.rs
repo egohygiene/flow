@@ -11,6 +11,7 @@ use crate::{
     },
 };
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use std::{
     collections::BTreeSet,
     ffi::OsString,
@@ -1125,3 +1126,130 @@ mod tests;
 
 #[cfg(test)]
 mod publisher_tests;
+
+
+/// Authenticated owner requirement, never an independently trusted JSON flag.
+#[derive(Debug,Clone,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MutationVolume {
+    pub platform:String,pub filesystem_id:String,pub capabilities:Vec<String>,
+}
+#[derive(Debug,Clone,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct MutationQualification {
+    pub schema_version:String,pub row_subject_sha256:String,pub artifact_sha256:String,
+    pub target:String,pub host_identity_sha256:String,pub completed_at_unix:u64,
+    pub evidence_kind:String,pub profile:String,pub volumes:Vec<MutationVolume>,
+    pub qualified_topologies:Vec<String>,pub accepted_checks:Vec<String>,
+    pub failed_checks:Vec<String>,pub missing_checks:Vec<String>,
+}
+impl VerifiedEvidence {
+    pub(crate) fn admit_optiflow_transaction(&self,plan:&crate::optiflow_transaction::Plan,
+        finalization:bool,token:&dyn CancellationSignal)->Result<Admission,Error>{
+        plan.require_current(token)?;self.current_configuration(token)?;
+        let row=&plan.row;
+        if plan.request.cohort!=self.request.cohort||!self.cohort.rows.iter().any(|r|r==row){
+            return Err(error(Code::Unavailable,"transaction row/cohort is not currently authenticated"));
+        }
+        let selected=self.entries.iter().find(|e|e.selection.row_id==row.id)
+            .ok_or_else(||error(Code::Unavailable,"qualified mutation owner report missing"))?;
+        current(selected,row,&self.policy,token)?;
+        for pin in pins_for(selected,&self.policy).into_iter()
+            .chain([&self.trust.policy,&self.trust.verifier,&self.audit]) {
+            let file=native::path(&pin.path)?;
+            if crate::optiflow_transaction::paths(&plan.native_intent)?.iter()
+                .any(|p|file.starts_with(p)||p.starts_with(&file))
+                ||file.starts_with(native::path(&plan.request.workspace)?) {
+                return Err(error(Code::InvalidInput,"mutation scope overlaps authenticated evidence or verifier"));
+            }
+        }
+        let requirement=selected.report.requirements.iter().find(|r|r.requirement_id=="optiflow-mutation-qualification-v1")
+            .ok_or_else(||error(Code::Unavailable,"authenticated exact mutation qualification requirement missing"))?;
+        let qualification:MutationQualification=read(&requirement.file,1_048_576,token)?;
+        validate_mutation_qualification(&qualification,plan,&self.policy.host_identity.sha256,
+            selected.qualification.completed_at_unix,finalization)?;
+        Ok(Admission{schema_version:"flow.verified-release-admission/v1".into(),
+            binding_sha256:self.binding_sha256.clone(),row_subject_sha256:plan.row_subject_sha256.clone(),
+            policy_sha256:self.trust.policy.sha256.clone()})
+    }
+}
+fn validate_mutation_qualification(q:&MutationQualification,plan:&crate::optiflow_transaction::Plan,
+    host:&str,completed:u64,finalization:bool)->Result<(),Error>{
+    let required=["live_quarantine","journal_status","interrupted_resume","restore","collision_refusal",
+        "stale_source_refusal","disconnect_refusal","reserve_refusal","property_roundtrip"];
+    let accepted:BTreeSet<_>=q.accepted_checks.iter().map(String::as_str).collect();
+    if q.schema_version!="flow.optiflow-mutation-qualification/v1"
+        ||q.evidence_kind!="real_native_mutation_qualification"||q.row_subject_sha256!=plan.row_subject_sha256
+        ||q.artifact_sha256!=plan.request.provider.sha256||q.target!=plan.row.target
+        ||q.host_identity_sha256!=host||q.completed_at_unix!=completed||q.profile!=plan.row.profile
+        ||!q.failed_checks.is_empty()||!q.missing_checks.is_empty()
+        ||q.volumes.is_empty()||q.volumes.len()>1024||q.qualified_topologies.len()>2
+        ||accepted.len()!=q.accepted_checks.len()||!required.iter().all(|c|accepted.contains(c))
+        ||finalization&&(!cfg!(target_os="linux")||!accepted.contains("separate_irreversible_finalization")
+            ||!plan.row.effects.iter().any(|e|e=="finalize_retained_quarantine"))
+    {return Err(error(Code::Unavailable,"real exact host/artifact/mutation checks are incomplete; source candidates cannot substitute"));}
+    let body=&plan.native_intent["body"];
+    let mut volumes=BTreeSet::new();
+    let mut add=|binding:&Value|->Result<(),Error>{
+        let platform=binding["identity"]["platform"].as_str().ok_or_else(||error(Code::InvalidInput,"native volume platform missing"))?;
+        let id=binding["identity"]["filesystem_id"].as_str().filter(|s|!s.is_empty()).ok_or_else(||error(Code::InvalidInput,"native volume identity missing"))?;
+        volumes.insert((platform.to_owned(),id.to_owned()));Ok(())
+    };
+    add(&body["state"])?;add(&body["quarantine"])?;
+    for key in ["roots","subtrees"]{for binding in body[key].as_array().ok_or_else(||error(Code::InvalidInput,"native scope missing"))?{add(binding)?;}}
+    for action in body["actions"].as_array().ok_or_else(||error(Code::InvalidInput,"native actions missing"))?{
+        for role in ["keeper","candidate"]{add(&action[role])?;}
+        if !q.qualified_topologies.iter().any(|v|Some(v.as_str())==action["topology"].as_str()){
+            return Err(error(Code::Unavailable,"selected same/cross-volume topology has no native qualification"));
+        }
+    }
+    let required_caps=["no_replace_rename","full_content_equality","durable_journal","property_roundtrip","volume_identity","reserve_checks"];
+    for (platform,id) in volumes{
+        let matches=q.volumes.iter().filter(|v|v.platform==platform&&v.filesystem_id==id).collect::<Vec<_>>();
+        if matches.len()!=1||matches[0].capabilities.len()>32
+            ||!required_caps.iter().all(|c|matches[0].capabilities.iter().any(|v|v.as_str()==*c)){
+            return Err(error(Code::Unavailable,"exact selected native volume/capability qualification absent"));
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod mutation_qualification_tests{
+    use super::*;
+    fn fixture()->(crate::optiflow_transaction::Plan,MutationQualification){
+        let plan=crate::optiflow_transaction::transaction_fixture();
+        let caps=["no_replace_rename","full_content_equality","durable_journal","property_roundtrip","volume_identity","reserve_checks"]
+            .map(str::to_owned).to_vec();
+        let q=MutationQualification{schema_version:"flow.optiflow-mutation-qualification/v1".into(),
+            row_subject_sha256:plan.row_subject_sha256.clone(),artifact_sha256:plan.request.provider.sha256.clone(),
+            target:plan.row.target.clone(),host_identity_sha256:"synthetic-host".into(),completed_at_unix:1,
+            evidence_kind:"real_native_mutation_qualification".into(),profile:plan.row.profile.clone(),
+            volumes:["source-volume","quarantine-volume","state-volume"].into_iter().map(|v|MutationVolume{
+                platform:"linux".into(),filesystem_id:v.into(),capabilities:caps.clone()}).collect(),
+            qualified_topologies:vec!["cross_filesystem".into()],
+            accepted_checks:["live_quarantine","journal_status","interrupted_resume","restore","collision_refusal",
+                "stale_source_refusal","disconnect_refusal","reserve_refusal","property_roundtrip"].map(str::to_owned).to_vec(),
+            failed_checks:vec![],missing_checks:vec![]};
+        (plan,q)
+    }
+    #[test]fn native_artifact_volume_topology_and_missing_checks_remain_independent(){
+        let (plan,q)=fixture();
+        assert!(validate_mutation_qualification(&q,&plan,"synthetic-host",1,false).is_ok());
+        let mut bad=q.clone();bad.evidence_kind="simulated_disconnect".into();
+        assert!(validate_mutation_qualification(&bad,&plan,"synthetic-host",1,false).is_err());
+        let mut bad=q.clone();bad.volumes.pop();
+        assert!(validate_mutation_qualification(&bad,&plan,"synthetic-host",1,false).is_err());
+        let mut bad=q.clone();bad.qualified_topologies=vec!["same_filesystem".into()];
+        assert!(validate_mutation_qualification(&bad,&plan,"synthetic-host",1,false).is_err());
+        let mut bad=q.clone();bad.artifact_sha256="f".repeat(64);
+        assert!(validate_mutation_qualification(&bad,&plan,"synthetic-host",1,false).is_err());
+        let mut bad=q;bad.missing_checks.push("disconnect_refusal".into());
+        assert!(validate_mutation_qualification(&bad,&plan,"synthetic-host",1,false).is_err());
+    }
+    #[test]fn ordinary_quarantine_qualification_does_not_grant_irreversible_finalization(){
+        let (plan,q)=fixture();
+        assert!(validate_mutation_qualification(&q,&plan,"synthetic-host",1,true).is_err());
+    }
+    // This tests closed framing only, never constructs opaque verified authority.
+}

@@ -21,6 +21,8 @@ mod native_delivery;
 mod pilot_delivery;
 #[path = "preparation_delivery.rs"]
 mod preparation_delivery;
+#[path = "transaction_delivery.rs"]
+mod transaction_delivery;
 #[path = "project_delivery.rs"]
 mod project_delivery;
 #[path = "publisher_delivery.rs"]
@@ -34,6 +36,15 @@ mod released_pilot_delivery;
 #[path = "static_project_delivery.rs"]
 mod static_project_delivery;
 pub const COMMANDS: &[&str] = &[
+    "transaction-plan",
+    "transaction-approve",
+    "transaction-run",
+    "transaction-status",
+    "transaction-resume",
+    "transaction-restore",
+    "transaction-finalize-preview",
+    "transaction-finalize-authorize",
+    "transaction-finalize",
     "brew-register",
     "brew-registration-status",
     "upscale-paths",
@@ -172,6 +183,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
                     "managed-approve",
                     "upscale-approve",
                     "upscale-preflight",
+                    "transaction-approve",
                     "pilot-approve",
                     "approve-released",
                     "pilot-approve-released",
@@ -202,6 +214,14 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             if verification_ack
                 || ![
                     "audio-readiness-run",
+                    "transaction-approve",
+                    "transaction-run",
+                    "transaction-status",
+                    "transaction-resume",
+                    "transaction-restore",
+                    "transaction-finalize-preview",
+                    "transaction-finalize-authorize",
+                    "transaction-finalize",
                     "release-evidence",
                     "release-matrix",
                     "publisher-verify",
@@ -323,6 +343,15 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
                 "--verifier-executable",
                 "--verifier-sha256",
             ],
+                        "transaction-plan" => &["--request", "--output"],
+            "transaction-approve" => &["--plan", "--native-approval", "--approved-by", "--allow-restorable-quarantine", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "transaction-run" => &["--plan", "--approval", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "transaction-status" => &["--plan", "--approval", "--native-run", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "transaction-resume" => &["--plan", "--approval", "--native-run", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "transaction-restore" => &["--plan", "--approval", "--native-run", "--action", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "transaction-finalize-preview" => &["--plan", "--approval", "--native-run", "--actions", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "transaction-finalize-authorize" => &["--plan", "--approval", "--preview", "--native-authorization", "--approved-by", "--allow-irreversible-finalization", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "transaction-finalize" => &["--plan", "--approval", "--authorization", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
             "project-resolve" => &["--preset", "--selection", "--output"],
             "project-source-plan" => &["--project", "--output"],
             "project-preview" | "project-prepare" => &["--project"],
@@ -532,7 +561,16 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             "--verifier-executable",
             "--verifier-sha256",
         ],
-        "project-resolve" => &["--preset", "--selection", "--output"],
+                    "transaction-plan" => &["--request", "--output"],
+            "transaction-approve" => &["--plan", "--native-approval", "--approved-by", "--allow-restorable-quarantine", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "transaction-run" => &["--plan", "--approval", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "transaction-status" => &["--plan", "--approval", "--native-run", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "transaction-resume" => &["--plan", "--approval", "--native-run", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "transaction-restore" => &["--plan", "--approval", "--native-run", "--action", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "transaction-finalize-preview" => &["--plan", "--approval", "--native-run", "--actions", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "transaction-finalize-authorize" => &["--plan", "--approval", "--preview", "--native-authorization", "--approved-by", "--allow-irreversible-finalization", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "transaction-finalize" => &["--plan", "--approval", "--authorization", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "project-resolve" => &["--preset", "--selection", "--output"],
             "project-source-plan" => &["--project", "--output"],
         "project-preview" | "project-prepare" => &["--project"],
         "project-status" => &["--workspace", "--record-sha256"],
@@ -970,6 +1008,9 @@ pub fn execute(args: &Arguments, token: &dyn CancellationSignal) -> Envelope {
             return Ok(value);
         }
         if let Some(value) = upscale_delivery::execute(args, token)? {
+            return Ok(value);
+        }
+        if let Some(value) = transaction_delivery::execute(args, token)? {
             return Ok(value);
         }
         if let Some(value) = project_delivery::execute(args, token)? {
