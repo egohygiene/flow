@@ -27,9 +27,9 @@ supersedes: []
 
 The [current source trace](docs/work/88/source-reconciliation-20261215/README.md)
 maps the full38-packet intake and preserves its655 historical checklist
-occurrences without accepting them. Four bounded source fixes are drafted:
-finishing member admission, stable explicit managed settings, cache defaults
-and actual locked wheel identity. The complete broader source/native/decision/
+occurrences without accepting them. Five code checkpoints in four repair areas are drafted:
+finishing member admission, stable/object-shaped managed settings with a compiled
+shape schema, cache defaults and actual locked wheel identity. The complete broader source/native/decision/
 release scope remains with [flow#88](https://github.com/egohygiene/flow/issues/88).
 
 This is source-only review and draft authoring. No execution or qualification

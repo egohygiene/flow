@@ -18,27 +18,28 @@ The [earlier 276-line first-group inventory](../../171/REQUIREMENT-INVENTORY-202
 retains its own scope and counts. Nothing is subtracted, declared accepted,
 cancelled or waived by this navigation ledger.
 
-This is an owner-level source trace with four named deep repairs. It is **not**
+This is an owner-level source trace with five named code checkpoints in four repair areas. It is **not**
 an exhaustive transitive predecessor audit, a claim that every criterion has
 implementation, a schema/conformance pass or a replacement for the current live
 owner. Open/unknown source scope remains explicit.
 
-## Four source fixes in draft
+## Four repair areas in five code checkpoints
 
 | Finding | Before | Source change | Draft |
 | --- | --- | --- | --- |
 | FG01 | Flow admitted delivery names/ancestor collisions the native variant owner refuses. | Match portable member admission before a native attempt or project write; preserve Unicode input roots and exact names. | [flow#190](https://github.com/egohygiene/flow/pull/190) |
-| FG02 | Managed explicit user settings were reopened after metadata with no descriptor/final identity correlation. | Stable bounded capture, Unix NOFOLLOW/NONBLOCK/CLOEXEC and typed no-fallback refusal. | [aniflow#365](https://github.com/egohygiene/aniflow/pull/365) |
+| FG02 / FG13 | Managed settings lacked stable capture and accepted positional arrays; a standalone shape schema was absent. | Stable capture, Unix no-follow/nonblocking admission, closed object shape and compiled schema; preserve original-byte duplicate/unknown-key refusal. | [aniflow#365](https://github.com/egohygiene/aniflow/pull/365), [aniflow#368](https://github.com/egohygiene/aniflow/pull/368) |
 | FG03 | Valid platform cache roots still required HOME, while empty/relative XDG roots could select the working directory. | Resolve valid platform roots before HOME fallback; retain Mac defaults and explicit nonempty product overrides. | [aniflow#366](https://github.com/egohygiene/aniflow/pull/366) |
 | FG04 | CPU bundle archive hashes did not verify the locked wheel's actual distribution/version metadata. | Bounded WHEEL/METADATA identity checks in planning and on exact private snapshots before trusted execution. | [aniflow#367](https://github.com/egohygiene/aniflow/pull/367) |
 
-The Aniflow stack is **365 → 366 → 367**. The Flow source fix **190** precedes
+The Aniflow stack is **365 → 366 → 367 → 368**. The Flow source fix **190** precedes
 this ledger checkpoint. The stacks are independent. Every checkpoint remains a
 draft; no main branch was changed by this sprint.
 
-Sixteen additional meaningful source-authored controls cover the four repairs
+Eighteen additional meaningful source-authored controls cover the repair areas
 (three Flow, four config-capture, six cache-selector including a Windows-only
-case, three wheel-metadata methods with multiple adversarial cases).
+case, three wheel-metadata methods with multiple adversarial cases, two settings
+object-shape methods).
 **All are NOT RUN**. Counts do not imply native or exhaustive regression proof.
 
 ## Concrete remaining source work
@@ -94,7 +95,7 @@ implementation/refusal, not whole-feature or runtime acceptance.
 | Area | Current disposition | Selected source references |
 | --- | --- | --- |
 | `publishing` | source present with admission gap repaired in draft | [flow: project/journey.rs L226](https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/src/project/journey.rs#L226); [flow: native/finishing.rs L41](https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/src/native/finishing.rs#L41) |
-| `managed-config` | two source gaps repaired in draft | [aniflow: resolve/user_configuration.rs L41](https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/src/managed_experience/resolve/user_configuration.rs#L41); [aniflow: resolve/cache_directory.rs L19](https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/src/managed_experience/resolve/cache_directory.rs#L19) |
+| `managed-config` | three source gaps repaired in draft | [aniflow: resolve/user_configuration.rs L41](https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/src/managed_experience/resolve/user_configuration.rs#L41); [aniflow: resolve/cache_directory.rs L19](https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/src/managed_experience/resolve/cache_directory.rs#L19) |
 | `cpu-production` | production source present with wheel identity gap repaired in draft | [aniflow: scripts/build-cpu-bundle.py L249](https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/scripts/build-cpu-bundle.py#L249); [aniflow: managed/cpu.rs L4](https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/src/toolchain/managed/cpu.rs#L4) |
 | `restoration` | bounded candidate sources present broader scope unaccepted | [aniflow: master_finishing/profile.rs L117](https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/src/master_finishing/profile.rs#L117); [aniflow: master_finishing/temporal.rs L58](https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/src/master_finishing/temporal.rs#L58) |
 | `transactions` | source bridges present real mutation release unavailable | [flow: src/optiflow_transaction.rs L356](https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/src/optiflow_transaction.rs#L356); [flow: optiflow_transaction/png.rs L246](https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/src/optiflow_transaction/png.rs#L246) |
@@ -111,7 +112,7 @@ implementation/refusal, not whole-feature or runtime acceptance.
 | `governance` | original decisions reviews and upstream dependencies retained | [flow: governance/DECISIONS.md L1](https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/docs/architecture/governance/DECISIONS.md#L1); [aniflow: governance/DECISIONS.md L1](https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/docs/architecture/governance/DECISIONS.md#L1) |
 | `ci` | historical repair source and observations retained current execution deferred | Historical intake retained; no current workflow execution reviewed |
 
-The full ledger records all 43 source-reference occurrences and each area's
+The full ledger records all 45 source-reference occurrences and each area's
 remaining work/next phase. Source-reference count is not an acceptance measure.
 
 ## Preserved owner coverage

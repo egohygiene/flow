@@ -4,10 +4,10 @@ The maintainer authorized source-gap reconciliation and bounded fixes under
 [flow#88](https://github.com/egohygiene/flow/issues/88).
 [The current source trace](../88/source-reconciliation-20261215/README.md)
 preserves all38 intake owner packets,84 comments and655 historical body-checklist
-occurrences. It records four concrete source repairs and broader unaccepted
+occurrences. It records five code checkpoints in four repair areas and broader unaccepted
 source, dependency, native, review and release scope.
 
-New source drafts: flow190, then this ledger checkpoint; aniflow365→366→367
+New source drafts: flow190, then this ledger checkpoint; aniflow365→366→367→368
 independently. Current main snapshots are recorded in the ledger; re-query
 live refs and PRs before more work. All seven prior finishing/project/CPU/native
 transaction/PNG source PRs are merged. None of these new drafts is merged.

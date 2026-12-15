@@ -2,7 +2,7 @@
   "schema": "flow.source-gap-reconciliation/v1",
   "observed_date": "2026-12-15",
   "final_owner": "https://github.com/egohygiene/flow/issues/88",
-  "scope": "38-packet owner trace and lossless criterion/comment navigation plus four bounded source repairs; not an exhaustive transitive source/conformance audit",
+  "scope": "38-packet owner trace and lossless criterion/comment navigation plus five bounded code checkpoints in four repair areas; not an exhaustive transitive source/conformance audit",
   "authority": "Source authoring and draft PR checkpoints only. Archived text remains context, not execution or publication permission.",
   "baseline_revisions": {
     "egohygiene/flow": "c278c943d946cebaee49dd4f9488ae91c5a72471",
@@ -114,6 +114,14 @@
       "problem": "Recipes/source adapters do not supply genuine installed runtime/model/provider artifacts or qualified release rows.",
       "disposition": "deferred_real_artifacts_install_native_and_release_work",
       "acceptance": "NOT_RUN"
+    },
+    {
+      "id": "FG13",
+      "area": "managed-config",
+      "problem": "The named explicit managed settings records accepted positional arrays and lacked a standalone compiled shape schema.",
+      "disposition": "source_fix_drafted; add object admission and closed shape schema while preserving original-byte duplicate-key rejection",
+      "pr": "https://github.com/egohygiene/aniflow/pull/368",
+      "acceptance": "NOT_RUN"
     }
   ],
   "draft_checkpoints": [
@@ -156,6 +164,16 @@
       "head": "b6e26a9fc4ddb10a3c83baa042357a952f6c030b",
       "tree": "a07c19eb69376d4a5ab367a67ac447b94c49eccc",
       "merged": false
+    },
+    {
+      "repository": "egohygiene/aniflow",
+      "number": 368,
+      "url": "https://github.com/egohygiene/aniflow/pull/368",
+      "branch": "codex/88-managed-config-shape-20261215",
+      "base": "codex/88-cpu-wheel-identity-20261215",
+      "head": "860add70406488e25714e1358c0a103be0af50b4",
+      "tree": "80dd509ebfb040e8b21dfefb67544334849d69f0",
+      "merged": false
     }
   ],
   "groups": [
@@ -165,32 +183,32 @@
       "source": [
         {
           "repository": "egohygiene/flow",
-          "revision": "0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e",
+          "revision": "5e2293c9eb49f242a163b0f4c53627d7edaa3c70",
           "path": "src/project/journey.rs",
           "blob_sha": "0d45ce92bab5208eb17aecbbc1f46afa79871c9e",
           "line": 226,
           "symbol": "pub fn prepare",
-          "url": "https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/src/project/journey.rs#L226",
+          "url": "https://github.com/egohygiene/flow/blob/5e2293c9eb49f242a163b0f4c53627d7edaa3c70/src/project/journey.rs#L226",
           "evidence_class": "source_inspection_only; not executable qualification"
         },
         {
           "repository": "egohygiene/flow",
-          "revision": "0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e",
+          "revision": "5e2293c9eb49f242a163b0f4c53627d7edaa3c70",
           "path": "src/native/finishing.rs",
           "blob_sha": "6ee89f0230fa0f18cd9bcbe96d6d0da9c5e86f63",
           "line": 41,
           "symbol": "fn output_key",
-          "url": "https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/src/native/finishing.rs#L41",
+          "url": "https://github.com/egohygiene/flow/blob/5e2293c9eb49f242a163b0f4c53627d7edaa3c70/src/native/finishing.rs#L41",
           "evidence_class": "source_inspection_only; not executable qualification"
         },
         {
           "repository": "egohygiene/flow",
-          "revision": "0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e",
+          "revision": "5e2293c9eb49f242a163b0f4c53627d7edaa3c70",
           "path": "src/pilot.rs",
           "blob_sha": "70c1ea003a15278cd4ec5640e830b1966c43e2fd",
           "line": 121,
           "symbol": "pub struct Request",
-          "url": "https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/src/pilot.rs#L121",
+          "url": "https://github.com/egohygiene/flow/blob/5e2293c9eb49f242a163b0f4c53627d7edaa3c70/src/pilot.rs#L121",
           "evidence_class": "source_inspection_only; not executable qualification"
         }
       ],
@@ -207,26 +225,46 @@
       "source": [
         {
           "repository": "egohygiene/aniflow",
-          "revision": "b6e26a9fc4ddb10a3c83baa042357a952f6c030b",
+          "revision": "860add70406488e25714e1358c0a103be0af50b4",
           "path": "src/managed_experience/resolve/user_configuration.rs",
-          "blob_sha": "e532c64afeda07dc5d0af75f296a7530a6adead4",
+          "blob_sha": "5832431a2688f81f81ec77f7dd834594b6cdd4d2",
           "line": 41,
           "symbol": "fn capture",
-          "url": "https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/src/managed_experience/resolve/user_configuration.rs#L41",
+          "url": "https://github.com/egohygiene/aniflow/blob/860add70406488e25714e1358c0a103be0af50b4/src/managed_experience/resolve/user_configuration.rs#L41",
           "evidence_class": "source_inspection_only; not executable qualification"
         },
         {
           "repository": "egohygiene/aniflow",
-          "revision": "b6e26a9fc4ddb10a3c83baa042357a952f6c030b",
+          "revision": "860add70406488e25714e1358c0a103be0af50b4",
           "path": "src/managed_experience/resolve/cache_directory.rs",
           "blob_sha": "264eba60d15f7ca280f5afcc198bfb7f5f3c4919",
           "line": 19,
           "symbol": "fn select",
-          "url": "https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/src/managed_experience/resolve/cache_directory.rs#L19",
+          "url": "https://github.com/egohygiene/aniflow/blob/860add70406488e25714e1358c0a103be0af50b4/src/managed_experience/resolve/cache_directory.rs#L19",
+          "evidence_class": "source_inspection_only; not executable qualification"
+        },
+        {
+          "repository": "egohygiene/aniflow",
+          "revision": "860add70406488e25714e1358c0a103be0af50b4",
+          "path": "src/managed_experience/resolve.rs",
+          "blob_sha": "07377c8ca515d5266fd5c2ea4aac4a968333dd77",
+          "line": 49,
+          "symbol": "pub fn load_user_configuration",
+          "url": "https://github.com/egohygiene/aniflow/blob/860add70406488e25714e1358c0a103be0af50b4/src/managed_experience/resolve.rs#L49",
+          "evidence_class": "source_inspection_only; not executable qualification"
+        },
+        {
+          "repository": "egohygiene/aniflow",
+          "revision": "860add70406488e25714e1358c0a103be0af50b4",
+          "path": "docs/contracts/managed-options-v1.schema.json",
+          "blob_sha": "1199b09b03377d099c2342c43182c9578c92db45",
+          "line": 1,
+          "symbol": null,
+          "url": "https://github.com/egohygiene/aniflow/blob/860add70406488e25714e1358c0a103be0af50b4/docs/contracts/managed-options-v1.schema.json#L1",
           "evidence_class": "source_inspection_only; not executable qualification"
         }
       ],
-      "state": "two_source_gaps_repaired_in_draft",
+      "state": "three_source_gaps_repaired_in_draft",
       "remaining": [
         "Execute authored race/refusal/cache selector controls, then verify actual Mac setup, permission/offline/lifecycle behavior and exact environment/configuration precedence.",
         "Do not create user directories, acquire providers or repair explicit manual paths during reconciliation."
@@ -239,22 +277,22 @@
       "source": [
         {
           "repository": "egohygiene/aniflow",
-          "revision": "b6e26a9fc4ddb10a3c83baa042357a952f6c030b",
+          "revision": "860add70406488e25714e1358c0a103be0af50b4",
           "path": "scripts/build-cpu-bundle.py",
           "blob_sha": "bfedbef49140293c518a846c0e388b2b599edc9c",
           "line": 249,
           "symbol": "def wheel_inventory(",
-          "url": "https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/scripts/build-cpu-bundle.py#L249",
+          "url": "https://github.com/egohygiene/aniflow/blob/860add70406488e25714e1358c0a103be0af50b4/scripts/build-cpu-bundle.py#L249",
           "evidence_class": "source_inspection_only; not executable qualification"
         },
         {
           "repository": "egohygiene/aniflow",
-          "revision": "b6e26a9fc4ddb10a3c83baa042357a952f6c030b",
+          "revision": "860add70406488e25714e1358c0a103be0af50b4",
           "path": "src/toolchain/managed/cpu.rs",
           "blob_sha": "c58967b5f8063422d5cd69f3bb729757bf618871",
           "line": 4,
           "symbol": "pub(super) fn validate",
-          "url": "https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/src/toolchain/managed/cpu.rs#L4",
+          "url": "https://github.com/egohygiene/aniflow/blob/860add70406488e25714e1358c0a103be0af50b4/src/toolchain/managed/cpu.rs#L4",
           "evidence_class": "source_inspection_only; not executable qualification"
         }
       ],
@@ -271,52 +309,52 @@
       "source": [
         {
           "repository": "egohygiene/aniflow",
-          "revision": "b6e26a9fc4ddb10a3c83baa042357a952f6c030b",
+          "revision": "860add70406488e25714e1358c0a103be0af50b4",
           "path": "src/master_finishing/profile.rs",
           "blob_sha": "ac4f991aab9dca8efab715466784abea9f05df72",
           "line": 117,
           "symbol": "pub fn filter",
-          "url": "https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/src/master_finishing/profile.rs#L117",
+          "url": "https://github.com/egohygiene/aniflow/blob/860add70406488e25714e1358c0a103be0af50b4/src/master_finishing/profile.rs#L117",
           "evidence_class": "source_inspection_only; not executable qualification"
         },
         {
           "repository": "egohygiene/aniflow",
-          "revision": "b6e26a9fc4ddb10a3c83baa042357a952f6c030b",
+          "revision": "860add70406488e25714e1358c0a103be0af50b4",
           "path": "src/master_finishing/temporal.rs",
           "blob_sha": "6eece82a81fdbdbd842797e880a0a760f8149f25",
           "line": 58,
           "symbol": "pub fn segments",
-          "url": "https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/src/master_finishing/temporal.rs#L58",
+          "url": "https://github.com/egohygiene/aniflow/blob/860add70406488e25714e1358c0a103be0af50b4/src/master_finishing/temporal.rs#L58",
           "evidence_class": "source_inspection_only; not executable qualification"
         },
         {
           "repository": "egohygiene/aniflow",
-          "revision": "b6e26a9fc4ddb10a3c83baa042357a952f6c030b",
+          "revision": "860add70406488e25714e1358c0a103be0af50b4",
           "path": "src/master_finishing/automatic/mod.rs",
           "blob_sha": "89feba1228db0bc0c176b489cd88c039bba61ddb",
           "line": 27,
           "symbol": "pub const ASSUMPTION",
-          "url": "https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/src/master_finishing/automatic/mod.rs#L27",
+          "url": "https://github.com/egohygiene/aniflow/blob/860add70406488e25714e1358c0a103be0af50b4/src/master_finishing/automatic/mod.rs#L27",
           "evidence_class": "source_inspection_only; not executable qualification"
         },
         {
           "repository": "egohygiene/aniflow",
-          "revision": "b6e26a9fc4ddb10a3c83baa042357a952f6c030b",
+          "revision": "860add70406488e25714e1358c0a103be0af50b4",
           "path": "src/master_finishing/ocio/mod.rs",
           "blob_sha": "54aecb0a53c09f75db2e4cdc39869d55d82ad2e3",
           "line": 91,
           "symbol": "pub fn plan",
-          "url": "https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/src/master_finishing/ocio/mod.rs#L91",
+          "url": "https://github.com/egohygiene/aniflow/blob/860add70406488e25714e1358c0a103be0af50b4/src/master_finishing/ocio/mod.rs#L91",
           "evidence_class": "source_inspection_only; not executable qualification"
         },
         {
           "repository": "egohygiene/aniflow",
-          "revision": "b6e26a9fc4ddb10a3c83baa042357a952f6c030b",
+          "revision": "860add70406488e25714e1358c0a103be0af50b4",
           "path": "docs/master-finishing.md",
           "blob_sha": "682385acef391482f70e8d1873e6956c7f83a185",
           "line": 1,
           "symbol": null,
-          "url": "https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/docs/master-finishing.md#L1",
+          "url": "https://github.com/egohygiene/aniflow/blob/860add70406488e25714e1358c0a103be0af50b4/docs/master-finishing.md#L1",
           "evidence_class": "source_inspection_only; not executable qualification"
         }
       ],
@@ -334,22 +372,22 @@
       "source": [
         {
           "repository": "egohygiene/flow",
-          "revision": "0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e",
+          "revision": "5e2293c9eb49f242a163b0f4c53627d7edaa3c70",
           "path": "src/optiflow_transaction.rs",
           "blob_sha": "07f078a10d9aee892dc85a4085838f92fccdb626",
           "line": 356,
           "symbol": "pub fn run",
-          "url": "https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/src/optiflow_transaction.rs#L356",
+          "url": "https://github.com/egohygiene/flow/blob/5e2293c9eb49f242a163b0f4c53627d7edaa3c70/src/optiflow_transaction.rs#L356",
           "evidence_class": "source_inspection_only; not executable qualification"
         },
         {
           "repository": "egohygiene/flow",
-          "revision": "0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e",
+          "revision": "5e2293c9eb49f242a163b0f4c53627d7edaa3c70",
           "path": "src/optiflow_transaction/png.rs",
           "blob_sha": "2d0713fec35e1037db303026a6bb213d85a707ad",
           "line": 246,
           "symbol": "pub fn generate",
-          "url": "https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/src/optiflow_transaction/png.rs#L246",
+          "url": "https://github.com/egohygiene/flow/blob/5e2293c9eb49f242a163b0f4c53627d7edaa3c70/src/optiflow_transaction/png.rs#L246",
           "evidence_class": "source_inspection_only; not executable qualification"
         },
         {
@@ -503,12 +541,12 @@
         },
         {
           "repository": "egohygiene/flow",
-          "revision": "0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e",
+          "revision": "5e2293c9eb49f242a163b0f4c53627d7edaa3c70",
           "path": "src/native/renderflow.rs",
           "blob_sha": "5f7b7612c740a4371ba67e2b7e46b8120fad52b3",
           "line": 1,
           "symbol": null,
-          "url": "https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/src/native/renderflow.rs#L1",
+          "url": "https://github.com/egohygiene/flow/blob/5e2293c9eb49f242a163b0f4c53627d7edaa3c70/src/native/renderflow.rs#L1",
           "evidence_class": "source_inspection_only; not executable qualification"
         }
       ],
@@ -602,22 +640,22 @@
       "source": [
         {
           "repository": "egohygiene/flow",
-          "revision": "0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e",
+          "revision": "5e2293c9eb49f242a163b0f4c53627d7edaa3c70",
           "path": "docs/observability/README.md",
           "blob_sha": "3aa0ac395022e90f3ebe989ca9d7ee5a78eec1aa",
           "line": 1,
           "symbol": null,
-          "url": "https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/docs/observability/README.md#L1",
+          "url": "https://github.com/egohygiene/flow/blob/5e2293c9eb49f242a163b0f4c53627d7edaa3c70/docs/observability/README.md#L1",
           "evidence_class": "source_inspection_only; not executable qualification"
         },
         {
           "repository": "egohygiene/aniflow",
-          "revision": "b6e26a9fc4ddb10a3c83baa042357a952f6c030b",
+          "revision": "860add70406488e25714e1358c0a103be0af50b4",
           "path": "src/diagnostics.rs",
           "blob_sha": "238e74d2991fa62976e3d4e9919ce26403c1bf36",
           "line": 303,
           "symbol": "pub fn health",
-          "url": "https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/src/diagnostics.rs#L303",
+          "url": "https://github.com/egohygiene/aniflow/blob/860add70406488e25714e1358c0a103be0af50b4/src/diagnostics.rs#L303",
           "evidence_class": "source_inspection_only; not executable qualification"
         }
       ],
@@ -635,12 +673,12 @@
       "source": [
         {
           "repository": "egohygiene/flow",
-          "revision": "0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e",
+          "revision": "5e2293c9eb49f242a163b0f4c53627d7edaa3c70",
           "path": "docs/observability/README.md",
           "blob_sha": "3aa0ac395022e90f3ebe989ca9d7ee5a78eec1aa",
           "line": 1,
           "symbol": null,
-          "url": "https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/docs/observability/README.md#L1",
+          "url": "https://github.com/egohygiene/flow/blob/5e2293c9eb49f242a163b0f4c53627d7edaa3c70/docs/observability/README.md#L1",
           "evidence_class": "source_inspection_only; not executable qualification"
         }
       ],
@@ -658,12 +696,12 @@
       "source": [
         {
           "repository": "egohygiene/flow",
-          "revision": "0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e",
+          "revision": "5e2293c9eb49f242a163b0f4c53627d7edaa3c70",
           "path": "docs/architecture/governance/DECISIONS.md",
           "blob_sha": "2a0a95fb0e5666b97e0927b7ae84bae8b7b07b83",
           "line": 117,
           "symbol": "ADR-0014",
-          "url": "https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/docs/architecture/governance/DECISIONS.md#L117",
+          "url": "https://github.com/egohygiene/flow/blob/5e2293c9eb49f242a163b0f4c53627d7edaa3c70/docs/architecture/governance/DECISIONS.md#L117",
           "evidence_class": "source_inspection_only; not executable qualification"
         }
       ],
@@ -681,22 +719,22 @@
       "source": [
         {
           "repository": "egohygiene/flow",
-          "revision": "0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e",
+          "revision": "5e2293c9eb49f242a163b0f4c53627d7edaa3c70",
           "path": "src/diagnostics.rs",
           "blob_sha": "3b739ffc734afb3f98e4e5d69a3daf77e5469180",
           "line": 303,
           "symbol": "pub fn health",
-          "url": "https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/src/diagnostics.rs#L303",
+          "url": "https://github.com/egohygiene/flow/blob/5e2293c9eb49f242a163b0f4c53627d7edaa3c70/src/diagnostics.rs#L303",
           "evidence_class": "source_inspection_only; not executable qualification"
         },
         {
           "repository": "egohygiene/aniflow",
-          "revision": "b6e26a9fc4ddb10a3c83baa042357a952f6c030b",
+          "revision": "860add70406488e25714e1358c0a103be0af50b4",
           "path": "src/diagnostics.rs",
           "blob_sha": "238e74d2991fa62976e3d4e9919ce26403c1bf36",
           "line": 303,
           "symbol": "pub fn health",
-          "url": "https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/src/diagnostics.rs#L303",
+          "url": "https://github.com/egohygiene/aniflow/blob/860add70406488e25714e1358c0a103be0af50b4/src/diagnostics.rs#L303",
           "evidence_class": "source_inspection_only; not executable qualification"
         },
         {
@@ -733,12 +771,12 @@
       "source": [
         {
           "repository": "egohygiene/flow",
-          "revision": "0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e",
+          "revision": "5e2293c9eb49f242a163b0f4c53627d7edaa3c70",
           "path": "src/distribution.rs",
           "blob_sha": "6835780e21483e00e364119ef965c13e2b7ce88e",
           "line": 461,
           "symbol": "pub fn selected_installation",
-          "url": "https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/src/distribution.rs#L461",
+          "url": "https://github.com/egohygiene/flow/blob/5e2293c9eb49f242a163b0f4c53627d7edaa3c70/src/distribution.rs#L461",
           "evidence_class": "source_inspection_only; not executable qualification"
         },
         {
@@ -767,22 +805,22 @@
       "source": [
         {
           "repository": "egohygiene/flow",
-          "revision": "0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e",
+          "revision": "5e2293c9eb49f242a163b0f4c53627d7edaa3c70",
           "path": "docs/architecture/governance/DECISIONS.md",
           "blob_sha": "2a0a95fb0e5666b97e0927b7ae84bae8b7b07b83",
           "line": 1,
           "symbol": null,
-          "url": "https://github.com/egohygiene/flow/blob/0cd9f9762da4b175e1c2e123a5255f7a7fab9f8e/docs/architecture/governance/DECISIONS.md#L1",
+          "url": "https://github.com/egohygiene/flow/blob/5e2293c9eb49f242a163b0f4c53627d7edaa3c70/docs/architecture/governance/DECISIONS.md#L1",
           "evidence_class": "source_inspection_only; not executable qualification"
         },
         {
           "repository": "egohygiene/aniflow",
-          "revision": "b6e26a9fc4ddb10a3c83baa042357a952f6c030b",
+          "revision": "860add70406488e25714e1358c0a103be0af50b4",
           "path": "docs/architecture/governance/DECISIONS.md",
           "blob_sha": "f15a8411716e10e3b0e0fa1bda9fbfb7b3066a2b",
           "line": 1,
           "symbol": null,
-          "url": "https://github.com/egohygiene/aniflow/blob/b6e26a9fc4ddb10a3c83baa042357a952f6c030b/docs/architecture/governance/DECISIONS.md#L1",
+          "url": "https://github.com/egohygiene/aniflow/blob/860add70406488e25714e1358c0a103be0af50b4/docs/architecture/governance/DECISIONS.md#L1",
           "evidence_class": "source_inspection_only; not executable qualification"
         }
       ],
@@ -6799,5 +6837,14 @@
     "no_point_accepted_by_this_sprint": true,
     "checkboxes_are_occurrences_not_features": true,
     "noncheckbox_scope_and_predecessors_remain_authoritative": true
+  },
+  "documentation_checkpoint": {
+    "url": "https://github.com/egohygiene/flow/pull/191",
+    "head_identity": "defined by this artifact's own Git history; re-query before review"
+  },
+  "authored_controls": {
+    "additional_test_methods": 18,
+    "executed": false,
+    "scope": "3 finishing + 4 config capture + 6 cache selection + 3 wheel metadata + 2 config object-shape controls; includes a Windows-only path case"
   }
 }
