@@ -1,19 +1,19 @@
 //! Thin qualified transaction delivery; no source-candidate mutation path.
 use super::*;
 use crate::{optiflow_transaction as transaction,release_evidence};
-fn text(args:&Arguments,key:&str)->Result<String,Error>{
+pub(super) fn text(args:&Arguments,key:&str)->Result<String,Error>{
     args.options.get(key).and_then(|v|v.to_str()).map(str::to_owned)
         .ok_or_else(||error(Code::Usage,"explicit transaction option required"))
 }
-fn flag(args:&Arguments,key:&str)->Result<bool,Error>{
+pub(super) fn flag(args:&Arguments,key:&str)->Result<bool,Error>{
     match text(args,key)?.as_str(){"true"=>Ok(true),"false"=>Ok(false),_=>Err(error(Code::Usage,"explicit true or false transaction authority required"))}
 }
-fn evidence(args:&Arguments,token:&dyn CancellationSignal)->Result<release_evidence::VerifiedEvidence,Error>{
+pub(super) fn evidence(args:&Arguments,token:&dyn CancellationSignal)->Result<release_evidence::VerifiedEvidence,Error>{
     let request=release_evidence::Request::from_json_slice(&read_document(&path(args,"--evidence-request")?,1_048_576)?)?;
     let trust=release_delivery::selected_trust(args,token)?;
     release_evidence::verify(&request,&trust,&path(args,"--verification-directory")?,args.acknowledge_verification_network,token)
 }
-fn file(args:&Arguments,key:&str,token:&dyn CancellationSignal)->Result<crate::native::FilePin,Error>{
+pub(super) fn file(args:&Arguments,key:&str,token:&dyn CancellationSignal)->Result<crate::native::FilePin,Error>{
     crate::native::FilePin::observe(&NativePath::from_path(&path(args,key)?),4_194_304,token)
 }
 pub(super) fn execute(args:&Arguments,token:&dyn CancellationSignal)->Result<Option<Envelope>,Error>{

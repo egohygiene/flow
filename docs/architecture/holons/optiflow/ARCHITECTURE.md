@@ -98,3 +98,13 @@ replayed as a fresh apply. Irreversible retained-quarantine finalization has its
 own exact preview/manifest/native authorization and a separate Flow authority.
 No source-candidate acknowledgement can admit mutation, and no compatibility
 declaration can qualify a native implementation.
+
+## Fixed PNG transaction composition
+
+The PNG bridge retains separate source-preserving production, independent current
+native validation, exact restorable approval, replacement/status/restore and
+irreversible retained-original finalization. Native image/metadata/sample/property/
+filesystem/journal owners are reused. Flow binds exact provider/validator/asset
+facts, finite effects and stage-specific authority; a generated candidate cannot
+imply original replacement or disposal. A retained original pin stays historical
+after replacement, while native recovery revalidates actual current objects.

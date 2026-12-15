@@ -69,3 +69,18 @@ scope/effect/volume semantics, interruption/ambiguous state and exact finalizati
 idempotency. Independent native and Flow controls must prove parity before release.
 All authored compiler/tests/schema/native/filesystem/CI controls are **NOT RUN**.
 Existing accepted records are not superseded and this proposal remains unratified.
+
+## PNG continuation
+
+A separate fixed PNG selection/approval family reuses the same bounded provider
+capture and opaque admission owners, with exact additional OxiPNG and independent
+validator pins. Native candidate publication and a later independent current
+replacement review remain distinct. Source-preserving generation, restorable
+replacement and irreversible retained-original disposal each have their own exact
+authority documents. Unknown starts are latched and cannot replay as fresh work.
+
+Standalone PNG finalization is a native source dependency over the existing batch
+disposal primitive, not a Flow filesystem implementation. Its public native
+qualification refusal remains intact. Native plan fields that say unqualified
+source remain unchanged; no serialized marker upgrades them into released
+authority. The proposal is unratified and all executable controls remain NOT RUN.

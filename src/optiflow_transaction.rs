@@ -8,6 +8,7 @@ use serde_json::{Value,json};
 use std::{collections::BTreeSet,ffi::OsString,fs,path::{Path,PathBuf},time::Instant};
 use base64::Engine;
 pub mod finalization;
+pub mod png;
 pub const PROFILE:&str="exact-dedup-transaction-v0.2";
 const MAX:u64=8_388_608;
 const CONTRACTS:&[(&str,&str)]=&[
@@ -65,8 +66,13 @@ pub struct Plan{
     pub request:Request,pub row:Row,pub native_intent:Value,
 }
 pub(crate) fn valid_row(row:&Row,profile:&str)->bool{
-    let required=["read_originals","quarantine_originals","restore_originals","write_native_journal","direct_provider","trusted_unconfined"];
-    let allowed=["read_originals","quarantine_originals","restore_originals","write_native_journal","direct_provider","trusted_unconfined","finalize_retained_quarantine"];
+    let (required,allowed):(&[&str],&[&str])=if profile==png::PROFILE{
+        (&["read_originals","write_new_outputs","replace_originals","restore_originals","write_native_journal","direct_provider","trusted_unconfined"],
+         &["read_originals","write_new_outputs","replace_originals","restore_originals","write_native_journal","direct_provider","trusted_unconfined","finalize_retained_original"])
+    }else{
+        (&["read_originals","quarantine_originals","restore_originals","write_native_journal","direct_provider","trusted_unconfined"],
+         &["read_originals","quarantine_originals","restore_originals","write_native_journal","direct_provider","trusted_unconfined","finalize_retained_quarantine"])
+    };
     row.tool==Tool::Optiflow&&row.interface==Interface::FlowRoute&&row.profile==profile
         &&row.implementation==release_cohort::Implementation::Implemented
         &&Some(row.target.as_str())==native::host_target()
@@ -243,14 +249,9 @@ impl Attempt<'_>{
         }
         let remaining=self.plan.request.timeout_ms.checked_sub(self.started.elapsed().as_millis().try_into().unwrap_or(u64::MAX))
             .filter(|v|*v>0).ok_or_else(||error(Code::RecoveryRequired,"transaction observation deadline exhausted"))?;
-        let captured=crate::runner::capture_native(&native::path(&self.plan.request.provider.path)?,args,&[],remaining,MAX,65_536,self.token)
-            .map_err(|_|error(Code::RecoveryRequired,"native transaction failed/timed out; preserve owner journal and Flow attempt"))?;
-        write(&self.directory.join(format!("{label}-capture.json")),&json!({"schema_version":"flow.optiflow-native-capture/v1",
-            "code":captured.code,"argv":args.iter().map(|a|NativePath::from_path(Path::new(a))).collect::<Vec<_>>(),
-            "stdout_base64":base64::engine::general_purpose::STANDARD.encode(&captured.stdout),
-            "stderr_base64":base64::engine::general_purpose::STANDARD.encode(&captured.stderr)}))?;
+        let value=invoke_provider(&self.plan.request.provider,&self.directory,label,command,args,remaining,self.token)?;
         self.plan.require_current(self.token)?;
-        decode_capture(&captured,command)
+        Ok(value)
     }
     pub(crate) fn base(&self)->Result<Vec<OsString>,Error>{
         Ok(vec!["--no-config".into(),"--state-directory".into(),location(&self.plan.native_intent["body"]["state"]["path"])?.into_os_string(),"--json".into()])
@@ -427,3 +428,16 @@ mod tests;
 
 #[cfg(test)]
 pub(crate) use tests::fixture as transaction_fixture;
+
+pub(crate) fn invoke_provider(provider:&FilePin,directory:&Path,label:&str,command:&str,args:&[OsString],
+    timeout_ms:u64,token:&dyn CancellationSignal)->Result<Value,Error>{
+    provider.current(536_870_912,token)?;
+    let captured=crate::runner::capture_native(&native::path(&provider.path)?,args,&[],timeout_ms,MAX,65_536,token)
+        .map_err(|_|error(Code::RecoveryRequired,"native operation failed/timed out; preserve owner journal and Flow attempt"))?;
+    write(&directory.join(format!("{label}-capture.json")),&json!({"schema_version":"flow.optiflow-native-capture/v1",
+        "code":captured.code,"argv":args.iter().map(|a|NativePath::from_path(Path::new(a))).collect::<Vec<_>>(),
+        "stdout_base64":base64::engine::general_purpose::STANDARD.encode(&captured.stdout),
+        "stderr_base64":base64::engine::general_purpose::STANDARD.encode(&captured.stderr)}))?;
+    provider.current(536_870_912,token)?;
+    decode_capture(&captured,command)
+}

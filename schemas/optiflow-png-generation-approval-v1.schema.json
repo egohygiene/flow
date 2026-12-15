@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/flow/schemas/optiflow-png-generation-approval-v1.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "selection_sha256",
+    "approved_by",
+    "trusted_unconfined",
+    "source_preserving_generation_only",
+    "admission"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "flow.optiflow-png-generation-approval/v1"
+    },
+    "selection_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "approved_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "trusted_unconfined": {
+      "const": true
+    },
+    "source_preserving_generation_only": {
+      "const": true
+    },
+    "admission": {
+      "$ref": "optiflow-transaction-approval-v1.schema.json#/properties/admission"
+    }
+  }
+}

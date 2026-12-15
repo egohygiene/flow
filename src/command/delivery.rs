@@ -21,6 +21,8 @@ mod native_delivery;
 mod pilot_delivery;
 #[path = "preparation_delivery.rs"]
 mod preparation_delivery;
+#[path = "png_delivery.rs"]
+mod png_delivery;
 #[path = "transaction_delivery.rs"]
 mod transaction_delivery;
 #[path = "project_delivery.rs"]
@@ -36,6 +38,17 @@ mod released_pilot_delivery;
 #[path = "static_project_delivery.rs"]
 mod static_project_delivery;
 pub const COMMANDS: &[&str] = &[
+    "png-preview",
+    "png-approve-generation",
+    "png-generate",
+    "png-review",
+    "png-approve-replacement",
+    "png-apply",
+    "png-restore",
+    "png-status",
+    "png-finalize-preview",
+    "png-finalize-authorize",
+    "png-finalize",
     "transaction-plan",
     "transaction-approve",
     "transaction-run",
@@ -184,6 +197,8 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
                     "upscale-approve",
                     "upscale-preflight",
                     "transaction-approve",
+                    "png-approve-generation",
+                    "png-approve-replacement",
                     "pilot-approve",
                     "approve-released",
                     "pilot-approve-released",
@@ -216,6 +231,16 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
                     "audio-readiness-run",
                     "transaction-approve",
                     "transaction-run",
+                    "png-approve-generation",
+                    "png-generate",
+                    "png-review",
+                    "png-approve-replacement",
+                    "png-apply",
+                    "png-restore",
+                    "png-status",
+                    "png-finalize-preview",
+                    "png-finalize-authorize",
+                    "png-finalize",
                     "transaction-status",
                     "transaction-resume",
                     "transaction-restore",
@@ -352,6 +377,17 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             "transaction-finalize-preview" => &["--plan", "--approval", "--native-run", "--actions", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
             "transaction-finalize-authorize" => &["--plan", "--approval", "--preview", "--native-authorization", "--approved-by", "--allow-irreversible-finalization", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
             "transaction-finalize" => &["--plan", "--approval", "--authorization", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+                        "png-preview" => &["--selection"],
+            "png-approve-generation" => &["--selection", "--approved-by", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-generate" => &["--selection", "--approval", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-review" => &["--selection", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-approve-replacement" => &["--review", "--native-approval", "--approved-by", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-apply" => &["--review", "--approval", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-restore" => &["--review", "--approval", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-status" => &["--review", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-finalize-preview" => &["--review", "--approval", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-finalize-authorize" => &["--review", "--approval", "--preview", "--native-authorization", "--approved-by", "--allow-irreversible-finalization", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-finalize" => &["--review", "--approval", "--authorization", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
             "project-resolve" => &["--preset", "--selection", "--output"],
             "project-source-plan" => &["--project", "--output"],
             "project-preview" | "project-prepare" => &["--project"],
@@ -570,6 +606,17 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             "transaction-finalize-preview" => &["--plan", "--approval", "--native-run", "--actions", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
             "transaction-finalize-authorize" => &["--plan", "--approval", "--preview", "--native-authorization", "--approved-by", "--allow-irreversible-finalization", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
             "transaction-finalize" => &["--plan", "--approval", "--authorization", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+                        "png-preview" => &["--selection"],
+            "png-approve-generation" => &["--selection", "--approved-by", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-generate" => &["--selection", "--approval", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-review" => &["--selection", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-approve-replacement" => &["--review", "--native-approval", "--approved-by", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-apply" => &["--review", "--approval", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-restore" => &["--review", "--approval", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-status" => &["--review", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-finalize-preview" => &["--review", "--approval", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-finalize-authorize" => &["--review", "--approval", "--preview", "--native-authorization", "--approved-by", "--allow-irreversible-finalization", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
+            "png-finalize" => &["--review", "--approval", "--authorization", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
             "project-resolve" => &["--preset", "--selection", "--output"],
             "project-source-plan" => &["--project", "--output"],
         "project-preview" | "project-prepare" => &["--project"],
@@ -1008,6 +1055,9 @@ pub fn execute(args: &Arguments, token: &dyn CancellationSignal) -> Envelope {
             return Ok(value);
         }
         if let Some(value) = upscale_delivery::execute(args, token)? {
+            return Ok(value);
+        }
+        if let Some(value) = png_delivery::execute(args, token)? {
             return Ok(value);
         }
         if let Some(value) = transaction_delivery::execute(args, token)? {
