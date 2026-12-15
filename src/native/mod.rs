@@ -2,6 +2,7 @@
 //! Source-candidate execution requires explicit trusted-unconfined approval and
 //! does not establish publication, qualification, creative review or provenance.
 mod aniflow;
+mod finishing;
 mod source_import;
 pub mod managed;
 pub(crate) mod preflight;
@@ -110,6 +111,9 @@ pub struct SourceRoute {
     pub state: &'static str,
 }
 pub const SOURCE_ROUTES: &[SourceRoute] = &[
+    SourceRoute { tool: Tool::Aniflow, profile: finishing::PROFILE,
+        contract: "aniflow.release-contract/v1", maximum_inputs: 64,
+        state: "implemented_private_finishing_requires_current_native_variant_acceptance_and_separate_review" },
     SourceRoute {
         tool: Tool::Renderflow, profile: summary::PROFILE,
         contract: "renderflow.release-contract/v2", maximum_inputs: 8,
@@ -186,8 +190,9 @@ fn profile_schema(row: &Row, inputs: usize) -> Result<&'static str, Error> {
             )
         })
 }
-fn configuration_limit(tool: Tool) -> u64 {
-    if tool == Tool::Renderflow {
+fn configuration_limit(tool: Tool, profile: &str) -> u64 {
+    if tool == Tool::Aniflow && profile == finishing::PROFILE { 262_144 }
+    else if tool == Tool::Renderflow {
         1_048_576
     } else {
         131_072
@@ -526,9 +531,12 @@ impl Plan {
         self.provider.current(536_870_912, token)?;
         self.descriptor.current(MAX_DOCUMENT, token)?;
         self.configuration
-            .current(configuration_limit(self.row.tool), token)?;
+            .current(configuration_limit(self.row.tool, &self.row.profile), token)?;
         for source in &self.sources {
             source.current(self.request.limits.max_input_bytes, token)?;
+        }
+        if self.row.tool == Tool::Aniflow && self.row.profile == finishing::PROFILE {
+            finishing::validate_configuration(&self.request)?;
         }
         if self.row.tool==Tool::Aniflow&&self.row.profile==source_import::PROFILE {
             source_import::validate_configuration(&self.request,token)?;
@@ -637,6 +645,7 @@ pub fn prepare(request: &Request, token: &dyn CancellationSignal) -> Result<Plan
             source_import::validate_descriptor(&description)?;
             source_import::validate_configuration(request,token)?
         }
+        Tool::Aniflow if row.profile == finishing::PROFILE => finishing::validate_configuration(request)?,
         Tool::Aniflow => aniflow::validate_configuration(request)?,
         Tool::Renderflow if row.profile == summary::PROFILE => {
             summary::validate_descriptor(&description)?;
@@ -662,7 +671,7 @@ pub fn prepare(request: &Request, token: &dyn CancellationSignal) -> Result<Plan
         ));
     }
     validate_output_scope(request)?;
-    let configuration_maximum = configuration_limit(row.tool);
+    let configuration_maximum = configuration_limit(row.tool, &row.profile);
     let mut plan = Plan {
         schema_version: PLAN_SCHEMA.into(),
         plan_sha256: String::new(),
@@ -732,6 +741,13 @@ pub fn save_document<T: Serialize>(plan: &Plan, output: &Path, value: &T) -> Res
                 Code::InvalidInput,
                 "native plan/approval document must be separate from all selected inputs and reserved run output",
             ));
+        }
+    }
+    if plan.row.tool == Tool::Aniflow && plan.row.profile == finishing::PROFILE {
+        for selected in finishing::protected_paths(&plan.request)? {
+            if output.starts_with(&selected) || selected.starts_with(&output) {
+                return Err(error(Code::InvalidInput, "saved document overlaps finishing source/review evidence"));
+            }
         }
     }
     if let Some(pin) = &plan.request.preparation {
@@ -1141,6 +1157,7 @@ fn run_authorized<T: Serialize>(
             Tool::Aniflow if plan.row.profile==source_import::PROFILE => {
                 source_import::execute(&context,None)
             }
+            Tool::Aniflow if plan.row.profile == finishing::PROFILE => finishing::execute(&context, None),
             Tool::Aniflow => aniflow::execute(&context, None),
             Tool::Renderflow if plan.row.profile == summary::PROFILE => summary::execute(&context, None),
             Tool::Renderflow => renderflow::execute(&context, None),
@@ -1213,6 +1230,7 @@ fn current_status(
         Tool::Aniflow if plan.row.profile==source_import::PROFILE => {
             source_import::validate_retained(plan,&receipt,&domain)?
         }
+        Tool::Aniflow if plan.row.profile == finishing::PROFILE => finishing::validate_retained(plan, &receipt, &domain)?,
         Tool::Aniflow => aniflow::validate_retained(plan, &receipt, &domain)?,
         Tool::Renderflow if plan.row.profile == summary::PROFILE => summary::validate_retained(plan, &receipt, &domain)?,
         Tool::Renderflow => renderflow::validate_retained(plan, &receipt, &domain)?,
@@ -1292,6 +1310,10 @@ pub fn observe_receipt(
     if plan.row.profile==source_import::PROFILE {
         value.domain_evidence="retained imported-master native acceptance/report and current source/tool/output bytes; no fresh native reprobe or foreign-history claim".into();
         value.next_action="use the exact native import run with ordinary finishing-from-export; preserve original and perform separate final-file QC/creative/release review".into();
+    }
+    if plan.row.profile == finishing::PROFILE {
+        value.domain_evidence="retained per-variant native acceptance and current master/tool/asset/output bytes; no fresh native QC or creative/publication approval".into();
+        value.next_action="inspect domain-acceptance.json for optional failures; retain clean master and perform separate creative/audio/release review".into();
     }
     if audio_processing::supports(&plan.row.profile) {
         value.domain_evidence="retained processing/QC handoff and current selected source/output bytes; current QC owner was not rechecked".into();
@@ -1385,6 +1407,8 @@ pub fn artifact_inventory(
         result = summary::inventory(&receipt);
     } else if domain["schema_version"] == "flow.aniflow-source-import-acceptance/v1" {
         result=source_import::inventory(&receipt,&domain)?;
+    } else if domain["schema_version"] == "flow.aniflow-finishing-acceptance/v1" {
+        result = finishing::inventory(&receipt, &domain)?;
     } else if domain["schema_version"] == "flow.aniflow-audio-processing-acceptance/v1" {
         result = audio_processing::inventory(&receipt, &domain)?;
     } else if domain["schema_version"] == "flow.aniflow-audio-policy-acceptance/v1" {
@@ -1586,6 +1610,7 @@ fn resume_authorized(
         Tool::Aniflow if plan.row.profile==source_import::PROFILE => {
             source_import::execute(&context,Some(native_run))
         }
+        Tool::Aniflow if plan.row.profile == finishing::PROFILE => finishing::execute(&context, Some(native_run)),
         Tool::Aniflow => aniflow::execute(&context, Some(native_run)),
         Tool::Renderflow if plan.row.profile == summary::PROFILE => summary::execute(&context, Some(native_run)),
         Tool::Renderflow => renderflow::execute(&context, Some(native_run)),
