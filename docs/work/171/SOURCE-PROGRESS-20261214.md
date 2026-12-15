@@ -1,5 +1,48 @@
 # Flow171 and Flow3 source progress — December 14, 2026
 
+## New source checkpoints — December14,2026,23:16 UTC
+
+The prior16 suite PRs, including final Flow183, are merged. The current push
+adds **new unmerged source drafts**, with all executable validation deferred:
+
+| Owner | New source | Review boundary |
+| --- | --- | --- |
+| Aniflow [361](https://github.com/egohygiene/aniflow/pull/361) | Cut-aware serial full-master deflicker/adaptive temporal denoise and explicit SDR16 intermediate | Exact cuts/endpoints/audio/pixels and actual native/creative/resource/platform proof unrun |
+| Aniflow [362](https://github.com/egohygiene/aniflow/pull/362), stacked on361 | Private complete short-clip watermark lab: clean/marked PNG/FFV1/H264, real decode-only final-frame detector source and private exact receipts | Experimental licensed unkeyed signal; actual representative detection/quality/native/host proof unrun |
+| Flow branch `codex/3-deliberate-pilot-pause-20261214` | Deliberate nonfinal accepted-stage pause, exact native receipt/marker retention and ordinary candidate/released continuation | Local retained partial evidence; no actual standalone/interrupted-resumed or released-provider proof |
+
+Immutable Aniflow source heads are361
+`42a6fe1398629b07802ab388bd34e985a3365f11` and362
+`62647aa1849c18abdedded2b57665ee67ccbd730`.
+The Flow checkpoint starts from merged main
+`66c283f26074a0d4265e81eeb2ffb8cbffed9775`; query its draft PR for its own
+current exact head. New draft merge approval is not inferred.
+
+The [clip guide](https://github.com/egohygiene/aniflow/blob/62647aa1849c18abdedded2b57665ee67ccbd730/docs/invisible-watermark-clip-lab.md),
+[pause/continue guide](../../pilot-pause-and-continue.md) and
+[six-criterion mapping](../3/SOURCE-CLOSEOUT-20261214.md) describe the later
+operator session. Seventeen new meaningful controls are authored across these
+three checkpoints: nine temporal, four clip/detector and four pause/CLI
+(**seventeen total**, all NOT RUN). This source line item count is not a
+qualification or proof of test execution.
+
+**Flow171 and Flow3 remain open.** Broader retained A1–A20/inherited scope must
+still be reconciled criterion by criterion, including remaining optional
+shot/transition/reference/precision requests and actual curated CPU runtime/
+model distribution readiness. Disabled/unavailable flags, this bounded lab,
+a recommendation or source coverage map do not constitute feature waivers.
+The current276 checklist lines (272 unchecked plus4 already checked) remain
+preserved in the existing inventory; the group-level map is not per-line
+completion. Genuine Docling/model/semantic/creative/identity/chain decisions,
+actual native/host/recovery/independent-provider evidence and final coordinated
+release qualification remain retained with existing owners and final Flow88.
+
+Compiler/build/tests/fmt/lint/schema/native/model/media/host/CI/download/install/
+Homebrew/tag/release execution remains **NOT RUN/deferred**. Source/Git/JSON-text/
+local-reference inspection is the only validation here. No experiment, model
+call, signing/RPC, upload/spend, installation or release occurred.
+
+
 ## Current source integration — December 14, 2026
 
 The maintainer authorized merging all open Flow-suite PRs. The preceding

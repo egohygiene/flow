@@ -58,3 +58,12 @@ Source checkpoint only: no verification, provider/media/model execution, tests,
 build/compiler/validator, CI, signing, acquisition or publication occurred. Real
 qualified provider releases remain existing owner work; #88 remains last, and
 the known alignment cancellation/start-marker failure remains unresolved.
+
+## Deliberate between-stage pause
+
+The existing run/continue commands now have an optional `--pause-after-role`
+selection for a nonfinal role. It retains accepted native work and returns a
+partial result before starting the next provider. See the
+[authored pause/continue procedure](pilot-pause-and-continue.md) for candidate
+and separately verified released authority, exact readback and remaining real
+proof. No native or host qualification was performed during this source work.

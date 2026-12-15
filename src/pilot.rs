@@ -1,6 +1,8 @@
 //! Fixed manual-lyrics publishing pilot. Domain work uses existing native SDKs.
 pub mod released;
 pub mod inspection;
+pub mod pause;
+pub use pause::{RunControl,Progress,Pause};
 use crate::{
     CancellationSignal,
     command::{self, Code, Error},
@@ -529,6 +531,8 @@ fn basis(root: &Path, token: &dyn CancellationSignal) -> Result<(Plan, Approval)
     }
     inspection::validate_existing(&p, &serde_json::to_value(&a)
         .map_err(|_| error(Code::InvalidInput, "pilot authority encoding"))?, token)?;
+    pause::validate_existing(&p,root,&serde_json::to_value(&a)
+        .map_err(|_|error(Code::InvalidInput,"pilot authority encoding"))?,token)?;
     Ok((p, a))
 }
 fn retained(
@@ -596,11 +600,18 @@ pub fn status(root: &Path, token: &dyn CancellationSignal) -> Result<Status, Err
 /// Sequential orchestration uses the existing native supervisor and recovery.
 /// Continue only reuses accepted stages; an uncertain started stage is never replayed.
 pub fn run(
-    plan: &Plan,
-    approval: &Approval,
-    continue_existing: bool,
-    token: &dyn CancellationSignal,
-) -> Result<Handoff, Error> {
+    plan:&Plan,approval:&Approval,continue_existing:bool,token:&dyn CancellationSignal,
+)->Result<Handoff,Error>{
+    match run_controlled(plan,approval,continue_existing,&RunControl::default(),token)?{
+        Progress::Complete(value)=>Ok(value),
+        Progress::Paused(_)=>Err(error(Code::RecoveryRequired,"unexpected pause without a selected boundary")),
+    }
+}
+/// Additive control only; the original complete-run API and wire handoff remain.
+pub fn run_controlled(
+    plan:&Plan,approval:&Approval,continue_existing:bool,control:&RunControl,token:&dyn CancellationSignal,
+)->Result<Progress<Handoff>,Error>{
+    control.validate(plan)?;let boundary=control.boundary(plan)?;
     plan.require_current(token)?;
     approval.validate(plan)?;
     let root = native::path(&plan.request.run_directory)?;
@@ -663,11 +674,19 @@ pub fn run(
                 role: stage.role.clone(),
                 receipt,
             });
+            if boundary==Some(index){
+                let receipts=completed.iter().map(|s|(s.role.clone(),s.receipt.clone())).collect::<Vec<_>>();
+                return Ok(Progress::Paused(pause::commit(plan,&root,index,
+                    &serde_json::to_value(approval).map_err(|_|error(Code::InvalidInput,"pilot authority encoding"))?,
+                    &receipts,token)?));
+            }
         }
         // Later stages cannot turn an earlier changed artifact into a complete handoff.
         plan.require_current(token)?;
         inspection::validate_existing(plan, &serde_json::to_value(approval)
             .map_err(|_|error(Code::InvalidInput,"pilot authority encoding"))?, token)?;
+        pause::validate_existing(plan,&root,&serde_json::to_value(approval)
+            .map_err(|_|error(Code::InvalidInput,"pilot authority encoding"))?,token)?;
         let now = retained(plan, token)?;
         if now
             .iter()
@@ -695,7 +714,7 @@ pub fn run(
             }
             Err(_) => return Err(error(Code::Io, "pilot handoff unavailable")),
         };
-        Ok(value)
+        Ok(Progress::Complete(value))
     })();
     action.map_err(|mut e: Error| {
         e.recovery_directory = Some(NativePath::from_path(&root));

@@ -93,3 +93,12 @@ standalone, actual interrupted/resumed execution and released-provider proof
 unestablished. Released authority still requires the existing opaque verifier.
 See the [Flow3 acceptance mapping](work/3/SOURCE-CLOSEOUT-20261214.md).
 The marker/oversize/symlink controls are authored, NOT RUN.
+
+## Deliberate between-stage pause
+
+The existing run/continue commands now have an optional `--pause-after-role`
+selection for a nonfinal role. It retains accepted native work and returns a
+partial result before starting the next provider. See the
+[authored pause/continue procedure](pilot-pause-and-continue.md) for candidate
+and separately verified released authority, exact readback and remaining real
+proof. No native or host qualification was performed during this source work.

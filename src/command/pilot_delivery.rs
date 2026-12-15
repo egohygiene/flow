@@ -8,6 +8,11 @@ pub(super) fn execute(
     if !args.command.starts_with("pilot-") {
         return Ok(None);
     }
+    if args.command == "pilot-pause-status" {
+        let plan=pilot::Plan::from_json_slice(&read_document(&path(args,"--plan")?,16_777_216)?)?;
+        let value=pilot::pause::inspect(&path(args,"--run-directory")?,&plan,token)?;
+        return success("pilot-pause-status",value,Outcome::Complete).map(Some);
+    }
     if args.command == "pilot-inspect" {
         let plan=pilot::Plan::from_json_slice(&read_document(&path(args,"--plan")?,16_777_216)?)?;
         let value=pilot::inspection::inspect(&path(args,"--run-directory")?,&plan,token)?;
@@ -52,10 +57,28 @@ pub(super) fn execute(
     let approval: pilot::Approval =
         serde_json::from_slice(&read_document(&path(args, "--approval")?, 65_536)?)
             .map_err(|_| error(Code::InvalidInput, "closed pilot approval required"))?;
-    success(
-        &args.command,
-        pilot::run(&plan, &approval, args.command == "pilot-continue", token)?,
-        Outcome::Complete,
-    )
-    .map(Some)
+    match pilot::run_controlled(&plan,&approval,args.command=="pilot-continue",&control(args)?,token)?{
+        pilot::Progress::Complete(value)=>success(&args.command,value,Outcome::Complete),
+        pilot::Progress::Paused(value)=>success(&args.command,value,Outcome::Partial),
+    }.map(Some)
+}
+pub(super) fn control(args:&Arguments)->Result<pilot::RunControl,Error>{
+    let pause_after_role=args.options.get("--pause-after-role").map(|v|v.to_str()
+        .filter(|s|!s.is_empty()).map(str::to_owned)
+        .ok_or_else(||error(Code::Usage,"pause role must be a nonempty UTF8 stage role"))).transpose()?;
+    Ok(pilot::RunControl{pause_after_role})
+}
+
+#[cfg(test)]
+mod tests{
+    use super::*;
+    fn parse(values:&[&str])->Result<Arguments,Error>{super::super::parse(values.iter().map(|v|std::ffi::OsString::from(*v)).collect())}
+    #[test]
+    fn pause_selection_is_an_execution_boundary_not_an_approval_or_status_option(){
+        let args=parse(&["pilot-run","--plan","/private/plan","--approval","/private/approval","--pause-after-role","video"]).unwrap();
+        assert_eq!(control(&args).unwrap().pause_after_role.as_deref(),Some("video"));
+        assert!(parse(&["pilot-status","--run-directory","/private/run","--pause-after-role","video"]).is_err());
+        assert!(parse(&["pilot-approve","--plan","/private/plan","--approved-by","synthetic","--output","/private/approval","--pause-after-role","video"]).is_err());
+        assert!(parse(&["pilot-continue","--plan","/private/plan","--pause-after-role","video"]).is_err());
+    }
 }

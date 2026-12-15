@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.58.10
+version: 0.58.11
 status: draft
 owners:
   - egohygiene
@@ -20,6 +20,20 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Deliberate pilot stage boundaries
+
+The existing fixed two-holon pilot may deliberately pause after an accepted
+nonfinal stage, before any next-stage start marker or native run is created.
+Candidate and released authority remain separate, and the original run API
+retains its complete-handoff behavior. A private pause record binds exact plan,
+authority, accepted native receipts and start markers; it is a partial result
+with no aggregate completion or publishing authority.
+Continuation reuses the ordinary current accepted stage evidence and refuses
+missing/stale/foreign markers or uncertain work. The read-only pause projection
+cannot authenticate a serialized release declaration or prove an actual native
+interruption/resume session. No new runner, domain engine or sibling dependency
+is introduced.
 
 ## Two-holon pilot inspection
 

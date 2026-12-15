@@ -1,5 +1,21 @@
 # Later Mac source review and test commands
 
+## Additional source checkpoints awaiting review
+
+Aniflow361→362 adds cut-aware temporal/SDR16 finishing and the separate
+[private short-clip lab](https://github.com/egohygiene/aniflow/blob/62647aa1849c18abdedded2b57665ee67ccbd730/docs/invisible-watermark-clip-lab.md).
+Exact clip source is62647aa1849c18abdedded2b57665ee67ccbd730, stacked on
+temporal source42a6fe1398629b07802ab388bd34e985a3365f11.
+Neither is a built/qualified provider artifact.
+
+The Flow `codex/3-deliberate-pilot-pause-20261214` checkpoint adds an authored
+[pause/continue procedure](../../pilot-pause-and-continue.md) for the later
+two-provider session. Its own exact source head comes from its live draft PR.
+Keep older pinned source snapshots below as history; deliberately select the
+reviewed new source/binary/descriptor/cohort identities before any actual run.
+Do not silently replace an immutable provider row or label a source draft released.
+
+
 This procedure is **authored, not executed**. It is for the separately selected
 operator/testing session, after the reviewed draft stacks are integrated or
 deliberately selected as source candidates. It does not finish Flow171/Flow3,

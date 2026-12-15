@@ -1,6 +1,40 @@
 version: '3'
 
 tasks:
+  pilot:pause:
+    desc: Explicit candidate pilot pause after a nonfinal role; exit9 is the retained partial result
+    requires:
+      vars: [FLOW_BIN, PLAN, APPROVAL, ROLE]
+    env:
+      FLOW_PILOT_BINARY: '{{.FLOW_BIN}}'
+      FLOW_PILOT_PLAN: '{{.PLAN}}'
+      FLOW_PILOT_APPROVAL: '{{.APPROVAL}}'
+      FLOW_PILOT_PAUSE_ROLE: '{{.ROLE}}'
+    cmds:
+      - '"$FLOW_PILOT_BINARY" pilot-run --plan "$FLOW_PILOT_PLAN" --approval "$FLOW_PILOT_APPROVAL" --pause-after-role "$FLOW_PILOT_PAUSE_ROLE" --format json'
+
+  pilot:pause:status:
+    desc: Read exact retained pause relationships; no provider, verifier or continuation
+    requires:
+      vars: [FLOW_BIN, PLAN, RUN_DIRECTORY]
+    env:
+      FLOW_PILOT_BINARY: '{{.FLOW_BIN}}'
+      FLOW_PILOT_PLAN: '{{.PLAN}}'
+      FLOW_PILOT_RUN: '{{.RUN_DIRECTORY}}'
+    cmds:
+      - '"$FLOW_PILOT_BINARY" pilot-pause-status --plan "$FLOW_PILOT_PLAN" --run-directory "$FLOW_PILOT_RUN" --format json'
+
+  pilot:continue:
+    desc: Explicitly continue the exact approved candidate pilot using accepted native results
+    requires:
+      vars: [FLOW_BIN, PLAN, APPROVAL]
+    env:
+      FLOW_PILOT_BINARY: '{{.FLOW_BIN}}'
+      FLOW_PILOT_PLAN: '{{.PLAN}}'
+      FLOW_PILOT_APPROVAL: '{{.APPROVAL}}'
+    cmds:
+      - '"$FLOW_PILOT_BINARY" pilot-continue --plan "$FLOW_PILOT_PLAN" --approval "$FLOW_PILOT_APPROVAL" --format json'
+
   upscale:paths:
     desc: Resolve local/XDG workspace paths without creating directories
     requires:

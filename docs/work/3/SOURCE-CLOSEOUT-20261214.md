@@ -8,6 +8,20 @@ Flow binds their exact public native contracts, effects, plans, acceptance,
 current artifact references, durable starts and explicit continuation.
 No new graph/runner, sibling Rust dependency or domain algorithm is introduced.
 
+## Deliberate accepted-stage boundary source —23:16 UTC
+
+The next checkpoint adds `--pause-after-role video` to the existing candidate
+and separately verified released pilot runners. It returns an explicit partial
+record before later native state/start markers exist; ordinary continuation
+reuses original current accepted native receipts. The old complete-run SDK and
+wire handoffs remain. A new read-only `pilot-pause-status` checks exact retained
+plan/authority-declaration/native receipt/start-marker bindings, never execution
+or release authority. See [the authored guide](../../pilot-pause-and-continue.md).
+
+This provides a controlled boundary for the later proof procedure. It is **not**
+an executed direct-provider, interruption/resume, resource/host or release proof.
+All original six criteria, older scenarios, Flow51/52/53 and Flow88 stay intact.
+
 ## All six original criteria
 
 | Original criterion | Existing/current source owner | Remaining actual evidence |
@@ -43,13 +57,18 @@ Flow51/52 also retain all their broader native route criteria.
 3. Prepare the fixed pilot using the exact same selected provider contracts and
    genuinely reviewed source/configuration. Inspect the plan/effects and supply
    the proper candidate or separately verified released approval.
-4. Interrupt after the first accepted stage, before the next native invocation.
+4. Deliberately pause with `--pause-after-role video` after the first accepted
+   stage and before the next native invocation; retain the partial exit9 JSON
+   and `pause-after-00.json`. This is a between-stage stop, not an abrupt
+   in-flight native cancellation test.
    Preserve starts, stdout/stderr/exit, native acceptance and output pins.
    Use pilot-inspect to see the completed/remaining stages. Explicitly reconcile
    any uncertain partial native stage before pilot-continue.
 5. Continue against the original exact plan and proper current authority. Compare
    the earlier stage receipt/output identities and actual invocation captures to
-   prove it was reused. Exercise changed source/config/provider/contract/output,
+   prove it was reused; re-read `pilot-pause-status` and compare the exact prior
+   receipt/output/marker pins and real attempt captures. Exercise changed
+   source/config/provider/contract/output,
    missing/foreign marker, timeout/cancel and malformed output separately.
 6. Retain actual installed Flow CLI results, all native/direct runs, fresh
    provider admission, current payload observations and independent review.
