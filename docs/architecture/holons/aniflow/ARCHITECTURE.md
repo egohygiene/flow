@@ -170,3 +170,14 @@ are deferred to the extraction plan.
 
 Architecture tests enforce forbidden dependencies; library examples execute a
 synthetic temporal pipeline without invoking the CLI parser.
+
+## Finite finishing translation
+
+Flow may coordinate explicitly selected native finishing variants over one
+currently accepted clean master. Aniflow retains the original/master relationship,
+media configuration, caption preview and review, per-child QC and recovery.
+Flow binds selected files, exact native intent, private delivery mappings and
+retained observations through the existing bounded process and authority owners.
+Optional failures remain visible beside accepted variants. Retained status cannot
+replace current native acceptance or grant creative, publication or release
+authority. Standalone Aniflow behavior and sibling independence are preserved.

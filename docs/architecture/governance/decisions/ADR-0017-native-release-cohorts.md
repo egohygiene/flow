@@ -104,3 +104,22 @@ receipts. Missing/foreign/changed evidence or a boundary already crossed refuses
 A read-only pause projection cannot authenticate release declarations, establish
 actual standalone/interrupted-resumed proof or grant publishing authority.
 The source procedure and authored controls are unrun; this proposal is unratified.
+
+## Finishing continuation — December 15, 2026
+
+The finite finishing route translates the native coordinator's v1–v9 requests,
+plans, per-variant statuses and exact resume through the existing native owner.
+Its primary input is the currently accepted master; selected tools/assets are
+additional exact file pins. The native coordinator root and new delivery root are
+disjoint children of the reserved Flow native workspace. No master is recopied
+or relabelled as a newly generated clean delivery.
+
+Fresh execution creates only private output directories after existing authority.
+Recovery keeps the original coordination digest and start marker; it does not call
+fresh-plan against occupied output mappings. Native resume/status reobserve the
+source and child owners. Flow checks all required variants, preserves optional
+failures and checks actual final-file share bytes against the exclusive cap.
+Retained readback rehashes selected/output bytes and preserves its limited scope;
+it neither reruns native QC nor infers creative/publication/release qualification.
+No new media, process or state engine is introduced. This source continuation
+leaves the ADR proposed and all execution/qualification controls NOT RUN.
