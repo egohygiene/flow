@@ -82,3 +82,19 @@ or provide explicit migrations.
 
 Architecture tests enforce non-mutation dependencies and the thin CLI; contract
 tests prove stable plans and refusal on changed targets.
+
+## Separately qualified transaction translation
+
+The immutable released read-only adapter retains its scope. A distinct
+transaction boundary may consume exact independently released native execution
+plans and restorable approvals. Flow owns selection/effect scope, current
+authenticated artifact/host/volume/capability admission, separate authority and
+bounded process/capture records. Optiflow retains source equality, properties,
+capacity, journal, quarantine, resume, restore and finalization algorithms.
+
+Recorded native status remains historical state, distinct from fresh source
+observation. Ambiguous transitions require inspection; unknown mutation is never
+replayed as a fresh apply. Irreversible retained-quarantine finalization has its
+own exact preview/manifest/native authorization and a separate Flow authority.
+No source-candidate acknowledgement can admit mutation, and no compatibility
+declaration can qualify a native implementation.

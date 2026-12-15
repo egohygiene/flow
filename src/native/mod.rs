@@ -814,13 +814,13 @@ pub struct Status {
     pub domain_evidence: String,
     pub next_action: String,
 }
-struct RunLock(File);
+pub(crate) struct RunLock(File);
 impl Drop for RunLock {
     fn drop(&mut self) {
         let _ = FileExt::unlock(&self.0);
     }
 }
-fn lock(root: &Path, first: bool) -> Result<RunLock, Error> {
+pub(crate) fn lock(root: &Path, first: bool) -> Result<RunLock, Error> {
     directory(root)?;
     let mut options = fs::OpenOptions::new();
     options.read(true).write(true).create_new(first);
