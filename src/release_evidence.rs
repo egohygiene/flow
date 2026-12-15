@@ -1175,33 +1175,46 @@ impl VerifiedEvidence {
 }
 fn validate_mutation_qualification(q:&MutationQualification,plan:&crate::optiflow_transaction::Plan,
     host:&str,completed:u64,finalization:bool)->Result<(),Error>{
-    let required=["live_quarantine","journal_status","interrupted_resume","restore","collision_refusal",
-        "stale_source_refusal","disconnect_refusal","reserve_refusal","property_roundtrip"];
+    let body=&plan.native_intent["body"];
+    let mut bindings=vec![body["state"].clone(),body["quarantine"].clone()];
+    for key in ["roots","subtrees"]{bindings.extend(body[key].as_array().ok_or_else(||error(Code::InvalidInput,"native scope missing"))?.iter().cloned());}
+    let mut topologies=vec![];
+    for action in body["actions"].as_array().ok_or_else(||error(Code::InvalidInput,"native actions missing"))?{
+        bindings.extend([action["keeper"].clone(),action["candidate"].clone()]);
+        topologies.push(action["topology"].as_str().ok_or_else(||error(Code::InvalidInput,"native topology missing"))?.to_owned());
+    }
+    validate_mutation_scope(q,&plan.row_subject_sha256,&plan.row,&plan.request.provider.sha256,&bindings,&topologies,host,completed,finalization)
+}
+fn validate_mutation_scope(q:&MutationQualification,subject:&str,row:&Row,artifact:&str,bindings:&[Value],
+    topologies:&[String],host:&str,completed:u64,finalization:bool)->Result<(),Error>{
+    let png=row.profile==crate::optiflow_transaction::png::PROFILE;
+    let required:&[&str]=if png{
+        &["live_png_replacement","replacement_journal_status","interrupted_replacement_refusal","restore",
+            "collision_refusal","stale_source_refusal","disconnect_refusal","reserve_refusal","property_roundtrip"]
+    }else{
+        &["live_quarantine","journal_status","interrupted_resume","restore","collision_refusal",
+            "stale_source_refusal","disconnect_refusal","reserve_refusal","property_roundtrip"]
+    };
     let accepted:BTreeSet<_>=q.accepted_checks.iter().map(String::as_str).collect();
+    let final_check=if png{"separate_irreversible_png_finalization"}else{"separate_irreversible_finalization"};
+    let final_effect=if png{"finalize_retained_original"}else{"finalize_retained_quarantine"};
     if q.schema_version!="flow.optiflow-mutation-qualification/v1"
-        ||q.evidence_kind!="real_native_mutation_qualification"||q.row_subject_sha256!=plan.row_subject_sha256
-        ||q.artifact_sha256!=plan.request.provider.sha256||q.target!=plan.row.target
-        ||q.host_identity_sha256!=host||q.completed_at_unix!=completed||q.profile!=plan.row.profile
-        ||!q.failed_checks.is_empty()||!q.missing_checks.is_empty()
+        ||q.evidence_kind!="real_native_mutation_qualification"||q.row_subject_sha256!=subject
+        ||q.artifact_sha256!=artifact||q.target!=row.target||q.host_identity_sha256!=host
+        ||q.completed_at_unix!=completed||q.profile!=row.profile||!q.failed_checks.is_empty()||!q.missing_checks.is_empty()
         ||q.volumes.is_empty()||q.volumes.len()>1024||q.qualified_topologies.len()>2
         ||accepted.len()!=q.accepted_checks.len()||!required.iter().all(|c|accepted.contains(c))
-        ||finalization&&(!cfg!(target_os="linux")||!accepted.contains("separate_irreversible_finalization")
-            ||!plan.row.effects.iter().any(|e|e=="finalize_retained_quarantine"))
-    {return Err(error(Code::Unavailable,"real exact host/artifact/mutation checks are incomplete; source candidates cannot substitute"));}
-    let body=&plan.native_intent["body"];
+        ||finalization&&(!cfg!(target_os="linux")||!accepted.contains(final_check)||!row.effects.iter().any(|e|e==final_effect)){
+        return Err(error(Code::Unavailable,"real exact host/artifact/mutation checks are incomplete; source candidates cannot substitute"));
+    }
     let mut volumes=BTreeSet::new();
-    let mut add=|binding:&Value|->Result<(),Error>{
+    for binding in bindings{
         let platform=binding["identity"]["platform"].as_str().ok_or_else(||error(Code::InvalidInput,"native volume platform missing"))?;
         let id=binding["identity"]["filesystem_id"].as_str().filter(|s|!s.is_empty()).ok_or_else(||error(Code::InvalidInput,"native volume identity missing"))?;
-        volumes.insert((platform.to_owned(),id.to_owned()));Ok(())
-    };
-    add(&body["state"])?;add(&body["quarantine"])?;
-    for key in ["roots","subtrees"]{for binding in body[key].as_array().ok_or_else(||error(Code::InvalidInput,"native scope missing"))?{add(binding)?;}}
-    for action in body["actions"].as_array().ok_or_else(||error(Code::InvalidInput,"native actions missing"))?{
-        for role in ["keeper","candidate"]{add(&action[role])?;}
-        if !q.qualified_topologies.iter().any(|v|Some(v.as_str())==action["topology"].as_str()){
-            return Err(error(Code::Unavailable,"selected same/cross-volume topology has no native qualification"));
-        }
+        volumes.insert((platform.to_owned(),id.to_owned()));
+    }
+    if topologies.iter().any(|topology|!q.qualified_topologies.contains(topology)){
+        return Err(error(Code::Unavailable,"selected same/cross-volume topology has no native qualification"));
     }
     let required_caps=["no_replace_rename","full_content_equality","durable_journal","property_roundtrip","volume_identity","reserve_checks"];
     for (platform,id) in volumes{
@@ -1210,8 +1223,7 @@ fn validate_mutation_qualification(q:&MutationQualification,plan:&crate::optiflo
             ||!required_caps.iter().all(|c|matches[0].capabilities.iter().any(|v|v.as_str()==*c)){
             return Err(error(Code::Unavailable,"exact selected native volume/capability qualification absent"));
         }
-    }
-    Ok(())
+    }Ok(())
 }
 
 #[cfg(test)]
@@ -1252,4 +1264,94 @@ mod mutation_qualification_tests{
         assert!(validate_mutation_qualification(&q,&plan,"synthetic-host",1,true).is_err());
     }
     // This tests closed framing only, never constructs opaque verified authority.
+}
+
+/// Additional authenticated PNG dependency/validator qualification. It is
+/// meaningful only inside the verified exact owner's pinned requirement list.
+#[derive(Debug,Clone,Serialize,Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PngQualification{
+    pub schema_version:String,pub row_subject_sha256:String,pub artifact_sha256:String,pub target:String,
+    pub host_identity_sha256:String,pub completed_at_unix:u64,
+    pub oxipng_sha256:String,pub oxipng_version:String,pub validator_profile:String,
+    pub validator_contract_sha256:String,pub accepted_checks:Vec<String>,pub failed_checks:Vec<String>,pub missing_checks:Vec<String>,
+}
+impl VerifiedEvidence{
+    pub(crate) fn admit_optiflow_png(&self,s:&crate::optiflow_transaction::png::Selection,
+        review:Option<&crate::optiflow_transaction::png::Review>,finalization:bool,
+        token:&dyn CancellationSignal)->Result<Admission,Error>{
+        let row=s.current(false,token)?;self.current_configuration(token)?;
+        let subject=cohort::subject(&row).map_err(|_|error(Code::InvalidInput,"PNG row subject"))?;
+        if s.cohort!=self.request.cohort||!self.cohort.rows.iter().any(|r|r==&row){
+            return Err(error(Code::Unavailable,"PNG row/cohort is not currently authenticated"));
+        }
+        let selected=self.entries.iter().find(|e|e.selection.row_id==row.id)
+            .ok_or_else(||error(Code::Unavailable,"qualified PNG owner report missing"))?;
+        current(selected,&row,&self.policy,token)?;
+        let mut protected=s.protected()?;
+        let scope=if let Some(review)=review{
+            if review.selection!=*s{return Err(error(Code::InvalidInput,"PNG qualified review selects another project"));}
+            review.current(token)?;
+            let scope=review.scope()?;protected.extend(scope.0.iter().cloned());Some(scope)
+        }else{None};
+        if finalization&&scope.is_none(){return Err(error(Code::ApprovalRequired,"PNG finalization needs exact independently reviewed replacement"));}
+        for pin in pins_for(selected,&self.policy).into_iter().chain([&self.trust.policy,&self.trust.verifier,&self.audit]){
+            let file=native::path(&pin.path)?;
+            if protected.iter().any(|p|file.starts_with(p)||p.starts_with(&file))
+                ||file.starts_with(native::path(&s.workspace)?){
+                return Err(error(Code::InvalidInput,"PNG mutable scope overlaps authenticated evidence or verifier"));
+            }
+        }
+        let requirement=selected.report.requirements.iter().find(|r|r.requirement_id=="optiflow-png-qualification-v1")
+            .ok_or_else(||error(Code::Unavailable,"authenticated PNG dependency/validator qualification missing"))?;
+        let q:PngQualification=read(&requirement.file,1_048_576,token)?;
+        validate_png_qualification(&q,s,&subject,&row.target,&self.policy.host_identity.sha256,
+            selected.qualification.completed_at_unix,review.is_some(),finalization)?;
+        if let Some((_paths,bindings,topologies))=scope{
+            let requirement=selected.report.requirements.iter().find(|r|r.requirement_id=="optiflow-mutation-qualification-v1")
+                .ok_or_else(||error(Code::Unavailable,"authenticated current PNG volume/property/mutation qualification missing"))?;
+            let q:MutationQualification=read(&requirement.file,1_048_576,token)?;
+            validate_mutation_scope(&q,&subject,&row,&s.provider.sha256,&bindings,&topologies,
+                &self.policy.host_identity.sha256,selected.qualification.completed_at_unix,finalization)?;
+        }
+        Ok(Admission{schema_version:"flow.verified-release-admission/v1".into(),
+            binding_sha256:self.binding_sha256.clone(),row_subject_sha256:subject,policy_sha256:self.trust.policy.sha256.clone()})
+    }
+}
+fn validate_png_qualification(q:&PngQualification,s:&crate::optiflow_transaction::png::Selection,
+    subject:&str,target:&str,host:&str,completed:u64,mutation:bool,finalization:bool)->Result<(),Error>{
+    use crate::optiflow_transaction::png;
+    let required=["source_preserving_generation","independent_full_png_decode","hidden_rgb_alpha_equality",
+        "ordered_metadata_and_chunk_equality","strict_smaller_candidate","unsupported_png_refusal","source_binding_refusal"];
+    let actual:BTreeSet<_>=q.accepted_checks.iter().map(String::as_str).collect();
+    if q.schema_version!="flow.optiflow-png-qualification/v1"||q.row_subject_sha256!=subject
+        ||q.artifact_sha256!=s.provider.sha256||q.target!=target||q.host_identity_sha256!=host||q.completed_at_unix!=completed
+        ||q.oxipng_sha256!=s.oxipng.sha256||q.oxipng_version!=png::OXIPNG_VERSION||q.validator_profile!=png::VALIDATOR
+        ||q.validator_contract_sha256!=cohort::sha256(png::VALIDATOR_CONTRACT)
+        ||!q.failed_checks.is_empty()||!q.missing_checks.is_empty()||actual.len()!=q.accepted_checks.len()
+        ||!required.iter().all(|c|actual.contains(c))
+        ||mutation&&(!actual.contains("restorable_replacement")||!actual.contains("restore"))
+        ||finalization&&!actual.contains("separate_irreversible_png_finalization"){
+        return Err(error(Code::Unavailable,"exact OxiPNG/independent-validator/native-PNG qualification incomplete"));
+    }Ok(())
+}
+
+#[cfg(test)]
+mod png_qualification_tests{
+    use super::*;
+    #[test]fn provider_and_independent_validator_pins_are_not_interchangeable(){
+        let r=crate::optiflow_transaction::png::png_review_fixture();let s=&r.selection;
+        let q=PngQualification{schema_version:"flow.optiflow-png-qualification/v1".into(),row_subject_sha256:r.row_subject_sha256.clone(),
+            artifact_sha256:s.provider.sha256.clone(),target:"synthetic-target".into(),host_identity_sha256:"synthetic-host".into(),completed_at_unix:1,
+            oxipng_sha256:s.oxipng.sha256.clone(),oxipng_version:"10.2.1".into(),validator_profile:"optiflow.png-idat-preserve.v1".into(),
+            validator_contract_sha256:cohort::sha256(crate::optiflow_transaction::png::VALIDATOR_CONTRACT),
+            accepted_checks:["source_preserving_generation","independent_full_png_decode","hidden_rgb_alpha_equality",
+                "ordered_metadata_and_chunk_equality","strict_smaller_candidate","unsupported_png_refusal","source_binding_refusal"]
+                .map(str::to_owned).to_vec(),failed_checks:vec![],missing_checks:vec![]};
+        let check=|q:&PngQualification,mutating|validate_png_qualification(q,s,&r.row_subject_sha256,"synthetic-target","synthetic-host",1,mutating,false);
+        assert!(check(&q,false).is_ok());assert!(check(&q,true).is_err());
+        let mut bad=q.clone();bad.oxipng_sha256=s.provider.sha256.clone();assert!(check(&bad,false).is_err());
+        let mut bad=q.clone();bad.validator_contract_sha256="a".repeat(64);assert!(check(&bad,false).is_err());
+        let mut bad=q;bad.missing_checks.push("hidden_rgb_alpha_equality".into());assert!(check(&bad,false).is_err());
+    }
 }
