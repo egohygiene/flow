@@ -8,8 +8,21 @@ pub(super) fn execute(
     if args.command == "project-resolve" {
         let preset_path = path(args, "--preset")?;
         let selection_path = path(args, "--selection")?;
-        let preset_bytes = read_document(&preset_path, 131_072)?;
-        let selection_bytes = read_document(&selection_path, 131_072)?;
+        let preset_bytes = read_document(&preset_path, 262_144)?;
+        let selection_bytes = read_document(&selection_path, 16_777_216)?;
+        let selected_schema:serde_json::Value=strict_json::decode(&preset_bytes,262_144)?;
+        if selected_schema["schema_version"] == "flow.publishing-journey-preset/v1" {
+            let resolution=project::journey::preset::resolve(&preset_bytes,&selection_bytes)?;
+            if read_document(&preset_path,262_144)?!=preset_bytes || read_document(&selection_path,16_777_216)?!=selection_bytes {
+                return Err(error(Code::StalePlan,"journey preset/selection changed"));
+            }
+            cancelled(token)?;
+            let output=path(args,"--output")?;
+            write_document(&output,&resolution.project)?;
+            let file=crate::native::FilePin::observe(&NativePath::from_path(&output),16_777_216,token)?;
+            return success(&args.command,serde_json::json!({"schema_version":"flow.publishing-journey-resolution-command/v1",
+                "resolution":resolution,"project_file":file}),Outcome::Complete).map(Some);
+        }
         let preset = project::preset::Preset::from_json_slice(&preset_bytes)?;
         let resolution = project::preset::resolve_selection(&preset, &selection_bytes)?;
         if read_document(&preset_path, 131_072)? != preset_bytes
@@ -38,6 +51,11 @@ pub(super) fn execute(
             .get("--record-sha256")
             .and_then(|s| s.to_str())
             .ok_or_else(|| error(Code::Usage, "prepared project record digest required"))?;
+        let root=path(args,"--workspace")?;
+        let record:serde_json::Value=strict_json::decode(&read_document(&root.join("record.json"),16_777_216)?,16_777_216)?;
+        if record["schema_version"]=="flow.publishing-journey-record/v1" {
+            return success("project-status",project::journey::status(&root,sha,token)?,Outcome::Complete).map(Some);
+        }
         return success(
             "project-status",
             project::status(&path(args, "--workspace")?, sha, token)?,
@@ -45,11 +63,23 @@ pub(super) fn execute(
         )
         .map(Some);
     }
-    if !["project-preview", "project-prepare"].contains(&args.command.as_str()) {
+    if !["project-preview", "project-prepare", "project-source-plan"].contains(&args.command.as_str()) {
         return Ok(None);
     }
-    let selected =
-        project::Project::from_json_slice(&read_document(&path(args, "--project")?, 131_072)?)?;
+    let raw=read_document(&path(args,"--project")?,16_777_216)?;
+    let schema:serde_json::Value=strict_json::decode(&raw,16_777_216)?;
+    if schema["schema_version"]=="flow.publishing-journey/v1" {
+        let project=project::journey::Project::from_json_slice(&raw)?;
+        return match args.command.as_str() {
+            "project-preview"=>success(&args.command,project::journey::preview(&project,token)?,Outcome::Complete),
+            "project-prepare"=>success(&args.command,project::journey::prepare(&project,token)?,Outcome::Complete),
+            _=>success(&args.command,project::journey::save_source_plan(&project,&path(args,"--output")?,token)?,Outcome::Complete),
+        }.map(Some);
+    }
+    if args.command=="project-source-plan" {
+        return Err(error(Code::InvalidInput,"source-plan export requires a publishing journey"));
+    }
+    let selected = project::Project::from_json_slice(&raw)?;
     if args.command == "project-preview" {
         success(
             "project-preview",

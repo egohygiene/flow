@@ -1192,3 +1192,18 @@ alone reads the allowlisted environment. Existing complete-profile validation,
 setup/doctor and exact preparation pin checks remain unchanged; configuration
 resolution grants no execution, installation or readiness.
 See [configuration](../../ai/configuration.md) and proposed ADR-0015.
+
+## Finite source and finishing project
+
+Project composition may retain an exact existing source/import plan alongside
+explicit finishing settings in one versioned selection. Source preparation,
+source execution and finishing execution retain their existing owners and
+separate approvals. Only a current retained accepted master can supply the
+downstream source binding; preview can expose an unresolved source phase without
+inventing downstream media identities.
+
+The project owner materializes configuration and an ordinary native finishing
+plan after source acceptance. It does not introduce a workflow graph, process
+engine, automatic lyric recognition, caption approval or publishing authority.
+Reusable settings replace whole values; originals, installations, preparation,
+tools and review evidence remain outside new private writable project bundles.

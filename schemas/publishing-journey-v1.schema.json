@@ -1,0 +1,788 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/egohygiene/flow/schemas/publishing-journey-v1.schema.json",
+  "title": "Finite source and finishing publishing journey",
+  "$comment": "Transport only. Rust enforces source/provider/current-master/path/lyric/selection correlations. It grants no approval or qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "metadata",
+    "installation",
+    "source",
+    "manual_srt",
+    "finishing",
+    "finishing_row",
+    "workspace",
+    "tool_directories",
+    "limits"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "flow.publishing-journey/v1"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "work_id",
+        "title",
+        "language"
+      ],
+      "properties": {
+        "work_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    },
+    "installation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "root",
+        "receipt_sha256"
+      ],
+      "properties": {
+        "root": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "encoding",
+                "value"
+              ],
+              "properties": {
+                "encoding": {
+                  "const": "utf8"
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "encoding",
+                "base64"
+              ],
+              "properties": {
+                "encoding": {
+                  "const": "unix_bytes"
+                },
+                "base64": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          ]
+        },
+        "receipt_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "plan_sha256",
+        "request",
+        "row",
+        "row_subject_sha256",
+        "provider",
+        "descriptor",
+        "configuration",
+        "sources",
+        "release_evidence"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "flow.native-plan/v1"
+        },
+        "plan_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "request": {
+          "$ref": "flow-native-request-v1.schema.json"
+        },
+        "row": {
+          "type": "object",
+          "$comment": "Exact nested native records are validated by the byte-pinned Aniflow owner; this is a transport schema, not domain admission."
+        },
+        "row_subject_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "provider": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "byte_count"
+          ],
+          "properties": {
+            "path": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "encoding",
+                    "value"
+                  ],
+                  "properties": {
+                    "encoding": {
+                      "const": "utf8"
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "encoding",
+                    "base64"
+                  ],
+                  "properties": {
+                    "encoding": {
+                      "const": "unix_bytes"
+                    },
+                    "base64": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            "byte_count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "descriptor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "byte_count"
+          ],
+          "properties": {
+            "path": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "encoding",
+                    "value"
+                  ],
+                  "properties": {
+                    "encoding": {
+                      "const": "utf8"
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "encoding",
+                    "base64"
+                  ],
+                  "properties": {
+                    "encoding": {
+                      "const": "unix_bytes"
+                    },
+                    "base64": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            "byte_count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "configuration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "byte_count"
+          ],
+          "properties": {
+            "path": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "encoding",
+                    "value"
+                  ],
+                  "properties": {
+                    "encoding": {
+                      "const": "utf8"
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "encoding",
+                    "base64"
+                  ],
+                  "properties": {
+                    "encoding": {
+                      "const": "unix_bytes"
+                    },
+                    "base64": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            "byte_count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "sha256",
+              "byte_count"
+            ],
+            "properties": {
+              "path": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "encoding",
+                      "value"
+                    ],
+                    "properties": {
+                      "encoding": {
+                        "const": "utf8"
+                      },
+                      "value": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "encoding",
+                      "base64"
+                    ],
+                    "properties": {
+                      "encoding": {
+                        "const": "unix_bytes"
+                      },
+                      "base64": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$",
+                "minLength": 64,
+                "maxLength": 64
+              },
+              "byte_count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "release_evidence": {
+          "const": "operator_pinned_source_candidate; publication_and_qualification_not_established"
+        }
+      }
+    },
+    "manual_srt": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "byte_count"
+          ],
+          "properties": {
+            "path": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "encoding",
+                    "value"
+                  ],
+                  "properties": {
+                    "encoding": {
+                      "const": "utf8"
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "encoding",
+                    "base64"
+                  ],
+                  "properties": {
+                    "encoding": {
+                      "const": "unix_bytes"
+                    },
+                    "base64": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            "byte_count": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      ]
+    },
+    "finishing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coordinator_schema",
+        "project_schema",
+        "delivery",
+        "variants",
+        "creator_text",
+        "creator_image",
+        "clean_delivery",
+        "captions",
+        "caption_review",
+        "share",
+        "share_selection",
+        "watermark_owner_configuration_sha256"
+      ],
+      "properties": {
+        "coordinator_schema": {
+          "enum": [
+            "aniflow.finishing-coordinator-request/v1",
+            "aniflow.finishing-coordinator-request/v2",
+            "aniflow.finishing-coordinator-request/v3",
+            "aniflow.finishing-coordinator-request/v4",
+            "aniflow.finishing-coordinator-request/v5",
+            "aniflow.finishing-coordinator-request/v6",
+            "aniflow.finishing-coordinator-request/v7",
+            "aniflow.finishing-coordinator-request/v8",
+            "aniflow.finishing-coordinator-request/v9"
+          ]
+        },
+        "project_schema": {
+          "enum": [
+            "aniflow.finishing-variants-request/v1",
+            "aniflow.finishing-variants-request/v2",
+            "aniflow.finishing-variants-request/v3",
+            "aniflow.finishing-variants-request/v4",
+            "aniflow.finishing-variants-request/v5",
+            "aniflow.finishing-variants-request/v6",
+            "aniflow.finishing-variants-request/v7",
+            "aniflow.finishing-variants-request/v8"
+          ]
+        },
+        "delivery": {
+          "type": "object",
+          "$comment": "Exact nested native records are validated by the byte-pinned Aniflow owner; this is a transport schema, not domain admission."
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "role",
+              "required",
+              "output_path",
+              "destinations",
+              "audio"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+              },
+              "role": {
+                "enum": [
+                  "clean",
+                  "watermarked",
+                  "captioned",
+                  "watermarked_captioned",
+                  "clean_share",
+                  "watermarked_share",
+                  "captioned_share",
+                  "watermarked_captioned_share"
+                ]
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "output_path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "destinations": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "audio": {
+                "enum": [
+                  "preserve_exact",
+                  "require_silent_source"
+                ]
+              }
+            }
+          }
+        },
+        "creator_text": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "$comment": "Exact nested native records are validated by the byte-pinned Aniflow owner; this is a transport schema, not domain admission."
+            }
+          ]
+        },
+        "creator_image": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "$comment": "Exact nested native records are validated by the byte-pinned Aniflow owner; this is a transport schema, not domain admission."
+            }
+          ]
+        },
+        "clean_delivery": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "$comment": "Exact nested native records are validated by the byte-pinned Aniflow owner; this is a transport schema, not domain admission."
+            }
+          ]
+        },
+        "captions": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "$comment": "Exact nested native records are validated by the byte-pinned Aniflow owner; this is a transport schema, not domain admission."
+            }
+          ]
+        },
+        "caption_review": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "$comment": "Exact nested native records are validated by the byte-pinned Aniflow owner; this is a transport schema, not domain admission."
+            }
+          ]
+        },
+        "share": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "$comment": "Exact nested native records are validated by the byte-pinned Aniflow owner; this is a transport schema, not domain admission."
+            }
+          ]
+        },
+        "share_selection": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "owner_configuration_sha256",
+                "exclusive_maximum_bytes"
+              ],
+              "properties": {
+                "owner_configuration_sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
+                "exclusive_maximum_bytes": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 105000000
+                }
+              }
+            }
+          ]
+        },
+        "watermark_owner_configuration_sha256": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          ]
+        }
+      }
+    },
+    "finishing_row": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "workspace": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "encoding",
+            "value"
+          ],
+          "properties": {
+            "encoding": {
+              "const": "utf8"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "encoding",
+            "base64"
+          ],
+          "properties": {
+            "encoding": {
+              "const": "unix_bytes"
+            },
+            "base64": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      ]
+    },
+    "tool_directories": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "encoding",
+              "value"
+            ],
+            "properties": {
+              "encoding": {
+                "const": "utf8"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "encoding",
+              "base64"
+            ],
+            "properties": {
+              "encoding": {
+                "const": "unix_bytes"
+              },
+              "base64": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "timeout_ms",
+        "max_input_bytes",
+        "max_output_bytes",
+        "max_total_output_bytes",
+        "max_artifacts"
+      ],
+      "properties": {
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400000
+        },
+        "max_input_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 68719476736
+        },
+        "max_output_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 68719476736
+        },
+        "max_total_output_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776
+        },
+        "max_artifacts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        }
+      }
+    }
+  }
+}

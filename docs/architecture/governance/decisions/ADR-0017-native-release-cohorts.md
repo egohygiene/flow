@@ -123,3 +123,15 @@ Retained readback rehashes selected/output bytes and preserves its limited scope
 it neither reruns native QC nor infers creative/publication/release qualification.
 No new media, process or state engine is introduced. This source continuation
 leaves the ADR proposed and all execution/qualification controls NOT RUN.
+
+## Finite publishing composition
+
+An additive publishing-journey format embeds an ordinary frozen source/import
+plan and reusable explicit finishing settings. Existing project v1 and upscale
+formats keep their meanings. Source-plan export creates no authority. A separate
+materialization step waits for retained source acceptance, correlates a selected
+manual SRT with native lyric input when captions are requested, binds only the
+unique actual original/master and writes a fresh ordinary finishing plan.
+Native finishing still reobserves parent/QC/review facts before any transform.
+Record readback rechecks exact current selections without executing providers.
+No automatic later-stage approval, graph runner or qualification is introduced.
