@@ -97,6 +97,8 @@ pub const COMMANDS: &[&str] = &[
     "audio-setup-prepare",
     "audio-setup-status",
     "audio-setup-bind",
+    "ffmpeg-presets",
+    "ffmpeg-plan",
     "audio-readiness-preview",
     "audio-readiness-run",
     "delivery-catalog",
@@ -318,6 +320,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             "audio-setup-preview" | "audio-setup-prepare" => &["--request"],
             "audio-setup-status" => &["--workspace", "--record-sha256"],
             "audio-setup-bind" => &["--workspace", "--record-sha256", "--approvals", "--output"],
+            "ffmpeg-plan" => &["--request"],
             "audio-readiness-preview" => &["--request", "--output"],
             "audio-readiness-run" => &[
                 "--request",
@@ -558,7 +561,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
         "audio-setup-preview" | "audio-setup-prepare" => &["--request"],
         "audio-setup-status" => &["--workspace", "--record-sha256"],
         "audio-setup-bind" => &["--workspace", "--record-sha256", "--approvals", "--output"],
-        "audio-readiness-preview" | "audio-readiness-run" => &["--request"],
+        "ffmpeg-plan" | "audio-readiness-preview" | "audio-readiness-run" => &["--request"],
         "delivery-catalog" => &[
             "--project-record",
             "--project-record-sha256",
@@ -1091,6 +1094,12 @@ pub fn execute(args: &Arguments, token: &dyn CancellationSignal) -> Envelope {
             ));
         }
         match args.command.as_str() {
+            "ffmpeg-presets" => success(&args.command, ffmpeg_presets::catalog(), Outcome::Complete),
+            "ffmpeg-plan" => {
+                let raw = read_document(&path(args, "--request")?, ffmpeg_presets::MAX_BYTES as u64)?;
+                let plan = ffmpeg_presets::plan(&raw)?;
+                success(&args.command, plan, Outcome::Complete)
+            }
             "help" => success(
                 "help",
                 serde_json::json!({"usage":"flow COMMAND [long-form options] [--format human|json]","commands":COMMANDS,"released_route":"Optiflow v0.1.1 read-only scan/report/review-plan","candidate_routes":crate::native::SOURCE_ROUTES,"qualification":"source checkpoint; installed/published/native evidence remains separate"}),

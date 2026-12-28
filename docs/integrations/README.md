@@ -9,6 +9,8 @@ For current implementation and next-work status, use the
 read-only Optiflow adapter are library surfaces; the product CLI, released
 Aniflow/Renderflow adapters and complete installed workflows remain separate.
 
+- [HEVC preset plans](hevc-presets.md) shows how to inspect two whole-file
+  encodes before provider qualification.
 - [Suite boundaries](suite-boundaries.md) defines ownership and legal dependency
   directions.
 - [Capability matrix](capability-matrix.md) records the evidence baseline and
