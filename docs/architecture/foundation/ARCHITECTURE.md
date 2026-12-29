@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.58.11
+version: 0.58.12
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-14
+updated: 2026-12-28
 governed_by:
   - architecture-architecture
 depends_on:
@@ -20,6 +20,23 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Video preset planning
+
+Flow resolves versioned preset references, explicit artifact paths and dependencies
+into a read-only plan. The plan describes provider requirements and grants no
+execution or publication authority. Discovery requires no installed encoder.
+
+For a complete video, Flow targets Renderflow's existing whole-file transcode
+boundary. That provider owns host and media probes, executable arguments,
+candidate creation, validation, recovery and accepted media receipts. Aniflow
+continues to own temporal processing, assembly and master finishing. A completed
+master can serve as a new input. Flow must bind returned receipts to the planned
+inputs, settings and provider before coordinating later work.
+
+The initial HEVC plans in [#192](https://github.com/egohygiene/flow/issues/192)
+have no executable FFmpeg binding or qualified host route yet. Renderflow's
+existing HandBrake adapter retains its separate capability and preset checks.
 
 ## Deliberate pilot stage boundaries
 

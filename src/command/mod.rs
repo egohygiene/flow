@@ -2,6 +2,7 @@
 //! No implicit provider launch, installation or generic graph/receipt conversion.
 pub mod delivery;
 mod documents;
+pub mod ffmpeg_presets;
 pub(crate) mod strict_json;
 use crate::{
     CancellationSignal,

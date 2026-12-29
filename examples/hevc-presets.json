@@ -1,0 +1,20 @@
+{
+  "schema_version": "flow.ffmpeg-pipeline/v1",
+  "source": "/media/Passionate 夢/master.mp4",
+  "steps": [
+    {
+      "input": "/media/Passionate 夢/master.mp4",
+      "output": "/media/Passionate 夢/software.mp4",
+      "preset": { "id": "hevc-software-quality", "version": 1 }
+    },
+    {
+      "input": "/media/Passionate 夢/master.mp4",
+      "output": "/media/Passionate 夢/macos.mp4",
+      "preset": {
+        "id": "hevc-macos-quality",
+        "version": 1,
+        "pixel_format": "p010le"
+      }
+    }
+  ]
+}
