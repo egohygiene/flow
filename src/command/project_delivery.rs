@@ -5,6 +5,18 @@ pub(super) fn execute(
     args: &Arguments,
     token: &dyn CancellationSignal,
 ) -> Result<Option<Envelope>, Error> {
+    if args.command == "project-cascade" {
+        let preset = path(args, "--preset")?;
+        let selection = path(args, "--selection")?;
+        let config = read_document(&preset, 262_144)?;
+        let work = read_document(&selection, 16_777_216)?;
+        let report = project::cascade::preview(&config, &work)?;
+        if read_document(&preset, 262_144)? != config || read_document(&selection, 16_777_216)? != work {
+            return Err(error(Code::StalePlan, "publishing documents changed during preview"));
+        }
+        cancelled(token)?;
+        return success(&args.command, report, Outcome::Complete).map(Some);
+    }
     if args.command == "project-resolve" {
         let preset_path = path(args, "--preset")?;
         let selection_path = path(args, "--selection")?;

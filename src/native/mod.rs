@@ -3,6 +3,7 @@
 //! does not establish publication, qualification, creative review or provenance.
 mod aniflow;
 mod finishing;
+pub(crate) use finishing::validate_variant_rows;
 mod source_import;
 pub mod managed;
 pub(crate) mod preflight;

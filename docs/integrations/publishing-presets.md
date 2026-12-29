@@ -17,6 +17,10 @@ task project:resolve PRESET=/private/manual-amv.json SELECTION=/private/akashic-
 flow project-preview --project /private/new-akashic-project.json --format json
 ```
 
+Before writing, use [the read-only dependency preview](publishing-journeys.md#inspect-the-cascade-before-creating-a-workspace)
+with the same preset and selection. It shows which branches are selected and
+leaves all media, installations, approvals and remote destinations untouched.
+
 Resolution writes a fresh ordinary `flow.publishing-project/v1` file and reports
 the exact file pin plus semantic preset/selection/effective-project identities.
 It reads no media, inspects no provider and creates no approval. Preview and

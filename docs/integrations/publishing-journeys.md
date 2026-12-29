@@ -59,6 +59,34 @@ digest; native owners independently validate those records. No recognition,
 automatic timing or fabricated approval is added. Without captions use
 `manual_srt: null`, `captions: null`, `caption_review: null`.
 
+## Inspect the cascade before creating a workspace
+
+Once you have filled the preset and work documents, run either command.
+
+~~~sh
+flow project-cascade --preset /private/preset.json --selection /private/song.json --format json
+task project:cascade PRESET=/private/preset.json SELECTION=/private/song.json
+~~~
+
+The command reads those two files only. The `flow.publishing-cascade/v1`
+result identifies their bytes, the effective project, required artifacts,
+selected inputs and pending reviews. It works with both the journey and
+[manual-SRT preset](publishing-presets.md) formats. Use the right pair.
+Expected output paths are relative members. Keep the preview private.
+
+In the manual-SRT project, selecting audio adds a Renderflow audio bundle.
+In the journey, selecting a captioned share adds manual SRT, caption review
+and the exclusive byte limit to that child of the clean master. A logo-only
+sibling keeps its own inputs. No variant is selected implicitly. Empty choices,
+colliding delivery paths and ambiguous brand inputs stop the preview.
+Only the native owners can validate media, model settings and review evidence.
+An optional member can be omitted from a package only with its status visible.
+
+Compare `result.project_sha256` with the resolution's project hash before
+continuing. A changed digest calls for a new preview. The dependency list
+does not execute any command or authorize any destination. Use
+`cargo test --locked --lib project::cascade` for the synthetic controls.
+
 ## Commands for later local verification
 
 These are source-authored instructions and were **not executed**:

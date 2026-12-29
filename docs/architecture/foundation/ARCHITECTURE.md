@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.58.12
+version: 0.59.0
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-28
+updated: 2026-12-29
 governed_by:
   - architecture-architecture
 depends_on:
@@ -1214,6 +1214,16 @@ alone reads the allowlisted environment. Existing complete-profile validation,
 setup/doctor and exact preparation pin checks remain unchanged; configuration
 resolution grants no execution, installation or readiness.
 See [configuration](../../ai/configuration.md) and proposed ADR-0015.
+
+## Publishing dependency preview
+
+Before creating a workspace, Flow can project a closed publishing preset and
+a per-work selection onto the artifact dependencies of their existing project
+owner. Only selected outputs appear. The projection records input-document
+and effective-project identities, review requirements and separate downstream
+gates. It never launches a provider or promises an artifact exists. The normal
+project resolver and the native finishing member validator remain authoritative.
+A requested destination grants no permission to transmit an artifact.
 
 ## Finite source and finishing project
 

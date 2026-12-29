@@ -53,6 +53,16 @@ fn output_key(output: &Path) -> Result<String, Error> {
     { return Err(error(Code::InvalidInput, "native finishing requires portable relative ASCII .mp4 delivery members")); }
     Ok(name.to_ascii_lowercase())
 }
+/// Reuse the delivery member policy for an unbound project preview.
+pub(crate) fn validate_variant_rows(rows: &[Value]) -> Result<(), Error> {
+    if !rows.iter().all(Value::is_object) {
+        return Err(error(Code::InvalidInput, "named finishing variant objects required"));
+    }
+    selections(&serde_json::json!({"project":{"variants":rows}}))
+        .map(|_| ())
+        .map_err(|_| error(Code::InvalidInput, "unsupported finishing variant selection"))
+}
+
 fn selections(config: &Value) -> Result<Vec<Selection>, Error> {
     let rows: Vec<Selection> = decode(config["project"]["variants"].clone())?;
     let mut ids = BTreeSet::new();

@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-decisions
 title: Flow Decisions
 kind: architecture-document
-version: 0.17.8
+version: 0.18.0
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-14
+updated: 2026-12-29
 governed_by:
   - architecture-decisions
 depends_on:
@@ -197,3 +197,10 @@ keeps planning offline and adds a separately approved single-step CLI bridge.
 Renderflow owns validation and exclusive local publication. Flow checks the
 receipt against the pinned job and independently hashes the retained output.
 This source experiment grants no release, automatic retry or upload authority.
+
+## Preview publication dependencies without running them
+
+[Publishing dependency preview](../foundation/ARCHITECTURE.md#publishing-dependency-preview)
+uses the same resolution as project creation. The result is advisory. A preset
+cannot introduce executable hooks or confer authority to publish. Native owners
+retain admission, execution and output validation.
