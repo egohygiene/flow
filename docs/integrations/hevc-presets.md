@@ -38,6 +38,48 @@ or host support claim. The planner refuses known reductions in bit depth
 between steps. Unknown fields, raw arguments and implicit fallback have no
 route. Select a different preset explicitly to request an alternative.
 
+## Rehearse with disposable media
+
+For a local integration check, use trusted sibling checkouts of Flow, Optiflow
+and Renderflow. Use Node 20+, Rust with the locked dependencies available,
+and FFmpeg and ffprobe on PATH with libx264, AAC and your selected encoder.
+The example builds the development programs into each checkout's own target
+directory. Run from the Flow root on a Unix host.
+
+~~~sh
+node --test tools/test_hevc_rehearsal.mjs
+cargo build --locked --bin flow --target-dir target
+cargo build --locked --manifest-path ../renderflow/Cargo.toml -p renderflow \
+  --example check_hevc --target-dir ../renderflow/target
+node tools/rehearse_hevc.mjs \
+  --flow ./target/debug/flow \
+  --check-hevc ../renderflow/target/debug/examples/check_hevc \
+  --optiflow-bench ../optiflow/scripts/optiflow-bench.mjs \
+  --preset software
+~~~
+
+Select `software` for libx265. On a Mac, test `macos-nv12` or `macos-p010le`
+in a separate invocation. A refusal ends the run. Small synthetic frames may
+be unsupported by a particular hardware session. Record that outcome separately.
+
+The script executes the three programs you select. It takes no private media
+or custom pipeline. It generates a new Optiflow quick pack in a temporary
+directory, then checks both the two-second AAC example and its video-only
+control. For each one it requests an ordinary Flow dry run, verifies the
+returned provider requirements and settings, and separately invokes the
+[Renderflow example](https://github.com/egohygiene/renderflow/blob/7eea5049f13232931af9ef1761cadaffd4027ee6/docs/hevc-candidate-check.md)
+on the synthetic source with only the resolved preset. The example discards
+the candidate. The script checks the input hashes again, verifies that the
+planned destinations stayed absent, and removes its temporary pack on normal
+return or handled failure. Forced termination can leave temporary files.
+
+Successful stdout is one `flow.hevc-rehearsal/v1` JSON document with program
+and media digests, encoder and probe versions, and both case results. The
+program hashes cover the selected entry files. They exclude imported modules,
+dynamic libraries and FFmpeg binaries. This development check confers no
+execution approval, publication receipt or host qualification. Flow's dry
+run remains read-only.
+
 ## Provider handoff still required
 
 The plan targets Renderflow's
@@ -71,6 +113,6 @@ For the first FFmpeg binding, keep the following requirements visible.
 cargo test --locked --lib command::ffmpeg_presets
 ```
 
-The tests cover planning and the command envelope. Media, hardware, failure
+The Rust tests cover planning and the command envelope. Media, hardware, failure
 cleanup, accepted receipts and publication remain open in #192 and the suite's
 [final qualification](https://github.com/egohygiene/flow/issues/88).
