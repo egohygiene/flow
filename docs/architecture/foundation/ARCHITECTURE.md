@@ -34,9 +34,14 @@ continues to own temporal processing, assembly and master finishing. A completed
 master can serve as a new input. Flow must bind returned receipts to the planned
 inputs, settings and provider before coordinating later work.
 
-The initial HEVC plans in [#192](https://github.com/egohygiene/flow/issues/192)
-have no executable FFmpeg binding or qualified host route yet. Renderflow's
-existing HandBrake adapter retains its separate capability and preset checks.
+For [#192](https://github.com/egohygiene/flow/issues/192), a separate local
+`ffmpeg-export` command binds exactly one planned step to an explicit Renderflow
+executable and media tool directory. The preview hashes the request, input,
+effective settings and programs. Only approval of that preview and explicit
+trust of the unconfined candidate enable execution. Flow rechecks the receipt
+and final bytes before downstream use. Ambiguous results require local review.
+Multi-step execution and host qualification remain open. The HandBrake adapter
+retains its own capability and preset checks.
 
 ## Deliberate pilot stage boundaries
 

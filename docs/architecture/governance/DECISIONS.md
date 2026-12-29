@@ -189,3 +189,11 @@ native/schema-engine qualification or release availability.
 It describes a separate qualified native mutation boundary while preserving the
 immutable read-only adapter and native journal ownership. It records no accepted
 architecture, mutation execution or real qualification.
+
+## Local HEVC candidate binding
+
+The [video preset boundary](../foundation/ARCHITECTURE.md#video-preset-planning)
+keeps planning offline and adds a separately approved single-step CLI bridge.
+Renderflow owns validation and exclusive local publication. Flow checks the
+receipt against the pinned job and independently hashes the retained output.
+This source experiment grants no release, automatic retry or upload authority.

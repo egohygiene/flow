@@ -80,7 +80,44 @@ dynamic libraries and FFmpeg binaries. This development check confers no
 execution approval, publication receipt or host qualification. Flow's dry
 run remains read-only.
 
-## Provider handoff still required
+## Preview and approve one local export
+
+Use a trusted checkout with [Renderflow #549](https://github.com/egohygiene/renderflow/pull/549)
+and one step from the example. Replace the input and source with the same
+absolute MP4 path. Choose an absent output under a trusted existing directory.
+Use one absolute directory containing both ffmpeg and ffprobe. This source
+route uses a cleared environment with only that directory on PATH. It supports
+files up to 1 GiB and a one-hour process bound. A trusted local program can
+access your files. The process is unconfined.
+
+~~~sh
+cargo build --locked --bin flow
+cargo build --locked --manifest-path ../renderflow/Cargo.toml -p renderflow --bin renderflow --target-dir ../renderflow/target
+export_one() {
+  ./target/debug/flow ffmpeg-export --request "$(pwd -P)/one.json" \
+    --provider-executable "$(cd ../renderflow && pwd -P)/target/debug/renderflow" \
+    --tools-directory "$(dirname "$(command -v ffmpeg)")" --format json "$@"
+}
+export_one
+~~~
+
+Review `result.job`, including the effective settings, input hash, tool hashes
+and output. To approve this exact operation, set `PIN` to the displayed
+`result.approval_sha256` and run the following in the same shell.
+
+~~~sh
+export_one --approve-sha256 "${PIN:?review the preview first}" \
+  --acknowledge-trusted-unconfined --acknowledge-unqualified-candidate
+~~~
+
+The only accepted result contains `flow.hevc-result/v1` and a checked
+`renderflow.hevc-export/v1` receipt. Flow compares the hashes, preset, paths,
+media checks, frame and stream counts, decoded format and retained output
+bytes. Keep this JSON alongside the file. If the process exits unexpectedly
+or evidence is missing, inspect the file and any staging directory before
+retrying. No automatic removal, resume, chain, remote transfer or fallback.
+
+## Provider responsibilities and outstanding qualification
 
 The plan targets Renderflow's
 [whole-file transcode contract](https://github.com/egohygiene/renderflow/blob/3411383a1df07f30633d334514fe814a2990720c/docs/handbrake-adapter.md).
@@ -89,7 +126,7 @@ Its existing HandBrake adapter cannot satisfy an FFmpeg request. Aniflow owns
 Its [share encode](https://github.com/egohygiene/aniflow/blob/a5e102b29f17b86b74fe178922d4f0a90f5b0238/src/video_assembly/media/share.rs)
 has its own H.264 size budget. It can supply a completed file independently.
 
-For the first FFmpeg binding, keep the following requirements visible.
+Verify these requirements before treating a host as qualified.
 
 1. Probe the exact tool and initialize the selected encoder, control and pixel
    format. Require hardware on the selected Mac. Preserve original file and
@@ -110,9 +147,9 @@ For the first FFmpeg binding, keep the following requirements visible.
 ## Local checks
 
 ```sh
-cargo test --locked --lib command::ffmpeg_presets
+cargo test --locked --lib command::ffmpeg_
 ```
 
-The Rust tests cover planning and the command envelope. Media, hardware, failure
-cleanup, accepted receipts and publication remain open in #192 and the suite's
+The Rust tests cover planning, the command envelope, approval drift and receipt
+validation. Real media, hardware, failure cleanup and local publication trials remain open in #192 and the suite's
 [final qualification](https://github.com/egohygiene/flow/issues/88).
