@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {candidate, document, fixture, request, resolvePlan} from "./hevc_contract.mjs";
+import {candidate, checkExport, checkPreview, document, fixture, request, resolvePlan} from "./hevc_contract.mjs";
 
 const audio = "inputs/landscape-motion.mp4", silent = "negatives/video-only.mp4";
 const sha = "a".repeat(64);
@@ -87,4 +87,37 @@ test("reject duplicate keys including escape-equivalent keys", () => {
   assert.throws(() => document('{"a":1,"\\u0061":2}'));
   assert.throws(() => document("[".repeat(33) + "]".repeat(33)));
   assert.equal(document('{"a":[{"a":"}"}]}').a[0].a, "}");
+});
+
+test("synthetic export accepts only the reviewed job, tool pins and retained output", () => {
+  for (const route of ["software","macos-nv12","macos-p010le"]) {
+    const {plan, report} = scenario(route);
+    const step = plan.result.steps[0];
+    const identities = {source_sha256:sha,provider_sha256:"d".repeat(64),
+      ffmpeg_sha256:"e".repeat(64),ffprobe_sha256:"f".repeat(64)};
+    const expected = {...identities,provider:"/bin/renderflow",directory:"/bin",request:"0".repeat(64)};
+    const job = {schema_version:"flow.hevc-job/v1",destination:"new_file_only",
+      execution:"trusted_unconfined_local_candidate",step,provider:expected.provider,
+      tools_directory:expected.directory,request_sha256:expected.request,identities};
+    const envelope = {...plan,command:"ffmpeg-export",result:{schema_version:"flow.hevc-preview/v1",
+      approval_sha256:"7".repeat(64),executed:false,job}};
+    const preview = checkPreview(envelope, step, expected);
+    for (const field of Object.keys(expected)) {
+      assert.throws(() => checkPreview(envelope, step, {...expected,[field]:"other"}));
+    }
+    const receipt = {...report,schema:"renderflow.hevc-export/v1",published:true,source:step.input,
+      output:step.output,ffmpeg_sha256:identities.ffmpeg_sha256,ffprobe_sha256:identities.ffprobe_sha256,
+      checks:["container","faststart","hevc_hvc1","packet_timing","copied_streams","decode"]};
+    const result = {...preview,schema_version:"flow.hevc-result/v1",executed:true,
+      output_sha256:receipt.candidate_sha256,receipt};
+    const observe = (overrides, retained = result.output_sha256) =>
+      checkExport({...envelope,result:{...result,...overrides}}, preview, report, retained);
+    assert.equal(observe({}).published, true);
+    assert.throws(() => observe({}, "1".repeat(64)));
+    for (const change of [{approval_sha256:"a".repeat(64)}, {executed:false}, {job:{}},
+      {receipt:{...receipt,checks:[]}}, {receipt:{...receipt,ffprobe_sha256:sha}},
+      {receipt:{...receipt,output:step.input}}, {receipt:{...receipt,published:false}}]) {
+      assert.throws(() => observe(change));
+    }
+  }
 });

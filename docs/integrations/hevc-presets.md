@@ -117,6 +117,30 @@ bytes. Keep this JSON alongside the file. If the process exits unexpectedly
 or evidence is missing, inspect the file and any staging directory before
 retrying. No automatic removal, resume, chain, remote transfer or fallback.
 
+## Rehearse the product commands on temporary files
+
+From the Flow checkout, build the two binaries as above. Select only trusted
+local checkouts and the directory containing the intended ffmpeg and ffprobe.
+
+~~~sh
+node --test tools/test_hevc_rehearsal.mjs
+node tools/rehearse_hevc.mjs --export-synthetic-only --preset software \
+  --flow ./target/debug/flow --renderflow ../renderflow/target/debug/renderflow \
+  --optiflow-bench ../optiflow/scripts/optiflow-bench.mjs \
+  --tools-directory "$(dirname "$(command -v ffmpeg)")"
+~~~
+
+This explicit opt-in authorizes trusted, unconfined candidate processes on
+two freshly generated inputs in a new temporary directory. No existing media
+path can be supplied. The harness checks the preview against the selected
+programs, source and request. Only then does it pass the preview pin to Flow.
+A wrong pin must leave the destination absent. A repeat after export must
+refuse and preserve the validated bytes. The local files are temporary and
+removed on normal completion or handled error. Keep the JSON report and
+record hardware and software evidence separately. The case-level
+`published` flag means a temporary local link was created. Nothing is sent
+to a platform. A forced stop can leave files in the private temporary tree.
+
 ## Provider responsibilities and outstanding qualification
 
 The plan targets Renderflow's
