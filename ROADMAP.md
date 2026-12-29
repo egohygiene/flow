@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-roadmap
 title: Flow Roadmap
 kind: architecture-document
-version: 1.3.24
+version: 1.4.0
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-15
+updated: 2026-12-29
 governed_by:
   - architecture-roadmap
 depends_on:
@@ -22,6 +22,53 @@ supersedes: []
 ---
 
 # Flow Roadmap
+
+## Current direction · From a work selection to a reviewed package
+
+The first useful outcome is a folder a creator can inspect and publish by hand.
+One reusable preset describes the studio. One small selection describes the work.
+Flow shows which artifacts will be made, why each is needed and what still needs
+a decision. A creator can stop, change one input and keep unaffected work.
+
+The [publishing pipeline and acceptance map](docs/integrations/publishing-pipeline.md)
+connects this direction to current commands and missing interfaces.
+[Flow #88](https://github.com/egohygiene/flow/issues/88) retains suite completion
+and [#192](https://github.com/egohygiene/flow/issues/192) tracks HEVC presets.
+Older counts, deferrals and dated snapshots below describe their original scopes.
+
+### Now · Prove a small local publishing path
+
+Use a completed video and optional reviewed assets before adding expensive
+processing. Prove two paths on disposable material. A supplied timed lyric file
+can yield text derivatives and optional audio outputs. A selected import or
+upscale can yield a retained master and explicit finishing variants. Require
+the predicted members, actual bytes and reviewed delivery manifest to agree.
+Keep gaps visible where these paths cannot yet share a package.
+
+### Next · Make the same path repeatable across tools
+
+Resolve one selection into the existing native requests. Use accepted artifacts
+to supply later inputs. Bind quality checks and review to exact final bytes.
+Preserve the original, isolate optional failures and show the next safe action
+after an interruption. Prove reuse and precise invalidation before reducing
+the number of prompts. Independent tool CLIs remain usable.
+
+### Later · Qualify distribution and destination handoffs
+
+After a real local pilot and a findings-based repair pass, verify clean installs,
+upgrades and recovery against an explicit host and capability matrix. Publish
+independently verifiable tool releases and a tested suite configuration. Make
+manual posting practical before offering separately authorized online adapters.
+Identity kits and demonstrations follow stable names, commands and artifacts.
+
+### Open decisions
+
+Which destination should be the first authorized online adapter, if any?
+Which hosts and codecs can be supported on measured evidence? How much work
+can one reviewed policy authorize without obscuring new effects? Until these
+are settled, preserve separate local execution and external approval boundaries.
+Revisit the integration guide, examples, tool matrices and operator instructions
+when an owner contract, review boundary or destination policy changes.
 
 ## Source-gap reconciliation checkpoint — December15,2026
 
