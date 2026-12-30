@@ -114,7 +114,7 @@ pub(crate) fn initialize(s: &Starter, root: &Path, token: &dyn CancellationSigna
             work_id:s.work_id.clone(), title:s.title.clone().unwrap_or_else(|| s.work_id.clone()),
             language:s.language.clone().unwrap_or_else(|| "und".into()),
         },
-        workspace:root.join("workspace"), video:s.video.clone(), audio:s.audio.clone(),
+        workspace:root.join("workspace"), retries:Default::default(), video:s.video.clone(), audio:s.audio.clone(),
         manual_srt:s.manual_srt.clone(), variants:vec![], hevc:vec![], inspection:None,
         destinations:None, handoff:Some(handoff::SelectionFields {
             metadata:crate::delivery::OperatorMetadata {

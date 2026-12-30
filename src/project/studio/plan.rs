@@ -67,6 +67,10 @@ impl Job {
         if !directory_exists(&self.root)? {
             return Ok(Observed { item, accepted: None });
         }
+        if recovery::interrupted(self)? {
+            item["state"] = json!("preparation_interrupted");
+            return Ok(Observed { item, accepted: None });
+        }
         if let Input::Inspection(binding) = &self.input {
             binding.observe(&self.root, &mut item, token)?;
             return Ok(Observed { item, accepted: None });

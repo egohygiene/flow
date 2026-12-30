@@ -5,6 +5,15 @@ pub(super) fn execute(
     args: &Arguments,
     token: &dyn CancellationSignal,
 ) -> Result<Option<Envelope>, Error> {
+    if args.command == "studio-recover" {
+        let id = args.options.get("--stage").and_then(|s| s.to_str())
+            .ok_or_else(|| error(Code::Usage, "select the interrupted stage"))?;
+        let expected = args.options.get("--expect-plan-sha256").and_then(|s| s.to_str()).filter(|v| pin(v))
+            .ok_or_else(|| error(Code::Usage, "review the exact Studio plan before recovery"))?;
+        let result = project::studio::recover(&path(args, "--preset")?, &path(args, "--work")?,
+            id, expected, &path(args, "--output")?, token)?;
+        return success(&args.command, result, Outcome::Complete).map(Some);
+    }
     if args.command == "studio-init" {
         let text = |k: &str| args.options.get(k).map(|v| v.to_str().map(str::to_owned)
             .ok_or_else(|| error(Code::Usage, "expected UTF-8 metadata"))).transpose();
@@ -232,6 +241,10 @@ pub(super) fn human_guide(value: &serde_json::Value) -> String {
     use std::fmt::Write;
     let mut out = String::new();
     let _ = writeln!(out, "\nWork {}  ·  {}", value["work_id"], value["phase"]);
+    if let Some(counts) = value.get("progress") {
+        let _ = writeln!(out, "  {} of {} stages accepted  ·  {} need attention",
+            counts["accepted"], counts["total"], counts["needs_attention"]);
+    }
     for row in value["stages"].as_array().into_iter().flatten() {
         let id = row["id"].as_str().unwrap_or("unknown");
         let state = row["state"].as_str().unwrap_or("unknown");
@@ -249,6 +262,7 @@ pub(super) fn human_guide(value: &serde_json::Value) -> String {
         let command = argv.iter().filter_map(|v| v.as_str()).map(quoted).collect::<Vec<_>>().join(" ");
         let suffix = match row["required_value"].as_str() {
             Some("REVIEWER") => " \"${REVIEWER:?set a reviewer after inspecting this plan}\"",
+            Some("NEW_WORK") => " \"${NEW_WORK:?choose a fresh sibling work document}\"",
             Some("PACKAGE") => " \"${PACKAGE:?choose a fresh directory}\"",
             _ => "",
         };

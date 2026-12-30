@@ -355,3 +355,34 @@ private. The report omits automatic source and tool locators. Your text
 can still contain private information. Read the [coverage rules](../publishing-readiness.md#studio-destination-coverage)
 before treating any file as a candidate for manual upload. Report creation
 does not perform fresh QC, change the package or contact a platform.
+
+### Progress and interrupted preparation
+
+Re-run `flow studio --preset "$PRESET" --work "$WORK"` to count accepted
+stages. Counts describe retained evidence, so an expensive encode and a
+small subtitle conversion each count once. A successful inspection can
+still report `needs_attention`. Check the phase and individual stages.
+
+If a preparation stopped before its final document, inspect the indicated
+directory. Only an empty directory or known regular intermediate files
+qualify. With the current plan digest and the exact interrupted stage ID,
+write a fresh work document alongside the original.
+
+```sh
+flow studio-recover --preset "$PRESET" --work "$WORK" --stage "$STAGE" \
+  --expect-plan-sha256 "$PLAN_SHA256" --output "$NEW_WORK"
+flow studio --preset "$PRESET" --work "$NEW_WORK"
+```
+
+The new document records the previous branch digest in `retries`. Review
+the refreshed plan before preparing. Unrelated accepted stages keep their
+keys. Keep both work documents and all prior directories. For another
+interruption, start from the newest document and use a new output path.
+Serialize operations on the same workspace.
+
+A retained run, approval, link or unexpected file in a partial directory
+blocks this shortcut. A present final document still has to validate.
+For a run awaiting recovery, inspect the suggested `flow status` command
+and use only the owner's recovery procedure. An incomplete HEVC export
+requires separate inspection. Recovery never executes a provider, edits
+an old attempt or grants approval.

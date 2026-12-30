@@ -64,6 +64,7 @@ pub(super) fn job(selected: &Selection, scope: &Scope, token: &dyn CancellationS
     let key = hash(&json!({"schema_version":"flow.studio-inspection/v1",
         "work_id":selected.work.metadata.work_id, "scope":scope, "source":source,
         "executable":executable, "provider":provider, "selected_inputs":pins}))?;
+    let key = recovery::branch(selected, "inspection", key)?;
     let root = selected.work.workspace.join(format!("inspection-{key}"));
     let request = command::Request {
         schema_version:"flow.command-request/v1".into(), route:command::Route::OptiflowReadOnly,

@@ -9,6 +9,14 @@ fn rows(report: &Value) -> Result<&[Value], Error> {
     report["stages"].as_array().map(Vec::as_slice).ok_or_else(|| invalid("missing Studio stages"))
 }
 
+fn progress(stages: &[Value]) -> Value {
+    let accepted = stages.iter().filter(|s| s["state"] == "accepted").count();
+    let attention = stages.iter().filter(|s| matches!(s["state"].as_str(),
+        Some("preparation_interrupted" | "recovery_required" | "requires_mp4_master_at_most_1_gib"))).count();
+    json!({"accepted":accepted, "total":stages.len(), "needs_attention":attention,
+           "remaining":stages.len() - accepted})
+}
+
 fn choices(report: &Value, preset: &Path, work: &Path) -> Result<Vec<Value>, Error> {
     let mut actions = vec![];
     if report["preparable"].as_array().is_some_and(|a| !a.is_empty()) {
@@ -40,8 +48,21 @@ fn choices(report: &Value, preset: &Path, work: &Path) -> Result<Vec<Value>, Err
                     id.strip_prefix("hevc:").ok_or_else(|| invalid("invalid HEVC stage"))?]))),
             Some("requires_mp4_master_at_most_1_gib") => actions.push(action(id,
                 "Select an eligible MP4 master up to 1 GiB or omit this copy.", json!([]))),
-            Some("recovery_required") => actions.push(action(id,
-                "Preserve the attempt and inspect the owner's recovery instructions.", json!([]))),
+            Some("preparation_interrupted") => {
+                let mut retry = action(id, "Preserve the incomplete preparation. Write a new sibling work document.",
+                    json!(["flow","studio-recover","--preset",preset,"--work",work,"--stage",id,
+                           "--expect-plan-sha256",report["plan_sha256"],"--output"]));
+                retry["required_value"] = json!("NEW_WORK");
+                actions.push(retry);
+            }
+            Some("recovery_required") => {
+                let argv = match stage["directory"].as_str() {
+                    Some(root) if !id.starts_with("hevc:") =>
+                        json!(["flow","status","--run-directory",Path::new(root).join("run")]),
+                    _ => json!([]),
+                };
+                actions.push(action(id, "Preserve the attempt and inspect the owner's recovery instructions.", argv));
+            }
             Some("needs_preparation" | "awaiting_clean_master" | "accepted") => {}
             _ => return Err(invalid("unknown Studio state")),
         }
@@ -76,6 +97,7 @@ pub(crate) fn guide(
         guide["stages"] = json!(summary["steps"].as_array().ok_or_else(|| invalid("missing steps"))?
             .iter().map(|s| json!({"id":s["id"], "state":"planned_only",
                 "owner":s["owner"],"depends_on":s["depends_on"]})).collect::<Vec<_>>());
+        guide["progress"] = progress(rows(&guide)?);
         guide["next"] = json!([action("installation",
             "Select the verified local installation and configure the chosen tools. No input media was opened.", json!([]))]);
         return Ok(guide);
@@ -93,9 +115,12 @@ pub(crate) fn guide(
     let report = plan::inspect(preset, work, plan_pin, token)?;
     plan::current(&selected, preset, work)?;
     guide["stages"] = report["stages"].clone();
+    guide["progress"] = progress(rows(&report)?);
     guide["plan_sha256"] = report["plan_sha256"].clone();
     if report["all_accepted"] != true {
-        guide["phase"] = json!("in_progress");
+        guide["phase"] = json!(if guide["progress"]["needs_attention"] == 0 {
+            "in_progress"
+        } else { "needs_attention" });
         guide["next"] = json!(choices(&report, preset, work)?);
         return Ok(guide);
     }
@@ -145,6 +170,20 @@ mod tests {
         assert!(call(None, None, Some(&output)).is_err());
         assert_eq!(fs::read_dir(&root).unwrap().count(), 2);
         fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn recovery_uses_status_for_runs_and_a_new_work_file_only_for_preparation() {
+        let report = json!({"stages":[
+            {"id":"audio_bundle","state":"preparation_interrupted"},
+            {"id":"clean_master","directory":"/a b","state":"recovery_required"},
+            {"id":"lyrics_bundle","state":"accepted"}
+        ],"plan_sha256":"pin"});
+        let actions = choices(&report, Path::new("/preset"), Path::new("/work")).unwrap();
+        assert_eq!(actions[0]["argv"][1],"studio-recover");
+        assert_eq!(actions[0]["required_value"],"NEW_WORK");
+        assert_eq!(actions[1]["argv"],json!(["flow","status","--run-directory","/a b/run"]));
+        assert_eq!(progress(rows(&report).unwrap()),json!({"accepted":1,"total":3,"needs_attention":2,"remaining":2}));
     }
 
     #[test]
