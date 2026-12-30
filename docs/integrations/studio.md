@@ -1,5 +1,26 @@
 # Plan one work with a studio preset
 
+## Follow the guide
+
+With the source build on PATH, start here and repeat after each decision.
+
+~~~sh
+flow studio --preset "$PRESET" --work "$WORK"
+~~~
+
+With no installation selected this displays expected branches only. With a
+verified installation it reads current evidence. Inspect the proposed plan,
+then use the displayed plan digest to prepare missing plans. Review each
+plan and its trust requirements before supplying your own reviewer ID. The
+guide only prints suggested commands. Each approval and provider run stays
+separate. Run the guide again to see which dependent outputs are available.
+
+After all selected branches are accepted, inspect the catalog, set
+`PACKAGE` to a fresh private path and supply the displayed catalog digest.
+The guide creates and verifies that package and prints the readback command.
+Use `--format json` for typed stages, literal argument arrays and any
+required operator values. Never evaluate report text as shell input.
+
 From the Flow root, run `task studio:example` with Rust and Task installed.
 The preview opens only two synthetic JSON documents. No media, models,
 provider installation or account is required. The first Cargo build may need

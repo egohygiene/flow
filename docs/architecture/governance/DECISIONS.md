@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-decisions
 title: Flow Decisions
 kind: architecture-document
-version: 0.19.0
+version: 0.20.0
 status: draft
 owners:
   - egohygiene
@@ -224,3 +224,12 @@ Use the native Optiflow read-only contract for inspection. Keep studio and
 pilot packages distinct and project verified records only for the existing
 readiness consumers. An assignment or matching measurement never counts as
 creative approval, release qualification or a remote operation.
+
+## Guide one Studio operation at a time
+
+Present a single entry point over the existing selection, planning, catalog
+and private package owners. Every suggested command is data. Use bounded
+argument arrays and quote literal arguments for display. Require a separate
+operator decision for preparation, execution, recovery and packaging.
+A local installation or visible output alone never grants authority. Keep
+fresh starter files, test media and personal media in disjoint workspaces.
