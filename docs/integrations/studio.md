@@ -1,5 +1,9 @@
 # Plan one work with a studio preset
 
+To inspect changed processors or compare finite output profiles, use the
+[read-only refresh and rehearsal](studio-refresh.md). It has separate
+inputs and never grants authority to the native operations below.
+
 ## Create a private starter
 
 Use an existing private parent directory and a new output directory.

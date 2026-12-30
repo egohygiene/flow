@@ -154,6 +154,11 @@ pub(crate) fn preview(preset: &Path, work: &Path, path: &Path, expected: &str,
         "targets":targets, "provider_invoked":false, "approval_created":false,
         "execution_authorized":false, "publication_authorized":false, "release_qualified":false,
     });
+    // Leave room for the digest and delivery envelope on the next comparison.
+    // A densely repeated catalog can expand well beyond the request size.
+    if bytes(&result)?.len() > history::MAX_PREVIOUS as usize - 1024 {
+        return Err(invalid("narrow the refresh catalog to keep comparison evidence bounded"));
+    }
     let pin = hash(&result)?;
     result["preview_sha256"] = json!(pin);
     cancelled(token)?;

@@ -139,3 +139,37 @@ Replay the same preview to recheck. No refresh invocation auto-resumes,
 writes a replacement, repeats external actions or authorizes cache use.
 Use native Studio's separate recovery and fresh approval procedure when
 repairing real provider work. Preserve incomplete work for inspection.
+
+## Run the local acceptance checks
+
+Use Node 18 or newer. From a Flow checkout, the first command exercises
+the synthetic fixture alone. The second builds Flow, runs the Studio
+library tests and checks the CLI against disposable, non-media bytes.
+
+```sh
+task studio:refresh:fixture
+task studio:refresh:check
+```
+
+To include Renderflow's real path and DAG code, use a second checkout
+with the `studio_routes` example and its required Rust toolchain. This
+also runs the two Flow checks. Change the path to the checkout as needed.
+
+```sh
+task studio:refresh:pair RENDERFLOW_ROOT="$(cd ../renderflow && pwd -P)"
+```
+
+For a direct Flow run without Task, use the following from the repository
+root. A second positional argument to the Node driver can name a report
+generated with the Renderflow example.
+
+```sh
+cargo test --locked --lib project::studio
+cargo build --locked --bin flow
+node tools/rehearse_studio_refresh.mjs "$PWD/target/debug/flow"
+```
+
+Keep the final JSON together with the source revisions. The driver checks
+file identity and simulates interrupted receipts, damaged evidence, explicit
+reselection and replay. It exercises no encoders or authorizations. The
+[acceptance record](../work/88/studio-refresh.md) keeps those gates visible.

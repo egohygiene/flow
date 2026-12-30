@@ -1,5 +1,10 @@
 # Flow suite: the remaining path to usable tools
 
+**Historical plan.** [Current handoff and diagram](flow-suite-dependency-map.md)
+track [Flow #88](https://github.com/egohygiene/flow/issues/88) and
+[FFmpeg presets #192](https://github.com/egohygiene/flow/issues/192).
+The October counts and release gates below remain available for comparison.
+
 Updated October 28, 2026 (America/New_York), after the user-authorized PR merge
 sweep. The [complete dependency map](flow-suite-dependency-map.md),
 [visual issue atlas](flow-suite-completion.svg) and
