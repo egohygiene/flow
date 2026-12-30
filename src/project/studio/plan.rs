@@ -83,21 +83,22 @@ impl Job {
         item["state"] = json!("accepted");
         item["acceptance_sha256"] = json!(receipt.acceptance_sha256);
         item["artifact_count"] = json!(receipt.artifacts.len());
-        Ok(Observed { item, accepted: Some(plan) })
+        Ok(Observed { item, accepted: Some((plan, receipt)) })
     }
 }
 
 struct Observed {
     item: Value,
-    accepted: Option<native::Plan>,
+    accepted: Option<(native::Plan, native::Receipt)>,
 }
 
-struct Snapshot {
-    report: Value,
+pub(super) struct Snapshot {
+    pub(super) report: Value,
+    pub(super) accepted: Vec<(String, native::Receipt)>,
     pending: Vec<Job>,
 }
 
-fn snapshot(selected: &Selection, token: &dyn CancellationSignal) -> Result<Snapshot, Error> {
+pub(super) fn snapshot(selected: &Selection, token: &dyn CancellationSignal) -> Result<Snapshot, Error> {
     let workspace = &selected.work.workspace;
     if !directory_exists(workspace)? && !directory_exists(workspace.parent().ok_or_else(|| invalid("workspace parent required"))?)? {
         return Err(invalid("studio workspace needs an existing canonical parent"));
@@ -106,15 +107,22 @@ fn snapshot(selected: &Selection, token: &dyn CancellationSignal) -> Result<Snap
     let mut stages = Vec::new();
     let mut pending = Vec::new();
     let mut master = None;
+    let mut accepted = Vec::new();
     for job in binding.inputs()? {
         let observed = job.observe(token)?;
-        if job.id == "clean_master" { master = observed.accepted; }
+        if let Some((plan, receipt)) = observed.accepted {
+            accepted.push((job.id.clone(), receipt));
+            if job.id == "clean_master" { master = Some(plan); }
+        }
         if observed.item["state"] == "needs_preparation" { pending.push(job); }
         stages.push(observed.item);
     }
     if let Some(source) = master {
         for job in binding.finishes(&source)? {
             let mut observed = job.observe(token)?;
+            if let Some((_, receipt)) = observed.accepted {
+                accepted.push((job.id.clone(), receipt));
+            }
             observed.item["depends_on"] = json!(["clean_master"]);
             observed.item["source_plan_sha256"] = json!(source.plan_sha256);
             if observed.item["state"] == "needs_preparation" { pending.push(job); }
@@ -135,10 +143,10 @@ fn snapshot(selected: &Selection, token: &dyn CancellationSignal) -> Result<Snap
     });
     let pin = hash(&report)?;
     report["plan_sha256"] = json!(pin);
-    Ok(Snapshot { report, pending })
+    Ok(Snapshot { report, pending, accepted })
 }
 
-fn documents(preset: &Path, work: &Path) -> Result<Selection, Error> {
+pub(super) fn documents(preset: &Path, work: &Path) -> Result<Selection, Error> {
     let selected = Selection::read(&command::read_document(preset, 262_144)?,
                                    &command::read_document(work, 131_072)?)?;
     if [preset, work].iter().any(|p| overlap(&selected.work.workspace, p)) {
@@ -147,7 +155,7 @@ fn documents(preset: &Path, work: &Path) -> Result<Selection, Error> {
     Ok(selected)
 }
 
-fn current(selected: &Selection, preset: &Path, work: &Path) -> Result<(), Error> {
+pub(super) fn current(selected: &Selection, preset: &Path, work: &Path) -> Result<(), Error> {
     if command::hash(&command::read_document(preset, 262_144)?) != selected.preset_file_sha256
         || command::hash(&command::read_document(work, 131_072)?) != selected.selection_file_sha256 {
         return Err(stale());

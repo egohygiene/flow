@@ -99,3 +99,21 @@ Use a separate native lyric review and preview when requesting burned captions.
 The sidecar conversion alone grants no review. A mismatched lyric delivery
 blocks finishing. The caption key includes the SRT, language and delivery
 receipt. The final file must be strictly below the selected share cap.
+
+## Inspect the accepted files
+
+```sh
+flow studio-catalog --preset "$preset" --selection "$work" --format json
+```
+
+This private report can contain paths. Look at `stages` to find missing plans,
+unfinished runs or recovery steps. Only completed branches contribute to
+`members`. Flow checks accepted files, IDs, roles and any exclusive share cap.
+It does not discover files by globbing the workspace. A failed integrity check
+stops the catalog. A legitimate partial run returns `complete: false`.
+
+Keep the reported `catalog_sha256` with the reviewed selection. It changes if
+the input documents, plans, membership or receipts change. Check
+`within_package_limits` for the aggregate file and byte budgets. Neither a
+complete inventory nor a matching digest certifies current quality or grants
+publication rights.

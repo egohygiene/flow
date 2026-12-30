@@ -5,6 +5,12 @@ pub(super) fn execute(
     args: &Arguments,
     token: &dyn CancellationSignal,
 ) -> Result<Option<Envelope>, Error> {
+    if args.command == "studio-catalog" {
+        let value = project::studio::catalog(
+            &path(args, "--preset")?, &path(args, "--selection")?, token,
+        )?;
+        return success(&args.command, value, Outcome::Complete).map(Some);
+    }
     if matches!(args.command.as_str(), "studio-plan" | "studio-prepare") {
         let expected = args.options.get("--expect-plan-sha256").map(|v| {
             v.to_str().filter(|s| pin(s))
