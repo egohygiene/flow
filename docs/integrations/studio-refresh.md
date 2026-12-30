@@ -77,3 +77,24 @@ unique steps and one avoided conversion. These scores measure modeled
 loss from each original. The report is supplied evidence. Authenticating
 the producer, validating provider options and probing media still belong
 to the native execution and review process.
+
+## Compare with a previous preview
+
+Keep the entire successful `--format json` envelope in a private file outside
+the workspace and any inspected tree. Supply its path and reviewed file hash
+together with the next refresh packet.
+
+```sh
+flow studio --preset "$BASE/studio.json" --work "$BASE/work.json" \
+  --refresh "$NEXT" --expect-refresh-sha256 "$NEXT_PIN" \
+  --previous-refresh "$PREVIOUS" --expect-previous-sha256 "$PREVIOUS_PIN" \
+  --format json
+```
+
+Both files need independent byte pins. The prior result must match its
+internal digest, the work ID and the read-only contract. Compare
+`changes.newly_reachable`, `newly_blocked` and `removed` separately from
+profile inclusion. A newly discovered output outside the active profile
+stays excluded. Narrowing or widening this preview cannot execute an output.
+Select and review an actual native plan separately. No previous approval
+or prior provider action is imported.

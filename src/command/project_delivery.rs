@@ -35,7 +35,8 @@ pub(super) fn execute(
             v.to_str().filter(|s| pin(s)).ok_or_else(|| error(Code::Usage, "exact reviewed SHA-256 required"))
         }).transpose();
         let output = args.options.get("--output-directory").map(|_| path(args, "--output-directory")).transpose()?;
-        if ["--refresh", "--expect-refresh-sha256", "--profile", "--targets"].iter()
+        if ["--refresh", "--expect-refresh-sha256", "--profile", "--targets",
+            "--previous-refresh", "--expect-previous-sha256"].iter()
             .any(|key| args.options.contains_key(*key)) {
             if output.is_some() || args.options.contains_key("--expect-plan-sha256")
                 || args.options.contains_key("--expect-catalog-sha256") {
@@ -45,9 +46,17 @@ pub(super) fn execute(
                 .ok_or_else(|| error(Code::Usage, "pin the reviewed refresh document"))?;
             let option = |key: &str| args.options.get(key).map(|s| s.to_str()
                 .ok_or_else(|| error(Code::Usage, "expected a UTF-8 selection"))).transpose();
+            let previous = match (
+                args.options.get("--previous-refresh"),
+                optional_pin("--expect-previous-sha256")?,
+            ) {
+                (None, None) => None,
+                (Some(_), Some(pin)) => Some((path(args, "--previous-refresh")?, pin)),
+                _ => return Err(error(Code::Usage, "pin the previous Studio JSON envelope")),
+            };
             let value = project::studio::refresh_preview(
                 &path(args, "--preset")?, &path(args, "--work")?, &path(args, "--refresh")?,
-                digest, option("--profile")?.unwrap_or("default"), option("--targets")?, token,
+                digest, option("--profile")?.unwrap_or("default"), option("--targets")?, previous, token,
             )?;
             return success(&args.command, value, Outcome::Complete).map(Some);
         }
