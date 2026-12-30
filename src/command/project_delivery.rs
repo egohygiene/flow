@@ -5,6 +5,16 @@ pub(super) fn execute(
     args: &Arguments,
     token: &dyn CancellationSignal,
 ) -> Result<Option<Envelope>, Error> {
+    if matches!(args.command.as_str(), "studio-plan" | "studio-prepare") {
+        let expected = args.options.get("--expect-plan-sha256").map(|v| {
+            v.to_str().filter(|s| pin(s))
+                .ok_or_else(|| error(Code::Usage, "reviewed studio plan SHA-256 required"))
+        }).transpose()?;
+        let result = project::studio::inspect(
+            &path(args, "--preset")?, &path(args, "--selection")?, expected, token,
+        )?;
+        return success(&args.command, result, Outcome::Complete).map(Some);
+    }
     if args.command == "project-cascade" {
         let preset = path(args, "--preset")?;
         let selection = path(args, "--selection")?;

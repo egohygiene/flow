@@ -2,6 +2,10 @@
 use super::*;
 use std::path::PathBuf;
 
+mod jobs;
+mod plan;
+pub(crate) use plan::inspect;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum Source {

@@ -31,3 +31,38 @@ workspace. The example cannot run tools or grant approvals.
 The `flow.studio-cascade/v1` result describes expected outputs only. The
 [manual pilot](publishing-presets.md) and [journey](publishing-journeys.md)
 continue to support their existing documents and commands.
+
+## Bind the actual files
+
+Use your retained installation's `root` and exact `receipt_sha256` in
+`installation`, using the same object as the [manual preset](publishing-presets.md).
+Select the correct absolute tool directories and replace all sample data.
+Use canonical paths outside your output workspace. The workspace may be a
+new directory under an existing parent. Keep it private to one work.
+
+For an existing movie, choose `source.kind` of `import`, explicit
+`aac_stream1` or `no_audio`, and the native assembly tools. For a source
+recipe use `{"kind":"recipe","configuration":"/private/video.json"}` and
+include an exact optional `preparation` marker for a managed configuration.
+The audio options use [the existing Renderflow profile](../../examples/publishing/audio-options.json).
+Skip the video entirely for an audio-only run.
+
+~~~sh
+flow studio-plan --preset "$PRESET" --selection "$WORK" --format json
+# Inspect result.stages and set PIN to result.plan_sha256.
+flow studio-prepare --preset "$PRESET" --selection "$WORK" \
+  --expect-plan-sha256 "${PIN:?review the studio plan first}" --format json
+~~~
+
+A pin authorizes preparation of missing plan documents only. Each active
+branch has a separate directory keyed by work ID, selected input and
+configuration, cohort, provider, descriptor and resource policy. A title
+or destination edit changes the handoff selection while preserving those
+branch identities. A changed SRT creates a new timed-text plan. Prior
+generations remain untouched. Interrupted preparation preserves its directory.
+Inspect the partial work and choose a clean workspace for a fresh attempt.
+
+Use the returned plan file with existing `flow approve` and `flow run`
+commands. Accepted state requires a current native receipt and artifact
+readback. Route incomplete runs through their owner recovery procedure.
+Preparation creates no approvals and never invokes a provider.

@@ -320,6 +320,66 @@ pub(crate) fn select_row(
         descriptor: descriptor.file.clone(),
     })
 }
+fn lyrics_configuration(manual: &FilePin, language: &str, identity: &str, output: &Path) -> Result<Value, Error> {
+    if !release_cohort::is_digest(identity) {
+        return Err(error(Code::InvalidInput, "exact lyrics revision required"));
+    }
+    Ok(json!({"schema":"renderflow/v2","sources":[{"id":"manual-lyrics","path":utf8(&native::path(&manual.path)?)?,"format":"srt","immutable":true}],"targets":{"profiles":["lyrics"]},"execution":{"network":"deny","ai":"deny","max_parallel":1,"requirements":{"offline":true,"local_only":true},"lyrics":{"source_sha256":manual.sha256,"review_state":"unreviewed","language":language,"revision":format!("project-{}",&identity[..24])},"derivative_planning":{"max_hops":4,"max_candidates":128}},"output":{"bundle_root":utf8(output)?,"naming_template":"{source.id}/{target.id}.{ext}","collision":"error"}}))
+}
+
+fn audio_configuration(audio: &Audio, options: &FilePin, output: &Path) -> Result<Value, Error> {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Options {
+        schema_version: String,
+        targets: Value,
+        execution: Value,
+    }
+    let raw = command::read_document(&native::path(&audio.options)?, 1_048_576)?;
+    if release_cohort::sha256(&raw) != options.sha256 {
+        return Err(error(Code::StalePlan, "audio options changed"));
+    }
+    let mut selected: Options = serde_json::from_slice(&raw).map_err(|_| {
+        error(
+            Code::InvalidInput,
+            "closed native audio target/execution options required",
+        )
+    })?;
+    if selected.schema_version != "flow.renderflow-options/v1"
+        || !selected.targets.is_object()
+        || !selected.execution.is_object()
+        || selected
+            .execution
+            .get("network")
+            .is_some_and(|v| v != "deny")
+        || selected.execution.get("ai").is_some_and(|v| v != "deny")
+    {
+        return Err(error(
+            Code::InvalidInput,
+            "audio options require offline native targets and no network/AI",
+        ));
+    }
+    selected.execution["network"] = json!("deny");
+    selected.execution["ai"] = json!("deny");
+    if selected.execution.get("requirements").is_some_and(|r| {
+        !r.is_object()
+            || r.get("offline").is_some_and(|v| v != true)
+            || r.get("local_only").is_some_and(|v| v != true)
+    }) {
+        return Err(error(
+            Code::InvalidInput,
+            "audio options widen local/offline scope",
+        ));
+    }
+    if selected.execution.get("requirements").is_none() {
+        selected.execution["requirements"] = json!({});
+    }
+    selected.execution["requirements"]["offline"] = json!(true);
+    selected.execution["requirements"]["local_only"] = json!(true);
+    let config = json!({"schema":"renderflow/v2","sources":[{"id":"song","path":utf8(&native::path(&audio.path)?)?,"format":audio.format,"immutable":true}],"targets":selected.targets,"execution":selected.execution,"output":{"bundle_root":utf8(output)?,"naming_template":"{source.id}/{target.id}.{ext}","collision":"error"}});
+    Ok(config)
+}
+
 fn draft(project: &Project, token: &dyn CancellationSignal) -> Result<Draft, Error> {
     project.validate()?;
     cancelled(token)?;
@@ -379,7 +439,7 @@ fn draft(project: &Project, token: &dyn CancellationSignal) -> Result<Draft, Err
     }
     let identity = hash(project)?;
     let native_parent = workspace.join("native");
-    let text_config = json!({"schema":"renderflow/v2","sources":[{"id":"manual-lyrics","path":utf8(&native::path(&project.manual_srt)?)?,"format":"srt","immutable":true}],"targets":{"profiles":["lyrics"]},"execution":{"network":"deny","ai":"deny","max_parallel":1,"requirements":{"offline":true,"local_only":true},"lyrics":{"source_sha256":sources[1].sha256,"review_state":"unreviewed","language":project.metadata.language,"revision":format!("project-{}",&identity[..24])},"derivative_planning":{"max_hops":4,"max_candidates":128}},"output":{"bundle_root":utf8(&native_parent.join("timed-text/native/output"))?,"naming_template":"{source.id}/{target.id}.{ext}","collision":"error"}});
+    let text_config = lyrics_configuration(&sources[1], &project.metadata.language, &identity, &native_parent.join("timed-text/native/output"))?;
     let mut configurations = vec![
         ("video.json".into(), video_config),
         ("timed-text.json".into(), bytes(&text_config)?),
@@ -409,55 +469,7 @@ fn draft(project: &Project, token: &dyn CancellationSignal) -> Result<Draft, Err
             token,
         )?);
         let options = FilePin::observe(&audio.options, 1_048_576, token)?;
-        #[derive(Deserialize)]
-        #[serde(deny_unknown_fields)]
-        struct Options {
-            schema_version: String,
-            targets: Value,
-            execution: Value,
-        }
-        let raw = command::read_document(&native::path(&audio.options)?, 1_048_576)?;
-        if release_cohort::sha256(&raw) != options.sha256 {
-            return Err(error(Code::StalePlan, "audio options changed"));
-        }
-        let mut selected: Options = serde_json::from_slice(&raw).map_err(|_| {
-            error(
-                Code::InvalidInput,
-                "closed native audio target/execution options required",
-            )
-        })?;
-        if selected.schema_version != "flow.renderflow-options/v1"
-            || !selected.targets.is_object()
-            || !selected.execution.is_object()
-            || selected
-                .execution
-                .get("network")
-                .is_some_and(|v| v != "deny")
-            || selected.execution.get("ai").is_some_and(|v| v != "deny")
-        {
-            return Err(error(
-                Code::InvalidInput,
-                "audio options require offline native targets and no network/AI",
-            ));
-        }
-        selected.execution["network"] = json!("deny");
-        selected.execution["ai"] = json!("deny");
-        if selected.execution.get("requirements").is_some_and(|r| {
-            !r.is_object()
-                || r.get("offline").is_some_and(|v| v != true)
-                || r.get("local_only").is_some_and(|v| v != true)
-        }) {
-            return Err(error(
-                Code::InvalidInput,
-                "audio options widen local/offline scope",
-            ));
-        }
-        if selected.execution.get("requirements").is_none() {
-            selected.execution["requirements"] = json!({});
-        }
-        selected.execution["requirements"]["offline"] = json!(true);
-        selected.execution["requirements"]["local_only"] = json!(true);
-        let config = json!({"schema":"renderflow/v2","sources":[{"id":"song","path":utf8(&native::path(&audio.path)?)?,"format":audio.format,"immutable":true}],"targets":selected.targets,"execution":selected.execution,"output":{"bundle_root":utf8(&native_parent.join("audio/native/output"))?,"naming_template":"{source.id}/{target.id}.{ext}","collision":"error"}});
+        let config = audio_configuration(audio, &options, &native_parent.join("audio/native/output"))?;
         configurations.push(("audio.json".into(), bytes(&config)?));
         sources.push(options);
         selected_rows.push(select_row(
