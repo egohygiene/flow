@@ -1,4 +1,4 @@
-//! Explicit, one-step bridge to Renderflow. Preview never executes a program.
+//! Explicit, per-step bridge to Renderflow. Preview never executes a program.
 use super::{CancellationSignal, Code, Error, cancelled, delivery::Arguments, digest, error,
     ffmpeg_presets, hash, pin, read_document, strict_json};
 use crate::runner::capture_native;
@@ -11,7 +11,7 @@ const RECEIPT_LIMIT: usize = 65_536;
 const CHECKS: [&str; 6] = ["container", "faststart", "hevc_hvc1", "packet_timing", "copied_streams", "decode"];
 
 fn invalid() -> Error {
-    error(Code::InvalidInput, "expected one source step, absolute paths, bounded files and a fresh output")
+    error(Code::InvalidInput, "expected a selected step, absolute paths, bounded files and a fresh output")
 }
 fn uncertain() -> Error {
     error(Code::RecoveryRequired, "HEVC result unconfirmed, inspect retained output and staging before retry")
@@ -76,31 +76,82 @@ fn verify(raw: &[u8], step: &Value, ids: &Value, output_hash: &str) -> Result<Va
     Ok(receipt)
 }
 
-pub(super) fn dispatch(args: &Arguments, token: &dyn CancellationSignal) -> Result<Value, Error> {
-    let request = selected(args, "--request")?;
-    let raw = read_document(&request, ffmpeg_presets::MAX_BYTES as u64)?;
-    let plan = ffmpeg_presets::plan(&raw)?;
-    let [step] = plan["steps"].as_array().ok_or_else(invalid)?.as_slice() else {
-        return Err(invalid());
-    };
-    let input = Path::new(step["input"].as_str().ok_or_else(invalid)?);
-    let output = Path::new(step["output"].as_str().ok_or_else(invalid)?);
-    if !matches!(output.symlink_metadata(), Err(e) if e.kind() == std::io::ErrorKind::NotFound)
-        || !output.parent().is_some_and(Path::is_dir)
-    {
+fn file<'a>(v: &'a Value, key: &str) -> Result<&'a Path, Error> {
+    Ok(Path::new(v[key].as_str().ok_or_else(invalid)?))
+}
+
+fn absent(path: &Path) -> bool {
+    matches!(path.symlink_metadata(), Err(e) if e.kind() == std::io::ErrorKind::NotFound)
+}
+
+/// Always build the job from live selections. A stored job cannot supply executable paths.
+pub(crate) fn bind(
+    step: &Value, request_sha256: &str, provider: &Path, tools: &Path,
+    record: Option<&Path>, parent: Option<&str>, token: &dyn CancellationSignal,
+) -> Result<Value, Error> {
+    let provider = provider.canonicalize().map_err(|_| invalid())?;
+    let tools = tools.canonicalize().map_err(|_| invalid())?;
+    let input = file(step, "input")?;
+    let output = file(step, "output")?;
+    if provider.to_str().is_none() || tools.to_str().is_none() || !tools.is_dir()
+        || !output.parent().is_some_and(Path::is_dir) || !pin(request_sha256)
+        || parent.is_some_and(|s| !pin(s)) {
         return Err(invalid());
     }
-    let provider = selected(args, "--provider-executable")?.canonicalize().map_err(|_| invalid())?;
-    let tools = selected(args, "--tools-directory")?.canonicalize().map_err(|_| invalid())?;
-    let search = std::env::join_paths([&tools]).map_err(|_| invalid())?;
-    if provider.to_str().is_none() || tools.to_str().is_none() { return Err(invalid()); }
+    std::env::join_paths([&tools]).map_err(|_| invalid())?;
     let ids = identities(&provider, &tools, input, token)?;
-    let job = json!({
-        "schema_version":"flow.hevc-job/v1", "request_sha256":hash(&raw), "step":step,
+    let mut job = json!({
+        "schema_version":"flow.hevc-job/v1", "request_sha256":request_sha256, "step":step,
         "provider":provider, "tools_directory":tools, "identities":ids,
         "destination":"new_file_only", "execution":"trusted_unconfined_local_candidate"
     });
-    let approval = digest(&job)?;
+    if let Some(path) = record {
+        let dir = path.parent().ok_or_else(invalid)?;
+        if !dir.is_dir() || dir.canonicalize().ok().as_deref() != Some(dir)
+            || path.to_str().is_none() || path == input || path == output {
+            return Err(invalid());
+        }
+        job["evidence"] = json!(path);
+        job["parent_acceptance_sha256"] = json!(parent);
+    }
+    Ok(job)
+}
+
+fn result(job: &Value, receipt: Value, output: &str) -> Result<Value, Error> {
+    Ok(json!({"schema_version":"flow.hevc-result/v1", "job":job,
+        "approval_sha256":digest(job)?, "receipt":receipt, "output_sha256":output, "executed":true}))
+}
+
+/// Check the exact recorded result and the selected file. No new provider launch.
+pub(crate) fn retained(job: &Value, token: &dyn CancellationSignal) -> Result<Value, Error> {
+    let record = file(job, "evidence")?;
+    let raw = read_document(record, 262_144).map_err(|_| uncertain())?;
+    let value: Value = strict_json::decode(&raw, 262_144).map_err(|_| uncertain())?;
+    let output = file(&job["step"], "output")?;
+    let sha = regular(output, token)?;
+    let bytes = serde_json::to_vec(&value["receipt"]).map_err(|_| uncertain())?;
+    let receipt = verify(&bytes, &job["step"], &job["identities"], &sha)?;
+    let expected = result(job, receipt, &sha)?;
+    if expected != value || crate::project::bytes(&expected)? != raw {
+        return Err(uncertain());
+    }
+    Ok(expected)
+}
+
+pub(crate) fn submit(
+    args: &Arguments, job: &Value, token: &dyn CancellationSignal,
+    recheck: impl FnOnce() -> Result<(), Error>,
+) -> Result<Value, Error> {
+    let step = &job["step"];
+    let ids = &job["identities"];
+    let input = file(step, "input")?;
+    let output = file(step, "output")?;
+    let provider = file(job, "provider")?;
+    let tools = file(job, "tools_directory")?;
+    let search = std::env::join_paths([tools]).map_err(|_| invalid())?;
+    let record = job.get("evidence").map(|_| file(job, "evidence")).transpose()?;
+    if !absent(output) || record.is_some_and(|path| !absent(path)) { return Err(invalid()); }
+    let approval = digest(job)?;
     let Some(approved) = args.options.get("--approve-sha256") else {
         if args.acknowledge_trusted_unconfined || args.acknowledge_unqualified_candidate {
             return Err(error(Code::Usage, "use acknowledgements only with an approved preview"));
@@ -121,15 +172,70 @@ pub(super) fn dispatch(args: &Arguments, token: &dyn CancellationSignal) -> Resu
         "--preset-json".into(), step["preset"].to_string().into(), "--format".into(), "json".into()
     ];
     cancelled(token)?;
-    let capture = capture_native(&provider, &argv, &[("PATH".into(), search)], 3_600_000,
+    let capture = capture_native(provider, &argv, &[("PATH".into(), search)], 3_600_000,
         RECEIPT_LIMIT as u64, 65_536, token).map_err(|_| uncertain())?;
-    if capture.code != Some(0) || identities(&provider, &tools, input, token).map_err(|_| uncertain())? != ids {
+    if capture.code != Some(0) || &identities(provider, tools, input, token).map_err(|_| uncertain())? != ids {
         return Err(uncertain());
     }
     let output_hash = regular(output, token).map_err(|_| uncertain())?;
-    let receipt = verify(&capture.stdout, step, &ids, &output_hash)?;
-    Ok(json!({"schema_version":"flow.hevc-result/v1", "job":job,
-        "approval_sha256":approval, "receipt":receipt, "output_sha256":output_hash, "executed":true}))
+    let receipt = verify(&capture.stdout, step, ids, &output_hash)?;
+    let value = result(job, receipt, &output_hash)?;
+    recheck().map_err(|_| uncertain())?;
+    cancelled(token)?;
+    if let Some(path) = record {
+        crate::project::write(path, &crate::project::bytes(&value)?).map_err(|_| uncertain())?;
+        return retained(job, token);
+    }
+    Ok(value)
+}
+
+fn request_job(args: &Arguments, token: &dyn CancellationSignal) -> Result<Value, Error> {
+    let request = selected(args, "--request")?;
+    let raw = read_document(&request, ffmpeg_presets::MAX_BYTES as u64)?;
+    let plan = ffmpeg_presets::plan(&raw)?;
+    let steps = plan["steps"].as_array().ok_or_else(invalid)?;
+    let provider = selected(args, "--provider-executable")?;
+    let tools = selected(args, "--tools-directory")?;
+    let digest_request = hash(&raw);
+    let index = args.options.get("--step-index");
+    let directory = args.options.get("--evidence-directory");
+    if index.is_none() && directory.is_none() && steps.len() == 1 {
+        return bind(&steps[0], &digest_request, &provider, &tools, None, None, token);
+    }
+    let index = index.and_then(|s| s.to_str())
+        .filter(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()))
+        .and_then(|s| s.parse::<usize>().ok()).filter(|i| *i < steps.len())
+        .ok_or_else(|| error(Code::Usage, "select a zero-based step index and an evidence directory"))?;
+    let dir = selected(args, "--evidence-directory")?;
+    let mut chain = vec![index];
+    let mut cursor = index;
+    while let Some(parent) = steps[cursor]["depends_on"].as_u64() {
+        if parent >= cursor as u64 { return Err(invalid()); }
+        cursor = parent as usize;
+        chain.push(cursor);
+    }
+    let mut previous: Option<(String, Value)> = None;
+    for i in chain.into_iter().rev() {
+        cancelled(token)?;
+        let record = dir.join(format!("step-{i:02}.json"));
+        let job = bind(&steps[i], &digest_request, &provider, &tools, Some(&record),
+                       previous.as_ref().map(|(digest, _)| digest.as_str()), token)?;
+        if let Some((_, sha)) = &previous {
+            if *sha != job["identities"]["source_sha256"] { return Err(uncertain()); }
+        }
+        if i == index { return Ok(job); }
+        let parent = retained(&job, token)?;
+        previous = Some((digest(&parent)?, parent["output_sha256"].clone()));
+    }
+    Err(invalid())
+}
+
+pub(super) fn dispatch(args: &Arguments, token: &dyn CancellationSignal) -> Result<Value, Error> {
+    let job = request_job(args, token)?;
+    submit(args, &job, token, || {
+        if request_job(args, token)? != job { return Err(uncertain()); }
+        Ok(())
+    })
 }
 
 #[cfg(test)]
@@ -206,6 +312,53 @@ mod tests {
         fs::write(root.join("out.mp4"), b"existing").unwrap();
         assert_eq!(dispatch(&args, &NeverCancelled).unwrap_err().code, Code::InvalidInput);
         assert_eq!(fs::read(root.join("out.mp4")).unwrap(), b"existing");
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn child_requires_the_current_ancestor_but_not_an_unrelated_sibling() {
+        let token = &crate::NeverCancelled;
+        let root = std::env::temp_dir().canonicalize().unwrap()
+            .join(format!("flow chain 夢 {}", std::process::id()));
+        fs::create_dir(&root).unwrap();
+        for name in ["provider", "ffmpeg", "ffprobe", "in.mp4"] {
+            fs::write(root.join(name), b"synthetic").unwrap();
+        }
+        let step = |input: &str, output: &str| json!({"input":root.join(input), "output":root.join(output),
+            "preset":{"id":"hevc-software-quality","version":1}});
+        let pipeline = json!({"schema_version":"flow.ffmpeg-pipeline/v1","source":root.join("in.mp4"),
+            "steps":[step("in.mp4","a.mp4"), step("in.mp4","b.mp4"), step("a.mp4","c.mp4")]});
+        fs::write(root.join("request.json"), pipeline.to_string()).unwrap();
+        let mut args = parse(vec!["ffmpeg-export".into(), "--request".into(), root.join("request.json").into(),
+            "--provider-executable".into(), root.join("provider").into(), "--tools-directory".into(),
+            root.clone().into(), "--step-index".into(), "0".into(), "--evidence-directory".into(),
+            root.clone().into()]).unwrap();
+        let job = request_job(&args, token).unwrap();
+        let step = &job["step"];
+        let ids = &job["identities"];
+        let output = hash(b"result");
+        let receipt = json!({
+            "schema":"renderflow.hevc-export/v1","preset":step["preset"],"published":true,
+            "source":step["input"],"output":step["output"],"checks":CHECKS,
+            "source_sha256":ids["source_sha256"],"ffmpeg_sha256":ids["ffmpeg_sha256"],
+            "ffprobe_sha256":ids["ffprobe_sha256"],"candidate_sha256":output,"argv_sha256":hash(b"argv"),
+            "ffmpeg":"ffmpeg v1","ffprobe":"ffprobe v1","frames":1,"streams":1,
+            "decoded_pixel_format":"yuv420p10le"
+        });
+        let accepted = result(&job, receipt, &output).unwrap();
+        args.options.insert("--step-index".into(), "2".into());
+        fs::write(root.join("a.mp4"), b"result").unwrap();
+        assert!(dispatch(&args, token).is_err());
+        crate::project::write(&root.join("step-00.json"), &crate::project::bytes(&accepted).unwrap()).unwrap();
+        let preview = dispatch(&args, token).unwrap();
+        assert_eq!(preview["job"]["parent_acceptance_sha256"], digest(&accepted).unwrap());
+        assert!(!root.join("b.mp4").exists() && !root.join("c.mp4").exists());
+        fs::write(root.join("a.mp4"), b"tamper").unwrap();
+        assert!(dispatch(&args, token).is_err());
+        args.options.insert("--step-index".into(), "1".into());
+        assert!(dispatch(&args, token).is_ok());
+        args.options.insert("--step-index".into(), "3".into());
+        assert!(dispatch(&args, token).is_err());
         fs::remove_dir_all(root).unwrap();
     }
 }

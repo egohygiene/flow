@@ -1215,6 +1215,22 @@ setup/doctor and exact preparation pin checks remain unchanged; configuration
 resolution grants no execution, installation or readiness.
 See [configuration](../../ai/configuration.md) and proposed ADR-0015.
 
+## Publishing integrations
+
+The HEVC executor selects one step from the closed FFmpeg plan at a time.
+Each approval binds the selected provider and tools, request, input, output
+and any preceding acceptance digests. Reopen the complete ancestor chain
+before use. No output or process exit can substitute for an accepted receipt.
+Never overwrite existing evidence or infer approval from a retained result.
+
+Studio can select independently reviewed HEVC copies of an eligible master
+and optional read-only Optiflow inspection. Treat those as separate owners.
+Inspection never selects edits. Operator metadata and artwork affect the
+handoff, independent of media generation. Only explicitly assigned payloads
+feed destination checks. Reopen each package using its own verifier before
+projecting the common fields required by audio or handoff checks. A local
+report can identify outstanding actions. It confers no publishing authority.
+
 ## Studio publishing selection
 
 A studio preset holds reusable local processing policy and named finishing

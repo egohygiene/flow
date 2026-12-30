@@ -329,7 +329,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             "audio-setup-status" => &["--workspace", "--record-sha256"],
             "audio-setup-bind" => &["--workspace", "--record-sha256", "--approvals", "--output"],
             "ffmpeg-plan" => &["--request"],
-            "ffmpeg-export" => &["--request", "--provider-executable", "--tools-directory", "--approve-sha256"],
+            "ffmpeg-export" => &["--request", "--provider-executable", "--tools-directory", "--approve-sha256", "--step-index", "--evidence-directory"],
             "audio-readiness-preview" => &["--request", "--output"],
             "audio-readiness-run" => &[
                 "--request",
