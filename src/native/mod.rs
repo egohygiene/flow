@@ -1393,6 +1393,15 @@ pub fn artifact_inventory(
             "complete native acceptance required for artifact inventory",
         )
     })?;
+    inventory_from_observed(receipt, token)
+}
+
+/// Project a receipt just returned by observe_receipt. Studio already performs
+/// that readback while building the plan and must inventory the same receipt.
+pub(crate) fn inventory_from_observed(
+    receipt: Receipt,
+    token: &dyn CancellationSignal,
+) -> Result<Vec<ArtifactDescription>, Error> {
     let bytes = command::read_document(&path(&receipt.acceptance_file)?, MAX_DOCUMENT)?;
     if release_cohort::sha256(&bytes) != receipt.acceptance_sha256 {
         return Err(error(

@@ -5,6 +5,8 @@ use std::path::PathBuf;
 mod jobs;
 mod finish;
 mod plan;
+mod catalog;
+pub(crate) use catalog::catalog;
 pub(crate) use plan::inspect;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

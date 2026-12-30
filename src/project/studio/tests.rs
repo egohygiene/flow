@@ -108,6 +108,8 @@ fn plan_is_read_only_and_prepare_requires_a_preview_pin() {
         parse(argv.into_iter().map(Into::into).collect())
     };
     assert!(parse_with("studio-plan", &[]).is_ok());
+    assert!(parse_with("studio-catalog", &[]).is_ok());
+    assert!(parse_with("studio-catalog", &["--output-directory","/out"]).is_err());
     assert!(parse_with("studio-plan", &["--output","/x"]).is_err());
     assert!(parse_with("studio-prepare", &[]).is_err());
     assert!(parse_with("studio-prepare", &["--expect-plan-sha256",&"a".repeat(64)]).is_ok());
@@ -164,4 +166,49 @@ fn caption_and_share_require_their_own_explicit_evidence() {
     assert!(cascade(&raw, &serde_json::to_vec(&work).unwrap()).is_err());
     p["finishes"][0]["share_selection"]["exclusive_maximum_bytes"] = json!(105_000_001);
     assert!(cascade(&serde_json::to_vec(&p).unwrap(), WORK).is_err());
+}
+
+#[test]
+fn inventory_requires_exact_stage_roles_pins_and_membership() {
+    let selected = Selection::read(CONFIG, WORK).unwrap();
+    let pin = synthetic_pin("/tmp/作品.mp4", 'a');
+    let mut row = native::ArtifactDescription {
+        artifact_id:"logo".into(), purpose:"finishing_watermarked".into(), file:pin.clone(),
+    };
+    let check = |stage: &str, item: &native::ArtifactDescription| {
+        catalog::check_stage(&selected, stage, std::slice::from_ref(&pin), std::slice::from_ref(item))
+    };
+    check("variant:logo", &row).unwrap();
+    assert!(check("clean_master", &row).is_err());
+    assert!(check("variant:unexpected", &row).is_err());
+    row.artifact_id = "other".into();
+    assert!(check("variant:logo", &row).is_err());
+    row.purpose = "clean_archival_master".into();
+    check("clean_master", &row).unwrap();
+    row.purpose = "domain_publication".into();
+    check("lyrics_bundle", &row).unwrap();
+    assert!(catalog::check_stage(&selected, "lyrics_bundle", &[pin.clone(), pin.clone()],
+                                 &[row.clone(), row.clone()]).is_err());
+    row.file.sha256 = "b".repeat(64);
+    assert!(check("lyrics_bundle", &row).is_err());
+    assert!(catalog::check_stage(&selected, "audio_bundle", &[], &[]).is_err());
+}
+
+#[test]
+fn retained_share_must_be_strictly_below_the_selected_limit() {
+    let mut selected = Selection::read(CONFIG, WORK).unwrap();
+    let settings = &mut selected.studio.finishes[0];
+    settings.variants[0]["role"] = json!("watermarked_share");
+    settings.share_selection = Some(json!({"exclusive_maximum_bytes":105_000_000}));
+    let check = |size| {
+        let mut pin = synthetic_pin("/tmp/copy.mp4", 'a');
+        pin.byte_count = size;
+        let item = native::ArtifactDescription {
+            artifact_id:"logo".into(), purpose:"finishing_watermarked_share".into(), file:pin.clone(),
+        };
+        catalog::check_stage(&selected, "variant:logo", &[pin], &[item])
+    };
+    check(104_999_999).unwrap();
+    assert!(check(105_000_000).is_err());
+    assert!(check(105_000_001).is_err());
 }
