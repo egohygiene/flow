@@ -244,6 +244,12 @@ the synthetic export command above. It prints a
 case. Task may wrap the exit code. Other failures stop the rehearsal.
 The command never tries another route automatically.
 
+The generator receives explicit FFmpeg and ffprobe paths from the selected
+tools directory. Its manifest must match the tool digests before the probe,
+during each export and at final readback. The report keeps these digests
+under `generator`. The standalone discard-only rehearsal also requires the
+tool digests, source path, checks and absent output to agree.
+
 A complete report covers a fresh sample and the two known 128×72, 60-frame
 inputs, one with AAC and one silent. The rehearsal refuses a probe approval
 as an export approval, rechecks tool identities, compares dimensions, color,

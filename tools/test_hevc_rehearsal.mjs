@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {candidate, checkExport, checkPreview, checkProbe, checkProbePreview, document, fixture, request, resolvePlan} from "./hevc_contract.mjs";
+import {candidate, checkPackTools, checkExport, checkPreview, checkProbe, checkProbePreview, document, fixture, request, resolvePlan} from "./hevc_contract.mjs";
 
 const audio = "inputs/landscape-motion.mp4", silent = "negatives/video-only.mp4";
 const sha = "a".repeat(64);
+const toolPins = {ffmpeg_sha256:"e".repeat(64), ffprobe_sha256:"f".repeat(64)};
 function pack(path) {
   const withAudio = path === audio;
   return {schema:"optiflow.local-video-pack.v1", profile:"quick", complete:true, native_qualification:false,
@@ -29,6 +30,8 @@ function scenario(route) {
       media_inspected:false,execution_authorized:false,steps:[step]}};
   const report = {schema:"renderflow.hevc-candidate-check/v1",preset,published:false,frames:60,streams:2,
     source_sha256:sha,candidate_sha256:"b".repeat(64),argv_sha256:"c".repeat(64),
+    source:step.input, output:null, ...toolPins,
+    checks:["container","faststart","hevc_hvc1","packet_timing","copied_streams","decode"],
     ffmpeg:"ffmpeg synthetic",ffprobe:"ffprobe synthetic",
     decoded_pixel_format:route === "macos-nv12" ? "yuv420p" : "yuv420p10le"};
   return {query, plan, report};
@@ -42,7 +45,7 @@ test("independent presets bind the same selected input with or without AAC", () 
     for (const path of [audio,silent]) {
       const source = fixture(pack(path), path, sha, 321);
       report.streams = path === audio ? 2 : 1;
-      assert.equal(candidate(report, preset, source).published, false);
+      assert.equal(candidate(report, preset, source, query.source, toolPins).published, false);
     }
   }
 });
@@ -74,12 +77,13 @@ test("refuse stale inputs and reordered or executable plans", () => {
 
 test("a successful process cannot substitute a different encode or publish a file", () => {
   for (const [key, value] of Object.entries({published:true, frames:59, streams:1,
+    output:"/wrong.mp4", source:"/wrong.mp4", checks:[], ffmpeg_sha256:sha, ffprobe_sha256:sha,
     decoded_pixel_format:"yuv420p", source_sha256:"e".repeat(64), candidate_sha256:sha,
     argv_sha256:"invalid", ffmpeg:"", preset:{id:"other"}, schema:"future"})) {
     const {plan, query, report} = scenario("macos-p010le");
     const selected = resolvePlan(plan, query);
     const source = fixture(pack(audio), audio, sha, 321);
-    assert.throws(() => candidate({...report, [key]:value}, selected, source));
+    assert.throws(() => candidate({...report, [key]:value}, selected, source, query.source, toolPins));
   }
 });
 
@@ -230,5 +234,19 @@ test("measured exports preserve the pinned probe and quick pack stream inventory
       corrupt(altered);
       assert.throws(() => check(altered));
     }
+  }
+});
+
+test("generation and encoding bind both media tool digests", () => {
+  const manifest = {tools:{ffmpeg:{sha256:toolPins.ffmpeg_sha256},ffprobe:{sha256:toolPins.ffprobe_sha256}}};
+  assert.deepEqual(checkPackTools(manifest, toolPins), toolPins);
+  assert.deepEqual(checkPackTools(manifest), toolPins);
+  assert.throws(() => checkPackTools({}));
+  for (const tool of ["ffmpeg","ffprobe"]) {
+    const changed = structuredClone(manifest);
+    changed.tools[tool].sha256 = sha;
+    assert.throws(() => checkPackTools(changed, toolPins));
+    changed.tools[tool].sha256 = "incomplete";
+    assert.throws(() => checkPackTools(changed));
   }
 });
