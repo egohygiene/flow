@@ -212,3 +212,15 @@ uses one required member per selected finishing recipe. This preserves the
 native owner's exact settings and makes independent revalidation possible.
 A clean master can feed several children. The existing pilot and journey
 documents retain their contracts. A destination remains a local selection.
+
+## Reuse the provider checks across publishing routes
+
+Keep HEVC execution at the existing Renderflow boundary. Flow controls
+selection, dependencies and retained acceptance. A separate preview and
+approval covers each requested encode, including chained encodes. Recheck
+a retained result against its bound inputs, tools and current output.
+
+Use the native Optiflow read-only contract for inspection. Keep studio and
+pilot packages distinct and project verified records only for the existing
+readiness consumers. An assignment or matching measurement never counts as
+creative approval, release qualification or a remote operation.

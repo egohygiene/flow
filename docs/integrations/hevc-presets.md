@@ -117,6 +117,28 @@ bytes. Keep this JSON alongside the file. If the process exits unexpectedly
 or evidence is missing, inspect the file and any staging directory before
 retrying. No automatic removal, resume, chain, remote transfer or fallback.
 
+## Execute explicit dependencies
+
+For a multi-step request select one zero-based step at a time. Keep one
+existing canonical private evidence directory per request. Include both
+flags for the first step as well. The single-step route above remains valid.
+
+~~~sh
+export_one --step-index 0 --evidence-directory "$EVIDENCE"
+# Review the preview before supplying its approval digest.
+export_one --step-index 0 --evidence-directory "$EVIDENCE" \
+  --approve-sha256 "$PIN" --acknowledge-trusted-unconfined --acknowledge-unqualified-candidate
+export_one --step-index 1 --evidence-directory "$EVIDENCE"
+~~~
+
+Use the same request throughout. Flow saves `step-00.json` only after the
+provider result and output pass verification. Each dependent preview reopens
+the evidence for its ancestors, compares the live input, output, tools and
+settings, and binds the parent receipt to the new approval. Sibling steps
+may proceed independently. Editing the request invalidates its chain.
+Never invent receipts for existing files. Preserve uncertain results and
+choose fresh outputs and evidence after investigation.
+
 ## Rehearse the product commands on temporary files
 
 From the Flow checkout, build the two binaries as above. Select only trusted
