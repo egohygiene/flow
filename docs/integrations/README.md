@@ -1,5 +1,8 @@
 # Flow integration contracts
 
+Start with [the publishing pipeline](publishing-pipeline.md) to trace a preset,
+work selection, artifact dependencies, final checks and destination handoff.
+
 Flow integrates independently released holons without taking ownership of their
 implementations.
 
