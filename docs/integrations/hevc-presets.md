@@ -247,6 +247,12 @@ the synthetic export command above. It prints a
 case. Task may wrap the exit code. Other failures stop the rehearsal.
 The command never tries another route automatically.
 
+For measured Node runs, optionally pass `--crf 24` on software or
+`--quality 70` on a Mac route. The rehearsal enforces the preset bounds
+and compares the override with the plan and receipt. Each case records
+source and output byte counts, signed savings and elapsed export time.
+See [comparison guidance](../work/192/README.md#compare-settings-on-the-same-route).
+
 The generator receives explicit FFmpeg and ffprobe paths from the selected
 tools directory. Its manifest must match the tool digests before the probe,
 during each export and at final readback. The report keeps these digests

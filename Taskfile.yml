@@ -8,6 +8,8 @@ tasks:
       vars: [HEVC_PRESET]
     env:
       FLOW_LOCAL_HEVC_ROUTE: '{{.HEVC_PRESET}}'
+      FLOW_LOCAL_HEVC_CRF: '{{default "" .HEVC_CRF}}'
+      FLOW_LOCAL_HEVC_QUALITY: '{{default "" .HEVC_QUALITY}}'
     cmds:
       - |
         set -eu
@@ -15,6 +17,13 @@ tasks:
           software|macos-nv12|macos-p010le) ;;
           *) echo 'Select software, macos-nv12 or macos-p010le.' >&2; exit 2 ;;
         esac
+        set --
+        if [ -n "$FLOW_LOCAL_HEVC_CRF" ]; then
+          set -- "$@" --crf "$FLOW_LOCAL_HEVC_CRF"
+        fi
+        if [ -n "$FLOW_LOCAL_HEVC_QUALITY" ]; then
+          set -- "$@" --quality "$FLOW_LOCAL_HEVC_QUALITY"
+        fi
         if [ ! -f ../renderflow/Cargo.toml ] || [ ! -f ../optiflow/scripts/optiflow-bench.mjs ]; then
           echo 'Expected trusted sibling checkouts ../renderflow and ../optiflow.' >&2
           exit 2
@@ -39,7 +48,7 @@ tasks:
         node tools/rehearse_hevc.mjs --export-synthetic-only --measured \
           --preset "$FLOW_LOCAL_HEVC_ROUTE" --flow ./target/debug/flow \
           --renderflow ../renderflow/target/debug/renderflow \
-          --optiflow-bench ../optiflow/scripts/optiflow-bench.mjs --tools-directory "$tools"
+          --optiflow-bench ../optiflow/scripts/optiflow-bench.mjs --tools-directory "$tools" "$@"
 
   hevc:contracts:
     desc: Check the HEVC plan, readiness and receipt contracts without media tools

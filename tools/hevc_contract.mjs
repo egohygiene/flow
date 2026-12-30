@@ -46,6 +46,26 @@ export function fixture(manifest, relative, actual, bytes) {
   return {source_sha256:actual, frames:60, streams:audio ? 2 : 1};
 }
 
+export function selectedControl(route, {crf, quality}) {
+  const software = route === "software";
+  requireCheck(software || route === "macos-nv12" || route === "macos-p010le", "Choose one explicit HEVC route");
+  requireCheck((software ? quality : crf) === undefined, "Control belongs to a different encoder");
+  const raw = software ? crf : quality;
+  if (raw === undefined) return {};
+  const value = Number(raw);
+  requireCheck(typeof raw === "string" && /^(0|[1-9][0-9]{0,2})$/.test(raw) &&
+    (software ? value <= 51 : value >= 1 && value <= 100), "Expected CRF 0–51 or Mac quality 1–100");
+  return software ? {crf:value} : {quality:value};
+}
+
+export function exportMetrics(sourceBytes, outputBytes, elapsedMs) {
+  requireCheck([sourceBytes, outputBytes].every(n => Number.isSafeInteger(n) && n > 0 && n <= 8 * 1024 * 1024) &&
+    Number.isFinite(elapsedMs) && elapsedMs >= 0 && Number.isSafeInteger(Math.round(elapsedMs)),
+    "Missing or invalid export measurement");
+  return {source_bytes:sourceBytes, output_bytes:outputBytes, bytes_saved:sourceBytes - outputBytes,
+    export_elapsed_ms:Math.round(elapsedMs)};
+}
+
 export function request(route, source, output) {
   requireCheck(["software", "macos-nv12", "macos-p010le"].includes(route), "Choose one explicit HEVC route");
   const preset = route === "software" ? {id:"hevc-software-quality", version:1} :
@@ -77,6 +97,7 @@ export function resolvePlan(envelope, query) {
   const preset = {...(software ? {crf:22} : {quality:65}), ...expected.preset};
   requireCheck([1, 2].includes(expected.receipt_version ?? 1) &&
     step.receipt_version === (expected.receipt_version === 2 ? 2 : undefined) &&
+    (software ? !Object.hasOwn(preset,"quality") : !Object.hasOwn(preset,"crf")) &&
     (software ? Number.isInteger(preset.crf) && preset.crf >= 0 && preset.crf <= 51 :
       Number.isInteger(preset.quality) && preset.quality >= 1 && preset.quality <= 100),
     "Unexpected receipt version or encoder control");
