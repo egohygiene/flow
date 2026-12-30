@@ -35,16 +35,19 @@ pub(super) fn execute(
             v.to_str().filter(|s| pin(s)).ok_or_else(|| error(Code::Usage, "exact reviewed SHA-256 required"))
         }).transpose();
         let output = args.options.get("--output-directory").map(|_| path(args, "--output-directory")).transpose()?;
-        if args.options.contains_key("--refresh") || args.options.contains_key("--expect-refresh-sha256") {
+        if ["--refresh", "--expect-refresh-sha256", "--profile", "--targets"].iter()
+            .any(|key| args.options.contains_key(*key)) {
             if output.is_some() || args.options.contains_key("--expect-plan-sha256")
                 || args.options.contains_key("--expect-catalog-sha256") {
                 return Err(error(Code::Usage, "refresh is read-only and cannot prepare or package"));
             }
             let digest = optional_pin("--expect-refresh-sha256")?
                 .ok_or_else(|| error(Code::Usage, "pin the reviewed refresh document"))?;
+            let option = |key: &str| args.options.get(key).map(|s| s.to_str()
+                .ok_or_else(|| error(Code::Usage, "expected a UTF-8 selection"))).transpose();
             let value = project::studio::refresh_preview(
                 &path(args, "--preset")?, &path(args, "--work")?, &path(args, "--refresh")?,
-                digest, token,
+                digest, option("--profile")?.unwrap_or("default"), option("--targets")?, token,
             )?;
             return success(&args.command, value, Outcome::Complete).map(Some);
         }

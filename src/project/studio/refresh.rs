@@ -5,6 +5,8 @@ use crate::{
     contracts::{Domain, ExecutionModeKind, ExtensionLock, ExtensionManifest},
 };
 
+mod profiles;
+
 const MAX_PACKET: usize = 1_048_576;
 const MAX_TARGETS: usize = 64;
 
@@ -29,6 +31,8 @@ struct Target {
     source: String,
     media_type: String,
     configuration: Value,
+    #[serde(default = "profiles::defaults")]
+    profiles: Vec<String>,
 }
 
 fn identifier(id: &str) -> bool {
@@ -86,6 +90,7 @@ fn resolve(packet: &Packet, token: &dyn CancellationSignal) -> Result<Vec<Value>
 }
 
 pub(crate) fn preview(preset: &Path, work: &Path, path: &Path, expected: &str,
+                      profile: &str, targets_arg: Option<&str>,
                       token: &dyn CancellationSignal) -> Result<Value, Error> {
     cancelled(token)?;
     let selected = plan::documents(preset, work)?;
@@ -95,13 +100,15 @@ pub(crate) fn preview(preset: &Path, work: &Path, path: &Path, expected: &str,
     }
     let raw = command::read_document(path, MAX_PACKET as u64)?;
     let packet = parse(&raw, expected)?;
-    let targets = resolve(&packet, token)?;
+    let mut targets = resolve(&packet, token)?;
+    let order = profiles::choose(&packet, &mut targets, profile, targets_arg)?;
     let native = if selected.studio.installation.is_some() {
         Some(plan::snapshot(&selected, token)?.report)
     } else { None };
     let mut result = json!({
         "schema_version":"flow.studio-refresh/v1", "selection":selected.summary()?,
         "native_plan":native, "refresh_sha256":expected, "lock_id":packet.lock.lock_id,
+        "profile":profile, "requested":targets_arg, "evaluation_order":order,
         "targets":targets, "provider_invoked":false, "approval_created":false,
         "execution_authorized":false, "publication_authorized":false, "release_qualified":false,
     });
