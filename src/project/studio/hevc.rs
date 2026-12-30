@@ -61,20 +61,30 @@ pub(super) struct Target {
     pub(super) member: Option<catalog::Member>,
 }
 
-fn job(selected: &Selection, source: &native::Plan, master: &FilePin, id: &str,
+fn acceptance<'a>(plan_sha256: &str, receipt: &'a native::Receipt, master: &FilePin) -> Result<&'a str, Error> {
+    if receipt.plan_sha256 != plan_sha256 || !receipt.artifacts.contains(master)
+        || !release_cohort::is_digest(&receipt.acceptance_sha256) {
+        return Err(error(Code::StalePlan, "HEVC parent does not match the observed acceptance"));
+    }
+    Ok(&receipt.acceptance_sha256)
+}
+
+fn job(selected: &Selection, source: &native::Plan, receipt: &native::Receipt, master: &FilePin, id: &str,
        token: &dyn CancellationSignal) -> Result<Value, Error> {
     let config = settings(selected)?;
     config.provider.current(1_073_741_824, token)?;
+    let parent_digest = acceptance(&source.plan_sha256, receipt, master)?;
     let input = native::path(&master.path)?;
     let preset = &config.presets[id];
     let tools = ffmpeg_export::identities(&native::path(&config.provider.path)?,
         &config.tools_directory, &input, token)?;
-    let key = hash(&json!({"executables":tools,"id":id, "source_plan":source.plan_sha256, "master":master,
+    let key = hash(&json!({"executables":tools,"id":id, "source_plan":source.plan_sha256,
+        "parent_acceptance":parent_digest, "master":master,
         "provider":config.provider, "tools":config.tools_directory, "preset":preset}))?;
     let base = selected.work.workspace.join(format!("hevc-{id}-{key}"));
     let step = step(utf8(&input)?, utf8(&base.with_extension("mp4"))?, preset)?;
     let bound = ffmpeg_export::bind(&step, &key, &native::path(&config.provider.path)?,
-        &config.tools_directory, Some(&base.with_extension("json")), Some(&source.plan_sha256), token)?;
+        &config.tools_directory, Some(&base.with_extension("json")), Some(parent_digest), token)?;
     if bound["identities"] != tools || bound["identities"]["source_sha256"] != master.sha256
         || bound["identities"]["provider_sha256"] != config.provider.sha256 {
         return Err(error(Code::StalePlan, "HEVC provider or accepted master changed"));
@@ -96,7 +106,7 @@ fn exists(path: &str) -> Result<bool, Error> {
 }
 
 pub(super) fn targets(selected: &Selection, source: Option<&native::Plan>,
-                      token: &dyn CancellationSignal) -> Result<Vec<Target>, Error> {
+                      receipt: Option<&native::Receipt>, token: &dyn CancellationSignal) -> Result<Vec<Target>, Error> {
     if selected.work.hevc.is_empty() { return Ok(vec![]); }
     let parent = source.map(|plan| native::source_master(plan, token)).transpose()?;
     let mut results = vec![];
@@ -105,11 +115,13 @@ pub(super) fn targets(selected: &Selection, source: Option<&native::Plan>,
         let mut stage = json!({"id":name,"depends_on":["clean_master"],"state":"awaiting_clean_master"});
         let mut member = None;
         if let (Some(plan), Some(parent)) = (source, &parent) {
+            let receipt = receipt.ok_or_else(|| invalid("missing clean master receipt"))?;
             stage["source_plan_sha256"] = json!(plan.plan_sha256);
+            stage["parent_acceptance_sha256"] = json!(receipt.acceptance_sha256);
             if !eligible(&parent.master)? {
                 stage["state"] = json!("requires_mp4_master_at_most_1_gib");
             } else {
-                let bound = job(selected, plan, &parent.master, id, token)?;
+                let bound = job(selected, plan, receipt, &parent.master, id, token)?;
                 stage["branch_sha256"] = json!(hash(&bound)?);
                 let output = bound["step"]["output"].as_str().ok_or_else(|| invalid("missing HEVC output"))?;
                 let record = bound["evidence"].as_str().ok_or_else(|| invalid("missing HEVC receipt"))?;
@@ -146,10 +158,10 @@ pub(crate) fn export(preset: &Path, work: &Path, id: &str, args: &Arguments,
     let selected = plan::documents(preset, work)?;
     if !selected.work.hevc.iter().any(|s| s == id) { return Err(invalid("unselected HEVC member")); }
     let current = || {
-        let source = plan::accepted_source(&selected, token)?;
+        let (source, receipt) = plan::accepted_source(&selected, token)?;
         let parent = native::source_master(&source, token)?;
         if !eligible(&parent.master)? { return Err(invalid("HEVC needs an MP4 master up to 1 GiB")); }
-        let value = job(&selected, &source, &parent.master, id, token)?;
+        let value = job(&selected, &source, &receipt, &parent.master, id, token)?;
         plan::current(&selected, preset, work)?;
         Ok(value)
     };
@@ -158,4 +170,24 @@ pub(crate) fn export(preset: &Path, work: &Path, id: &str, args: &Arguments,
         if current()? != bound { return Err(error(Code::StalePlan, "HEVC selection changed")); }
         Ok(())
     })
+}
+
+#[cfg(test)]
+#[test]
+fn bind_acceptance_separately_from_source_plan_and_master_bytes() {
+    let path = NativePath::from_path(Path::new("/synthetic/master.mp4"));
+    let master = FilePin { path:path.clone(), sha256:"a".repeat(64), byte_count:42 };
+    let plan = "b".repeat(64);
+    let evidence = "c".repeat(64);
+    let mut receipt = native::Receipt {
+        schema_version:native::RECEIPT_SCHEMA.into(), plan_sha256:plan.clone(),
+        row_subject_sha256:"d".repeat(64), native_run:path.clone(), native_intent_sha256:"e".repeat(64),
+        acceptance_file:path, acceptance_sha256:evidence.clone(), artifacts:vec![master.clone()],
+        state:native::State::Complete, release_qualified:false, creative_approval_inferred:false,
+        publication_authority:false,
+    };
+    assert_eq!(acceptance(&plan, &receipt, &master).unwrap(), evidence.as_str());
+    assert!(acceptance(&evidence, &receipt, &master).is_err());
+    receipt.artifacts[0].byte_count += 1;
+    assert!(acceptance(&plan, &receipt, &master).is_err());
 }
