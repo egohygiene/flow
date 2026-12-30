@@ -1,0 +1,150 @@
+// Rehearse pinned Git objects in a disposable bare object store.
+// No checkout, ref update, commit, network fetch or submodule initialization.
+import {spawnSync} from 'node:child_process'
+import {mkdtempSync, readFileSync, realpathSync, rmSync} from 'node:fs'
+import {devNull, tmpdir} from 'node:os'
+import {delimiter, dirname, isAbsolute, join, relative, resolve, sep} from 'node:path'
+import {parseArgs, TextDecoder} from 'node:util'
+import {checkBoundaries} from './boundaries.mjs'
+import {parseListing, project, verifyProjection} from './projection.mjs'
+
+const {values:options} = parseArgs({strict:true, allowPositionals:false, options:{
+  'source-parent':{type:'string'}, 'file-map':{type:'boolean'}, 'cargo':{type:'boolean'},
+}})
+if (!options['source-parent']) throw new Error('--source-parent is required')
+const parent = realpathSync(resolve(options['source-parent']))
+const inventory = JSON.parse(readFileSync(new URL('../../docs/work/88/colocation/sources.json', import.meta.url)))
+const names = ['flow','renderflow','optiflow','aniflow']
+const decoder = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true})
+const gitEnv = Object.fromEntries(Object.entries(process.env)
+  .filter(([key]) => ['PATH','SystemRoot','TEMP','TMP','HOME','USERPROFILE'].includes(key)))
+Object.assign(gitEnv, {GIT_CONFIG_NOSYSTEM:'1', GIT_CONFIG_GLOBAL:devNull,
+  GIT_ALLOW_PROTOCOL:'', GIT_NO_LAZY_FETCH:'1', GIT_OPTIONAL_LOCKS:'0',
+  GIT_NO_REPLACE_OBJECTS:'1', GIT_TERMINAL_PROMPT:'0', LC_ALL:'C'})
+
+function command(cwd, program, args, env, input) {
+  const p = spawnSync(program, args, {cwd, env, input, shell:false,
+    timeout:60000, maxBuffer:32 * 1024 * 1024})
+  if (p.error) throw p.error
+  if (p.status !== 0) throw new Error(program + ' failed in ' + cwd + ' (check pins and complete local clones)')
+  return decoder.decode(p.stdout)
+}
+function git(cwd, ...args) {
+  return command(cwd, 'git', ['-c','core.fsmonitor=false',...args], gitEnv)
+}
+function line(output) {
+  if (!/^[^\0\r\n]+\r?\n$/.test(output)) throw new Error('expected one Git value')
+  return output.trimEnd()
+}
+function inside(owner, file) {
+  const path = relative(owner, realpathSync(file))
+  if (!path || isAbsolute(path) || path === '..' || path.startsWith('..' + sep)) {
+    throw new Error('path leaves its project root')
+  }
+  return path.split(sep).join('/')
+}
+
+const sources = {}
+const roots = {}
+const objects = []
+const revisions = {}
+for (const name of names) {
+  const repo = inventory.repositories.find(r => r.name === name)
+  if (!repo || !/^[a-f0-9]{40}$/.test(repo.source_commit)) throw new Error('missing source pin')
+  const root = realpathSync(join(parent, name))
+  if (inside(parent, root) !== name || realpathSync(line(git(root, 'rev-parse','--show-toplevel'))) !== root) {
+    throw new Error('expected independent clone for ' + name)
+  }
+  const commit = repo.source_commit
+  const tree = line(git(root, 'rev-parse','--verify',commit + '^{tree}'))
+  const head = line(git(root, 'rev-parse','HEAD'))
+  if (tree !== repo.source_tree) throw new Error('tree mismatch for ' + name)
+  const store = realpathSync(line(git(root,'rev-parse','--path-format=absolute','--git-path','objects')))
+  if (store.includes(delimiter) || store.includes('"')) throw new Error('ambiguous alternate path')
+  objects.push(store)
+  roots[name] = root
+  revisions[name] = {head, pinned:commit, tree, head_matches:head === commit}
+  sources[name] = {commit, tree,
+    entries:parseListing(git(root, 'ls-tree','--full-tree','-r','-l','-z',commit))}
+}
+const mapping = project(inventory, sources)
+
+function rehearse() {
+  const temp = realpathSync(tmpdir())
+  for (const root of Object.values(roots)) {
+    const rel = relative(root, temp)
+    if (!isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + sep)) {
+      throw new Error('temporary directory must be outside the source clones')
+    }
+  }
+  const scratch = mkdtempSync(join(temp, 'flow-layout-'))
+  try {
+    git(scratch, 'init','--bare','--template=','--object-format=sha1','--quiet','.')
+    const env = {...gitEnv, GIT_ALTERNATE_OBJECT_DIRECTORIES:objects.join(delimiter)}
+    const tree = data => line(command(scratch,'git',['mktree','-z'],env,data))
+    const branch = names.slice(1).map(name => '040000 tree ' + sources[name].tree + '\t' + name + '\0')
+    const children = tree(branch.join(''))
+    const original = git(roots.flow, 'ls-tree','-z',sources.flow.tree)
+    const candidate = tree(original + '040000 tree ' + children + '\tprojects\0')
+    const listing = command(scratch,'git',['ls-tree','--full-tree','-r','-l','-z',candidate],env)
+    const parity = verifyProjection(mapping, parseListing(listing))
+    return {temporary_tree:candidate, ...parity}
+  } finally {
+    rmSync(scratch, {recursive:true, force:true})
+  }
+}
+
+// Explicitly opt in only for trusted clones. Cargo reads the caller's local
+// configuration. Compare every owner manifest and lock before requesting metadata.
+function inspectCargo() {
+  const packages = []
+  const versions = {}
+  for (const name of names) {
+    const root = roots[name]
+    const repo = inventory.repositories.find(r => r.name === name)
+    const validateFiles = () => {
+      for (const path of [...repo.cargo.manifests.map(m => m.path), ...repo.cargo.locks]) {
+        const file = join(root, path)
+        const pinned = sources[name].entries.find(e => e.path === path && e.type === 'blob')
+        if (!pinned || inside(root, file) !== path ||
+            decoder.decode(readFileSync(file)) !== git(root,'cat-file','blob',pinned.sha)) {
+          throw new Error('manifest or lock drift in ' + name)
+        }
+      }
+    }
+    validateFiles()
+    const env = {...process.env, CARGO_NET_OFFLINE:'true', RUSTUP_AUTO_INSTALL:'0'}
+    const cargo = (cwd,args) => command(cwd,'cargo',args,env)
+    versions[name] = cargo(root,['--version']).trim()
+    for (const lock of repo.cargo.locks) {
+      const cwd = dirname(join(root,lock))
+      const metadata = JSON.parse(cargo(cwd,
+        ['metadata','--format-version','1','--frozen','--no-deps','--manifest-path',join(cwd,'Cargo.toml')]))
+      if (metadata.version !== 1 || realpathSync(metadata.workspace_root) !== cwd) {
+        throw new Error('unexpected Cargo workspace root')
+      }
+      for (const pkg of metadata.packages) {
+        packages.push({owner:name, name:pkg.name, version:pkg.version,
+          manifest:inside(root,pkg.manifest_path),
+          dependencies:pkg.dependencies.map(d => ({name:d.name, source:d.source,
+            path:d.path == null ? null : inside(root, join(d.path,'Cargo.toml'))}))})
+      }
+    }
+    validateFiles()
+  }
+  return {versions, ...checkBoundaries(inventory,packages)}
+}
+
+const parity = rehearse()
+const cargo = options.cargo ? inspectCargo() : null
+const report = {
+  schema_version:'flow.layout-rehearsal/v1', revisions, parity, cargo,
+  host:{platform:process.platform, arch:process.arch, node:process.version,
+    git:line(git(roots.flow,'--version'))},
+  head_drift:names.filter(name => !revisions[name].head_matches),
+  files:options['file-map'] ? mapping : undefined,
+  checks_omitted:[...(options.cargo ? [] : ['Cargo metadata']), 'dirty working tree review',
+    'builds', 'submodule registration', 'media processing', 'release and hosting qualification'],
+  commits_created:0, source_imported:false, transfer_authorized:false,
+}
+console.log(JSON.stringify(report,null,2))
