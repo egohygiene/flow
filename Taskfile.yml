@@ -137,6 +137,35 @@ tasks:
     cmds:
       - cargo run --locked --bin flow -- project-cascade --preset "$PWD/examples/publishing/studio.json" --selection "$PWD/examples/publishing/work.json" --format json
 
+  studio:refresh:fixture:
+    desc: Check the synthetic refresh fixture only with Node 18 or newer
+    cmds:
+      - node tools/rehearse_studio_refresh.mjs --fixture-only
+
+  studio:refresh:check:
+    desc: Run local Rust tests and exercise Studio refresh on disposable markers
+    cmds:
+      - task: studio:refresh:fixture
+      - cargo test --locked --lib project::studio
+      - cargo build --locked --bin flow --target-dir "$PWD/target"
+      - node tools/rehearse_studio_refresh.mjs "$PWD/target/debug/flow"
+
+  studio:refresh:pair:
+    desc: Check the optional Renderflow audio projection using two local source trees
+    requires:
+      vars: [RENDERFLOW_ROOT]
+    env:
+      REFRESH_RENDERFLOW: '{{.RENDERFLOW_ROOT}}'
+    cmds:
+      - task: studio:refresh:check
+      - cargo test --locked --manifest-path "$REFRESH_RENDERFLOW/Cargo.toml" --package renderflow --lib graph::studio
+      - |
+        set -eu
+        routes=$(mktemp)
+        trap 'rm -f "$routes"' EXIT
+        cargo run --quiet --locked --manifest-path "$REFRESH_RENDERFLOW/Cargo.toml" --package renderflow --example studio_routes > "$routes"
+        node tools/rehearse_studio_refresh.mjs "$PWD/target/debug/flow" "$routes"
+
   studio:check:
     desc: Run studio library tests and synthetic command checks with local source and Node 18 or newer
     cmds:

@@ -1,17 +1,35 @@
 # Flow suite roadmap to completion
 
-**Current snapshot: October 28, 2026.** All 16 pull requests open at the start of
-this refresh have merged, followed by Optiflow #151's corpus-lock binding repair.
-All four repositories have zero open PRs at this observation. Implementation
-merges do not establish native qualification or publish a supported release.
+## Current handoff · December 30, 2026
 
-Start with the [practical finish plan](flow-suite-finish-plan.md) for the next
-bounded milestones, or the [continuation handoff](../work/11/HANDOFF.md) to resume
-work. [Flow #11](https://github.com/egohygiene/flow/issues/11) owns this maintained
-suite view; linked issues own acceptance, and [root ROADMAP](../../ROADMAP.md)
-retains strategic horizons.
+[Flow #11](https://github.com/egohygiene/flow/issues/11) is closed.
+[Flow #88](https://github.com/egohygiene/flow/issues/88) owns integration,
+acceptance, remaining repairs and release review. Track reusable FFmpeg
+presets in [Flow #192](https://github.com/egohygiene/flow/issues/192).
+Read the [handoff](../work/11/HANDOFF.md) and
+[Studio refresh evidence](../work/88/studio-refresh.md) before scheduling
+verification. The [root roadmap](../../ROADMAP.md) retains strategic scope.
 
-## Diagram and scope
+```mermaid
+flowchart TD
+  old["#11 closed · preserved scope"] --> suite["#88 Flow suite acceptance"]
+  presets["#192 HEVC presets"] --> encoders["x265 and Mac VideoToolbox proof"]
+  suite --> preview["Finite profiles and reviewed lock"]
+  preview --> pair["Renderflow paths and Flow receipt rehearsal"]
+  pair --> owners["Installed Aniflow, Renderflow and Optiflow checks"]
+  encoders --> owners
+  owners --> pilot["Private media, operator QC and interruption recovery"]
+  pilot --> audit["Audit, fix, retest and verify platform matrix"]
+  audit --> release["Explicit release and independent clean-install checks"]
+```
+
+## October 28, 2026 historical snapshot
+
+Everything below this heading describes that date. The issue counts,
+states, diagram labels and sequencing preserve the earlier plan. Check
+current trackers before treating any historical item as complete.
+
+### Diagram and scope
 
 - **[Full zoomable atlas: all 175 nodes](flow-suite-completion.svg)** — completed
   work remains visible as **NUKED**, alongside current and future work.

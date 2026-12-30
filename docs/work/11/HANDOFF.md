@@ -1,3 +1,11 @@
+## Current routing · December 30, 2026
+
+Use [Flow #88](https://github.com/egohygiene/flow/issues/88) for the suite
+and [Flow #192](https://github.com/egohygiene/flow/issues/192) for FFmpeg
+presets. [Studio refresh](../88/studio-refresh.md) records the two draft
+stacks, runnable checks and gaps. Re-query open PRs and the two issues
+before resuming. Earlier entries preserve their original observation date.
+
 ## Source-gap reconciliation drafts — December15,2026
 
 The maintainer authorized source-gap reconciliation and bounded fixes under

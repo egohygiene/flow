@@ -15,7 +15,9 @@ pub(super) fn read(path: &Path, pin: &str, selected: &Selection) -> Result<Value
     let raw = command::read_document(path, MAX_PREVIOUS)?;
     if command::hash(&raw) != pin { return Err(stale()); }
     let mut envelope: Value = command::strict_json::decode(&raw, MAX_PREVIOUS as usize)?;
-    if envelope["command"] != "studio" || envelope["exit_code"] != 0 {
+    if envelope["schema_version"] != "flow.command-result/v1"
+        || envelope["command"] != "studio" || envelope["exit_code"] != 0
+        || envelope["outcome"] != "complete" || envelope["diagnostics"] != json!([]) {
         return Err(stale());
     }
     let mut p = envelope["result"].take();

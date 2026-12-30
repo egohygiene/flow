@@ -56,8 +56,16 @@ flowchart TB
       F9["#9 ADR — EXTERNAL GATE"]
       F12["#12 audit — BLOCKED"]
       F72["#72 Stable suite — BLOCKED"]
-      F11["#11 completion — PARENT OPEN"]
+      F11["#11 historical parent · now closed"]
     end
+  end
+  %% December 30 handoff overlay, outside the archived October node totals.
+  subgraph current_handoff["Current handoff · source and qualification remain separate"]
+    direction TB
+    F88["Flow #88 · suite integration and final qualification"]
+    F192["Flow #192 · FFmpeg presets and encoder evidence"]
+    F11 -. "scope transferred" .-> F88
+    F192 -. "verify in suite" .-> F88
   end
   subgraph RENDERFLOW["Renderflow"]
     direction TB
