@@ -7,6 +7,7 @@ use sha2::{Digest, Sha256};
 use std::{ffi::OsString, fs, io::Read, path::{Path, PathBuf}};
 
 mod measurements;
+pub(crate) mod readiness;
 
 const LIMIT: u64 = 1_073_741_824;
 const RECEIPT_LIMIT: usize = 65_536;
@@ -48,12 +49,17 @@ fn selected(args: &Arguments, option: &str) -> Result<PathBuf, Error> {
 pub(crate) fn identities(provider: &Path, tools: &Path, input: &Path, token: &dyn CancellationSignal)
     -> Result<Value, Error>
 {
+    let mut ids = tool_identities(provider, tools, token)?;
+    ids["source_sha256"] = json!(regular(input, token)?);
+    Ok(ids)
+}
+
+fn tool_identities(provider: &Path, tools: &Path, token: &dyn CancellationSignal) -> Result<Value, Error> {
     let tool = |name: &str| {
         let file = tools.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
         regular(&file.canonicalize().map_err(|_| invalid())?, token)
     };
     Ok(json!({
-        "source_sha256": regular(input, token)?,
         "provider_sha256": regular(provider, token)?,
         "ffmpeg_sha256": tool("ffmpeg")?, "ffprobe_sha256": tool("ffprobe")?
     }))

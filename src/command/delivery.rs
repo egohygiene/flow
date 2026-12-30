@@ -99,6 +99,7 @@ pub const COMMANDS: &[&str] = &[
     "audio-setup-bind",
     "ffmpeg-presets",
     "ffmpeg-plan",
+    "ffmpeg-probe",
     "ffmpeg-export",
     "audio-readiness-preview",
     "audio-readiness-run",
@@ -208,6 +209,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
                 || ![
                     "approve",
                     "ffmpeg-export",
+                    "ffmpeg-probe",
                     "studio-hevc",
                     "managed-approve",
                     "upscale-approve",
@@ -231,7 +233,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
         }
         if key == "--acknowledge-unqualified-candidate" {
             if candidate_ack
-                || !["approve", "ffmpeg-export", "studio-hevc", "pilot-approve", "suite-install", "managed-approve", "upscale-approve"].contains(&command.as_str())
+                || !["approve", "ffmpeg-export", "ffmpeg-probe", "studio-hevc", "pilot-approve", "suite-install", "managed-approve", "upscale-approve"].contains(&command.as_str())
             {
                 return Err(error(
                     Code::Usage,
@@ -335,6 +337,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             "audio-setup-status" => &["--workspace", "--record-sha256"],
             "audio-setup-bind" => &["--workspace", "--record-sha256", "--approvals", "--output"],
             "ffmpeg-plan" => &["--request"],
+            "ffmpeg-probe" => &["--request", "--provider-executable", "--tools-directory", "--approve-sha256", "--step-index"],
             "ffmpeg-export" => &["--request", "--provider-executable", "--tools-directory", "--approve-sha256", "--step-index", "--evidence-directory"],
             "audio-readiness-preview" => &["--request", "--output"],
             "audio-readiness-run" => &[
@@ -587,7 +590,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
         "audio-setup-preview" | "audio-setup-prepare" => &["--request"],
         "audio-setup-status" => &["--workspace", "--record-sha256"],
         "audio-setup-bind" => &["--workspace", "--record-sha256", "--approvals", "--output"],
-        "ffmpeg-export" => &["--request", "--provider-executable", "--tools-directory"],
+        "ffmpeg-probe" | "ffmpeg-export" => &["--request", "--provider-executable", "--tools-directory"],
         "ffmpeg-plan" | "audio-readiness-preview" | "audio-readiness-run" => &["--request"],
         "delivery-catalog" => &[
             "--project-record",
@@ -1123,7 +1126,7 @@ pub fn execute(args: &Arguments, token: &dyn CancellationSignal) -> Envelope {
         if let Some(value) = native_delivery::execute(args, token)? {
             return Ok(value);
         }
-        if args.acknowledge_unqualified_candidate && args.command != "ffmpeg-export" {
+        if args.acknowledge_unqualified_candidate && !matches!(args.command.as_str(), "ffmpeg-export" | "ffmpeg-probe") {
             return Err(error(
                 Code::Usage,
                 "candidate acknowledgement belongs to a native candidate plan",
@@ -1131,6 +1134,13 @@ pub fn execute(args: &Arguments, token: &dyn CancellationSignal) -> Envelope {
         }
         match args.command.as_str() {
             "ffmpeg-presets" => success(&args.command, ffmpeg_presets::catalog(), Outcome::Complete),
+            "ffmpeg-probe" => {
+                let value = super::ffmpeg_export::readiness::dispatch(args, token)?;
+                let outcome = if value["status"] == "unavailable" {
+                    Outcome::Unavailable
+                } else { Outcome::Complete };
+                success(&args.command, value, outcome)
+            }
             "ffmpeg-export" => {
                 let result = super::ffmpeg_export::dispatch(args, token)?;
                 success(&args.command, result, Outcome::Complete)

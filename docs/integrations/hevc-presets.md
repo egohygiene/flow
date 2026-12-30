@@ -38,6 +38,45 @@ or host support claim. The planner refuses known reductions in bit depth
 between steps. Unknown fields, raw arguments and implicit fallback have no
 route. Select a different preset explicitly to request an alternative.
 
+## Probe one route before touching media
+
+Use the new Flow and Renderflow builds from trusted source. The command
+below reads the pipeline and hashes the selected programs. Its preview
+does not launch them or read the declared media. A single-step request
+can omit `--step-index`. Use absolute paths to real binaries.
+
+~~~sh
+cargo build --locked --bin flow
+(cd ../renderflow && cargo build --locked --package renderflow-cli --bin renderflow)
+probe_one() {
+  ./target/debug/flow ffmpeg-probe \
+    --request "$(pwd -P)/examples/hevc-presets.json" --step-index "$STEP" \
+    --provider-executable "$(cd ../renderflow && pwd -P)/target/debug/renderflow" \
+    --tools-directory "$(dirname "$(command -v ffmpeg)")" --format json "$@"
+}
+STEP=0
+probe_one
+~~~
+
+First verify `result.job` and its tool hashes. For a trusted unconfined
+local run, set `PROBE_PIN` to that preview's `result.approval_sha256`
+and explicitly approve only that trial.
+
+~~~sh
+probe_one --approve-sha256 "${PROBE_PIN:?review the probe preview first}" \
+  --acknowledge-trusted-unconfined --acknowledge-unqualified-candidate
+~~~
+
+Renderflow receives only the preset and generates two temporary frames.
+Flow checks a versioned response with the host, exact preset, encoder,
+input format, tool evidence and decoded sample. Inspect `result.status`.
+An unavailable route returns exit 4. Read `result.report.reason` when
+a valid diagnostic is present. Missing binaries can stop the preview
+earlier. Invalid evidence, launch failure or cancellation cannot be a
+positive result. Change `STEP` and independently review the alternate
+trial. The sample cannot qualify arbitrary files, hardware or quality
+defaults. Neither approval nor success transfers to an export.
+
 ## Rehearse with disposable media
 
 For a local integration check, use trusted sibling checkouts of Flow, Optiflow
