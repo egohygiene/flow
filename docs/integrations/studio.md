@@ -1,7 +1,9 @@
 # Plan one work with a studio preset
 
-From the Flow root, run this offline example. The example uses synthetic
-paths and no installation. It opens only the two JSON documents.
+From the Flow root, run `task studio:example` with Rust and Task installed.
+The preview opens only two synthetic JSON documents. No media, models,
+provider installation or account is required. The first Cargo build may need
+to download dependencies. The equivalent command without Task is below.
 
 ~~~sh
 cargo run --locked --bin flow -- project-cascade \
@@ -31,6 +33,26 @@ workspace. The example cannot run tools or grant approvals.
 The `flow.studio-cascade/v1` result describes expected outputs only. The
 [manual pilot](publishing-presets.md) and [journey](publishing-journeys.md)
 continue to support their existing documents and commands.
+
+## Check this checkout
+
+Run `task studio:check` on macOS or Linux with Cargo and Node 18 or newer.
+This runs the rehearsal's own response tests, focused Rust tests and 18
+synthetic command cases against the local debug binary. Expect nine successful
+previews, seven input refusals and two missing-installation refusals.
+Temporary documents are removed afterwards. These cases exercise no codecs.
+Without Task, run the following commands in order.
+
+~~~sh
+node tools/test_studio_contract.mjs
+cargo test --locked --lib project::studio
+cargo build --locked --bin flow --target-dir "$PWD/target"
+node tools/rehearse_studio.mjs "$PWD/target/debug/flow"
+~~~
+
+For the commands below, use this checkout's executable. After the local
+build, `export PATH="$PWD/target/debug:$PATH"` selects it in this shell.
+Set `PRESET` and `WORK` to the absolute paths of your two private documents.
 
 ## Bind the actual files
 
@@ -103,7 +125,7 @@ receipt. The final file must be strictly below the selected share cap.
 ## Inspect the accepted files
 
 ```sh
-flow studio-catalog --preset "$preset" --selection "$work" --format json
+flow studio-catalog --preset "$PRESET" --selection "$WORK" --format json
 ```
 
 This private report can contain paths. Look at `stages` to find missing plans,
@@ -122,12 +144,12 @@ publication rights.
 
 Review every catalog member and the requested destinations. Use a complete
 catalog within the configured count and byte limits (up to 512 members).
-Set `catalog_sha` to that catalog's digest and `folder` to a **fresh absolute
+Set `CATALOG_SHA256` to that catalog's digest and `PACKAGE` to a **fresh absolute
 path** under an existing canonical private directory outside the workspace.
 
 ```sh
-flow studio-package --preset "$preset" --selection "$work" \
-  --expect-catalog-sha256 "$catalog_sha" --output-directory "$folder" --format json
+flow studio-package --preset "$PRESET" --selection "$WORK" \
+  --expect-catalog-sha256 "$CATALOG_SHA256" --output-directory "$PACKAGE" --format json
 ```
 
 Flow copies each accepted member, checks the live catalog again, writes
@@ -147,12 +169,12 @@ roles and digests in the manifest. Each finishing member also identifies the
 archived master by digest. Metadata, titles, lyrics and media can be private.
 Keep the entire folder private. Review each candidate before sharing.
 
-After moving the folder, set `folder` to its new absolute path and use the
+After moving the folder, set `PACKAGE` to its new absolute path and use the
 saved digest. No installation, source tree or provider is required beyond the
 Flow executable for this readback.
 
 ```sh
-flow studio-verify --directory "$folder" --manifest-sha256 "$manifest_sha" --format json
+flow studio-verify --directory "$PACKAGE" --manifest-sha256 "$MANIFEST_SHA256" --format json
 ```
 
 Readback requires exact membership, including directories. Extra files such
