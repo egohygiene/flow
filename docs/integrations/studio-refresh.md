@@ -51,3 +51,29 @@ validation remain outstanding. The catalog carries individual denial reasons.
 Observation and content transformation rows are distinct. External actions,
 including network, AI, source mutation, deletion, signing and publication,
 remain blocked even when the catalog resolves them.
+
+## Size the selected work
+
+Declare positive `original_bytes` by work root, optional
+`max_working_bytes` and an `estimate` per output with `output_bytes`,
+`scratch_bytes` and `expected_ms`. Estimates assume serial execution,
+preserve all selected originals and intermediate outputs and charge a shared
+parent once. Peak includes scratch while its output is being written.
+An unknown estimate never counts as spare capacity. Unsupported branches
+are omitted from totals and flagged. Read `resources.state` before using
+any totals. A refusal does not remove a capability or grant a retry.
+
+With `--profile storage --targets listening,stream`, the example estimates
+248,128 original bytes, 296,628 retained bytes and 344,128 peak bytes.
+Lowering the working ceiling by one byte below that peak must refuse the plan.
+
+To attach the optional Renderflow example, set the packet's `renderflow`
+object to a `targets` mapping (`{"mp3":"listening","opus":"stream"}`)
+and a `report` containing the JSON from Renderflow's `studio_routes`
+example. Review and pin the new packet. Select both branches. The audio
+projection checks exact edge reuse, topology, media, shared counts and
+cumulative graph loss. It should report four independent steps, three
+unique steps and one avoided conversion. These scores measure modeled
+loss from each original. The report is supplied evidence. Authenticating
+the producer, validating provider options and probing media still belong
+to the native execution and review process.
