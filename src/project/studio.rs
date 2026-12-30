@@ -3,6 +3,8 @@ use super::*;
 use std::path::PathBuf;
 
 mod jobs;
+mod hevc;
+pub(crate) use hevc::export;
 mod finish;
 mod plan;
 mod catalog;
@@ -41,6 +43,7 @@ struct Studio {
     preset_id: String,
     installation: Option<Installation>,
     source: Option<Source>,
+    hevc: Option<hevc::Settings>,
     audio: Option<AudioSettings>,
     #[serde(default)]
     finishes: Vec<journey::Finishing>,
@@ -63,6 +66,8 @@ struct Work {
     audio: Option<PathBuf>,
     #[serde(default)]
     variants: Vec<String>,
+    #[serde(default)]
+    hevc: Vec<String>,
     destinations: Option<Vec<Destination>>,
 }
 
@@ -87,7 +92,7 @@ fn named(raw: &[u8], limit: usize, keys: &[&str]) -> Result<Value, Error> {
 
 impl Selection {
     fn read(config: &[u8], work: &[u8]) -> Result<Self, Error> {
-        let p = named(config, 262_144, &["installation", "source", "audio", "limits", "rows"])?;
+        let p = named(config, 262_144, &["installation", "source", "audio", "limits", "rows", "hevc"])?;
         let w = named(work, 131_072, &["metadata"])?;
         if p["finishes"].as_array().is_some_and(|f| !f.iter().all(Value::is_object)) {
             return Err(invalid("named finishing records required"));
@@ -127,6 +132,7 @@ impl Selection {
             return Err(invalid("bounded studio identity, destinations and unique members required"));
         }
         p.limits.validate()?;
+        hevc::validate(self)?;
         native::path(&NativePath::from_path(&w.workspace))?;
         if w.workspace.parent().is_none() || (w.video.is_none() && w.audio.is_none() && w.manual_srt.is_none()) {
             return Err(invalid("select a private workspace and at least one input"));
@@ -212,6 +218,9 @@ impl Selection {
         }
         for id in &self.work.variants {
             steps.extend(cascade::variants(self.finish(id)?, "selected")?.into_iter().skip(1));
+        }
+        for name in &self.work.hevc {
+            steps.push(hevc::summary(self, name)?);
         }
         Ok(json!({
             "schema_version":"flow.studio-cascade/v1","preset_id":self.studio.preset_id,

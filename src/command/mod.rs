@@ -2,7 +2,7 @@
 //! No implicit provider launch, installation or generic graph/receipt conversion.
 pub mod delivery;
 mod documents;
-mod ffmpeg_export;
+pub(crate) mod ffmpeg_export;
 pub mod ffmpeg_presets;
 pub(crate) mod strict_json;
 use crate::{

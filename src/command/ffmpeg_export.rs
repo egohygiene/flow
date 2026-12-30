@@ -43,7 +43,7 @@ fn selected(args: &Arguments, option: &str) -> Result<PathBuf, Error> {
     Ok(path.to_owned())
 }
 
-fn identities(provider: &Path, tools: &Path, input: &Path, token: &dyn CancellationSignal)
+pub(crate) fn identities(provider: &Path, tools: &Path, input: &Path, token: &dyn CancellationSignal)
     -> Result<Value, Error>
 {
     let tool = |name: &str| {

@@ -44,6 +44,7 @@ fn changed() -> Error {
 fn relative(index: usize, stage: &str, purpose: &str, extension: &str) -> Result<String, Error> {
     let ext = extension.to_ascii_lowercase();
     let (label, known) = match (stage, purpose) {
+        (s, "hevc_copy") if s.starts_with("hevc:") && ext == "mp4" => ("hevc", true),
         ("clean_master", "clean_archival_master") => ("master", true),
         ("clean_master", "destination_copy") => ("video", matches!(ext.as_str(), "mkv"|"mov"|"mp4"|"webm")),
         ("audio_bundle", "domain_publication") => ("audio", matches!(ext.as_str(),
@@ -83,7 +84,7 @@ impl Manifest {
                 path: relative(i, &member.stage, &a.purpose, ext)?,
                 stage: member.stage.clone(), artifact_id: a.artifact_id.clone(), purpose: a.purpose.clone(),
                 plan_sha256: member.plan_sha256.clone(), acceptance_sha256: member.acceptance_sha256.clone(),
-                parent_master_sha256: if member.stage.starts_with("variant:") { master.clone() } else { None },
+                parent_master_sha256: if member.stage.starts_with("variant:") || member.stage.starts_with("hevc:") { master.clone() } else { None },
                 byte_count: a.file.byte_count, sha256: a.file.sha256.clone(),
             });
         }
@@ -111,7 +112,7 @@ impl Manifest {
         if masters.next().is_some() { return Err(changed()); }
         for (i, f) in self.files.iter().enumerate() {
             let ext = Path::new(&f.path).extension().and_then(|s| s.to_str()).ok_or_else(changed)?;
-            let variant = f.stage.strip_prefix("variant:");
+            let variant = f.stage.strip_prefix("variant:").or_else(|| f.stage.strip_prefix("hevc:"));
             if f.path != relative(i, &f.stage, &f.purpose, ext)?
                 || !(1..=MAX_MEMBER).contains(&f.byte_count)
                 || f.artifact_id.trim().is_empty() || !ids.insert((&f.stage, &f.artifact_id))

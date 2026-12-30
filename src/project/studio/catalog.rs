@@ -92,6 +92,11 @@ pub(super) fn inventory(selected: &Selection, token: &dyn CancellationSignal) ->
             });
         }
     }
+    for member in snapshot.exports {
+        if !paths.insert(native::path(&member.artifact.file.path)?) { return Err(mismatch()); }
+        total = total.checked_add(member.artifact.file.byte_count).ok_or_else(mismatch)?;
+        members.push(member);
+    }
     let limits = &selected.studio.limits;
     let within_limits = members.len() <= limits.max_artifacts.min(512) && total <= limits.max_total_output_bytes
         && members.iter().all(|m| m.artifact.file.byte_count <= limits.max_output_bytes);
