@@ -7,6 +7,8 @@ use crate::{
 
 mod profiles;
 mod availability;
+mod budget;
+mod routes;
 
 const MAX_PACKET: usize = 1_048_576;
 const MAX_TARGETS: usize = 64;
@@ -19,6 +21,10 @@ struct Packet {
     manifests: Vec<ExtensionManifest>,
     observations: Vec<ExtensionObservation>,
     targets: Vec<Target>,
+    #[serde(default)]
+    original_bytes: std::collections::BTreeMap<String, u64>,
+    max_working_bytes: Option<u64>,
+    renderflow: Option<routes::Report>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -34,6 +40,7 @@ struct Target {
     configuration: Value,
     #[serde(default = "profiles::defaults")]
     profiles: Vec<String>,
+    estimate: Option<budget::Estimate>,
 }
 
 fn identifier(id: &str) -> bool {
@@ -104,6 +111,8 @@ pub(crate) fn preview(preset: &Path, work: &Path, path: &Path, expected: &str,
     let mut targets = resolve(&packet, token)?;
     let order = profiles::choose(&packet, &mut targets, profile, targets_arg)?;
     availability::annotate(&packet, &selected.work, &order, &mut targets)?;
+    let routes = routes::verify(&packet, &mut targets)?;
+    let resources = budget::assess(&packet, &selected, &order, &mut targets)?;
     let native = if selected.studio.installation.is_some() {
         Some(plan::snapshot(&selected, token)?.report)
     } else { None };
@@ -111,6 +120,7 @@ pub(crate) fn preview(preset: &Path, work: &Path, path: &Path, expected: &str,
         "schema_version":"flow.studio-refresh/v1", "selection":selected.summary()?,
         "native_plan":native, "refresh_sha256":expected, "lock_id":packet.lock.lock_id,
         "profile":profile, "requested":targets_arg, "evaluation_order":order,
+        "resources":resources, "renderflow":routes,
         "targets":targets, "provider_invoked":false, "approval_created":false,
         "execution_authorized":false, "publication_authorized":false, "release_qualified":false,
     });

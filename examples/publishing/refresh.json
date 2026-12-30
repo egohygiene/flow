@@ -90,6 +90,13 @@
           "org.egohygiene.synthetic-adapters"
         ],
         "fallback": "before-effects"
+      },
+      {
+        "capability_id": "renderflow/opus",
+        "ordered_extensions": [
+          "org.egohygiene.synthetic-adapters"
+        ],
+        "fallback": "before-effects"
       }
     ]
   },
@@ -308,6 +315,32 @@
             "filesystem-write",
             "subprocess"
           ]
+        },
+        {
+          "capability_id": "renderflow/opus",
+          "domain": "renderflow",
+          "configuration_schema": "synthetic.renderflow-opus/v1",
+          "accepts": [
+            "audio/flac"
+          ],
+          "produces": [
+            "audio/opus"
+          ],
+          "preconditions": [
+            "synthetic.source-readable/v1"
+          ],
+          "postconditions": [
+            "synthetic.output-valid/v1"
+          ],
+          "deterministic": true,
+          "cacheable": true,
+          "loss": "declared",
+          "content_changes": true,
+          "effects": [
+            "filesystem-read",
+            "filesystem-write",
+            "subprocess"
+          ]
         }
       ],
       "execution_modes": [
@@ -426,7 +459,12 @@
       "kind": "process",
       "source": "video",
       "media_type": "application/vnd.aniflow.temporal-evidence+json",
-      "configuration": {}
+      "configuration": {},
+      "estimate": {
+        "output_bytes": 1000,
+        "scratch_bytes": 2000,
+        "expected_ms": 1000
+      }
     },
     {
       "id": "archive",
@@ -440,7 +478,12 @@
       "profiles": [
         "default",
         "quality"
-      ]
+      ],
+      "estimate": {
+        "output_bytes": 32000,
+        "scratch_bytes": 64000,
+        "expected_ms": 1000
+      }
     },
     {
       "id": "listening",
@@ -454,7 +497,12 @@
       "profiles": [
         "compatibility",
         "storage"
-      ]
+      ],
+      "estimate": {
+        "output_bytes": 9000,
+        "scratch_bytes": 18000,
+        "expected_ms": 1000
+      }
     },
     {
       "id": "lyrics",
@@ -468,7 +516,12 @@
       "profiles": [
         "default",
         "compatibility"
-      ]
+      ],
+      "estimate": {
+        "output_bytes": 140,
+        "scratch_bytes": 280,
+        "expected_ms": 1000
+      }
     },
     {
       "id": "review",
@@ -481,7 +534,12 @@
       "configuration": {},
       "profiles": [
         "quality"
-      ]
+      ],
+      "estimate": {
+        "output_bytes": 180000,
+        "scratch_bytes": 360000,
+        "expected_ms": 1000
+      }
     },
     {
       "id": "compact",
@@ -495,7 +553,36 @@
       "profiles": [
         "storage",
         "compatibility"
-      ]
+      ],
+      "estimate": {
+        "output_bytes": 90000,
+        "scratch_bytes": 180000,
+        "expected_ms": 1000
+      }
+    },
+    {
+      "id": "stream",
+      "capability": "renderflow/opus",
+      "domain": "renderflow",
+      "mode": "synthetic-process",
+      "kind": "process",
+      "source": "archive",
+      "media_type": "audio/opus",
+      "configuration": {},
+      "profiles": [
+        "storage"
+      ],
+      "estimate": {
+        "output_bytes": 7500,
+        "scratch_bytes": 15000,
+        "expected_ms": 1000
+      }
     }
-  ]
+  ],
+  "original_bytes": {
+    "audio": 48000,
+    "video": 200000,
+    "manual_srt": 128
+  },
+  "max_working_bytes": 900000
 }
