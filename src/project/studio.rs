@@ -4,6 +4,8 @@ use std::path::PathBuf;
 
 mod jobs;
 mod guide;
+mod init;
+pub(crate) use init::{Starter, initialize};
 pub(crate) use guide::guide;
 mod hevc;
 mod inspection;
