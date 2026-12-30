@@ -21,6 +21,18 @@ supersedes: []
 
 # Flow Architecture
 
+## HEVC supervisor cancellation
+
+For HEVC probe and export only, Flow supplies the trusted local Renderflow
+CLI with a private, empty stdin pipe and `RENDERFLOW_HEVC_PARENT_PIPE=1`.
+The provider treats closure as cancellation. Flow closes its writer on
+cancellation or timeout and allows up to five seconds for the direct child
+to exit before forced termination. This protocol works with a blocked
+SIGINT/SIGTERM mask inherited from Flow. The provider owns its encoder,
+private stage and exclusive publication. Flow retains uncertainty after
+a forced stop or a possible commit. Other native and extension callers
+keep their existing stdin and signal behavior.
+
 ## HEVC readiness
 
 The `ffmpeg-probe` preview binds the request digest, selected preset,

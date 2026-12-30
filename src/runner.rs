@@ -344,7 +344,7 @@ impl LocalProcessRunner {
             &mut stdin_worker,
             cancellation,
             invocation.limits.timeout_ms,
-            invocation.limits.cancellation_grace_ms,
+            Shutdown::Signal(invocation.limits.cancellation_grace_ms),
         );
         let stdin = join_stdin_worker(&mut stdin_worker);
         let stdout = join_capture(stdout_worker, ProcessStream::Stdout, ProcessWorker::Stdout);
@@ -392,6 +392,33 @@ pub(crate) fn capture_native(
     stderr_limit: u64,
     cancellation: &dyn CancellationSignal,
 ) -> Result<NativeCapture, ProcessRunnerError> {
+    capture_native_with_input(
+        executable, args, environment, timeout_ms, [stdout_limit, stderr_limit],
+        NativeInput::Closed, cancellation,
+    )
+}
+
+#[derive(Clone, Copy)]
+pub(crate) enum NativeInput {
+    Closed,
+    /// The caller supplies a protocol that treats EOF as cancellation.
+    ParentPipe,
+}
+
+enum Shutdown {
+    Signal(u64),
+    ClosePipe(ChildStdin),
+}
+
+pub(crate) fn capture_native_with_input(
+    executable: &Path,
+    args: &[OsString],
+    environment: &[(OsString, OsString)],
+    timeout_ms: u64,
+    [stdout_limit, stderr_limit]: [u64; 2],
+    input: NativeInput,
+    cancellation: &dyn CancellationSignal,
+) -> Result<NativeCapture, ProcessRunnerError> {
     if timeout_ms == 0
         || timeout_ms > 86_400_000
         || stdout_limit == 0
@@ -413,7 +440,10 @@ pub(crate) fn capture_native(
                 .ok_or(ProcessRunnerError::NativeCaptureLimit)?,
         )
         .env_clear()
-        .stdin(Stdio::null())
+        .stdin(match input {
+            NativeInput::Closed => Stdio::null(),
+            NativeInput::ParentPipe => Stdio::piped(),
+        })
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
     for (name, value) in environment {
@@ -436,7 +466,17 @@ pub(crate) fn capture_native(
     };
     let stdout_worker = thread::spawn(move || read_bounded(stdout, stdout_limit));
     let stderr_worker = thread::spawn(move || read_bounded(stderr, stderr_limit));
-    let completion = supervise_child(&mut child, &mut None, cancellation, timeout_ms, 100)?;
+    let shutdown = match input {
+        NativeInput::Closed => Shutdown::Signal(100),
+        NativeInput::ParentPipe => {
+            let Some(writer) = child.stdin.take() else {
+                terminate_and_reap(&mut child);
+                return Err(ProcessRunnerError::MissingPipe { stream: ProcessPipe::Stdin });
+            };
+            Shutdown::ClosePipe(writer)
+        }
+    };
+    let completion = supervise_child(&mut child, &mut None, cancellation, timeout_ms, shutdown)?;
     let status = completed_status(completion, timeout_ms)?;
     // Descendants may retain pipes after the direct child exits. Do not block
     // joining them beyond the caller deadline; dropping a handle detaches that
@@ -490,7 +530,7 @@ fn supervise_child(
     stdin_worker: &mut Option<thread::JoinHandle<io::Result<()>>>,
     cancellation: &dyn CancellationSignal,
     timeout_ms: u64,
-    cancellation_grace_ms: u64,
+    shutdown: Shutdown,
 ) -> Result<Supervision, ProcessRunnerError> {
     let started = Instant::now();
     let timeout = Duration::from_millis(timeout_ms);
@@ -519,11 +559,11 @@ fn supervise_child(
             }
         }
         if cancellation.is_cancelled() {
-            let forced = interrupt_and_reap(child, cancellation_grace_ms)?;
+            let forced = interrupt_and_reap(child, shutdown)?;
             return Ok(Supervision::Cancelled { forced });
         }
         if started.elapsed() >= timeout {
-            let forced = interrupt_and_reap(child, cancellation_grace_ms)?;
+            let forced = interrupt_and_reap(child, shutdown)?;
             return Ok(Supervision::TimedOut { forced });
         }
         thread::sleep(Duration::from_millis(1));
@@ -546,14 +586,25 @@ fn join_stdin_worker(
 
 fn interrupt_and_reap(
     child: &mut Child,
-    cancellation_grace_ms: u64,
+    shutdown: Shutdown,
 ) -> Result<bool, ProcessRunnerError> {
-    #[cfg(unix)]
-    {
-        if let Err(error) = request_graceful_termination(child) {
-            terminate_and_reap(child);
-            return Err(error);
+    let cancellation_grace_ms = match shutdown {
+        Shutdown::Signal(ms) => {
+            #[cfg(unix)]
+            if let Err(error) = request_graceful_termination(child) {
+                terminate_and_reap(child);
+                return Err(error);
+            }
+            if cfg!(unix) { ms } else { 0 }
         }
+        Shutdown::ClosePipe(writer) => {
+            // Flow's CLI may have blocked SIGINT/SIGTERM before spawning
+            // this child. EOF allows cooperative cleanup despite that mask.
+            drop(writer);
+            5_000
+        }
+    };
+    if cancellation_grace_ms > 0 || cfg!(unix) {
         let grace_started = Instant::now();
         let grace = Duration::from_millis(cancellation_grace_ms);
         loop {
@@ -654,4 +705,41 @@ fn join_capture(
 
 fn terminate_and_reap(child: &mut Child) {
     let _ = force_terminate_and_reap(child);
+}
+
+#[cfg(test)]
+mod parent_pipe_tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    #[test]
+    fn wait_for_supervisor() -> io::Result<()> {
+        let Some(dir) = std::env::var_os("FLOW_TEST_PARENT_PIPE") else { return Ok(()); };
+        let root = PathBuf::from(dir);
+        fs::File::create_new(root.join("waiting"))?;
+        let mut byte = [0_u8; 1];
+        assert_eq!(io::stdin().read(&mut byte)?, 0);
+        fs::File::create_new(root.join("closed"))?;
+        Ok(())
+    }
+
+    #[test]
+    fn cancellation_closes_the_private_writer_and_reaps_the_child() -> io::Result<()> {
+        let id = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
+            .expect("clock before epoch").as_nanos();
+        let dir = std::env::temp_dir().join(format!("flow-pipe-{}-{id}", std::process::id()));
+        fs::create_dir(&dir)?;
+        let stopped = capture_native_with_input(
+            &std::env::current_exe()?,
+            &["--exact".into(), "runner::parent_pipe_tests::wait_for_supervisor".into(),
+              "--nocapture".into()],
+            &[("FLOW_TEST_PARENT_PIPE".into(), dir.clone().into_os_string())],
+            10_000, [16_384, 16_384], NativeInput::ParentPipe, &|| dir.join("waiting").is_file(),
+        );
+        let observed = dir.join("closed").is_file();
+        fs::remove_dir_all(&dir)?;
+        assert!(matches!(stopped, Err(ProcessRunnerError::Cancelled { forced: false })));
+        assert!(observed, "child must observe EOF before supervisor returns");
+        Ok(())
+    }
 }

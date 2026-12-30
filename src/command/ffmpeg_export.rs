@@ -1,7 +1,7 @@
 //! Explicit, per-step bridge to Renderflow. Preview never executes a program.
 use super::{CancellationSignal, Code, Error, cancelled, delivery::Arguments, digest, error,
     ffmpeg_presets, hash, pin, read_document, strict_json};
-use crate::runner::capture_native;
+use crate::runner::{NativeCapture, NativeInput, ProcessRunnerError, capture_native_with_input};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{ffi::OsString, fs, io::Read, path::{Path, PathBuf}};
@@ -12,6 +12,16 @@ pub(crate) mod readiness;
 const LIMIT: u64 = 1_073_741_824;
 const RECEIPT_LIMIT: usize = 65_536;
 const CHECKS: [&str; 6] = ["container", "faststart", "hevc_hvc1", "packet_timing", "copied_streams", "decode"];
+
+fn capture_hevc(
+    provider: &Path, args: &[OsString], search: OsString, timeout_ms: u64,
+    token: &dyn CancellationSignal,
+) -> Result<NativeCapture, ProcessRunnerError> {
+    capture_native_with_input(
+        provider, args, &[("PATH".into(), search), ("RENDERFLOW_HEVC_PARENT_PIPE".into(), "1".into())],
+        timeout_ms, [RECEIPT_LIMIT as u64, 65_536], NativeInput::ParentPipe, token,
+    )
+}
 
 fn invalid() -> Error {
     error(Code::InvalidInput, "expected a selected step, absolute paths, bounded files and a fresh output")
@@ -191,8 +201,11 @@ pub(crate) fn submit(
     recheck()?;
     if !absent(output) || record.is_some_and(|path| !absent(path)) { return Err(invalid()); }
     cancelled(token)?;
-    let capture = capture_native(provider, &argv, &[("PATH".into(), search)], 3_600_000,
-        RECEIPT_LIMIT as u64, 65_536, token).map_err(|_| uncertain())?;
+    let capture = capture_hevc(provider, &argv, search, 3_600_000, token);
+    if matches!(&capture, Err(ProcessRunnerError::Cancelled { forced: false })) && absent(output) {
+        cancelled(token)?;
+    }
+    let capture = capture.map_err(|_| uncertain())?;
     if capture.code != Some(0) || &identities(provider, tools, input, token).map_err(|_| uncertain())? != ids {
         return Err(uncertain());
     }
