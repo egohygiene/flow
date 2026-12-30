@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-decisions
 title: Flow Decisions
 kind: architecture-document
-version: 0.18.0
+version: 0.19.0
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-29
+updated: 2026-12-30
 governed_by:
   - architecture-decisions
 depends_on:
@@ -204,3 +204,11 @@ This source experiment grants no release, automatic retry or upload authority.
 uses the same resolution as project creation. The result is advisory. A preset
 cannot introduce executable hooks or confer authority to publish. Native owners
 retain admission, execution and output validation.
+
+## Compose studio work from independent owner plans
+
+The [studio selection](../foundation/ARCHITECTURE.md#studio-publishing-selection)
+uses one required member per selected finishing recipe. This preserves the
+native owner's exact settings and makes independent revalidation possible.
+A clean master can feed several children. The existing pilot and journey
+documents retain their contracts. A destination remains a local selection.

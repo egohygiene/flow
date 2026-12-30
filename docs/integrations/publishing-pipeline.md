@@ -27,6 +27,12 @@ Program paths, arbitrary shell commands and credentials do not come from work
 documents. Explicit overrides replace a whole setting. The resolved preview
 shows what changed.
 
+## Inspect a studio selection
+
+The [studio example](studio.md) projects video, manual lyrics, audio and
+named variants from one pair of documents. It needs no installed provider
+for the dependency preview.
+
 ## Inspect the two source paths today
 
 From a Flow build containing [#196](https://github.com/egohygiene/flow/pull/196),

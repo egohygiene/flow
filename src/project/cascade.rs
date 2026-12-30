@@ -7,7 +7,7 @@ fn invalid() -> Error {
     error(Code::InvalidInput, "expected named publishing inputs and matching finishing settings")
 }
 
-fn row(id: &str, owner: &str, inputs: &[&str], needs: &[&str], reviews: &[&str]) -> Value {
+pub(super) fn row(id: &str, owner: &str, inputs: &[&str], needs: &[&str], reviews: &[&str]) -> Value {
     json!({"id":id, "owner":owner, "inputs":inputs, "depends_on":needs,
            "reviews":reviews, "required":true})
 }
@@ -23,7 +23,7 @@ fn manual(project: &super::Project) -> Vec<Value> {
     stages
 }
 
-fn variants(settings: &journey::Finishing, profile: &str) -> Result<Vec<Value>, Error> {
+pub(super) fn variants(settings: &journey::Finishing, profile: &str) -> Result<Vec<Value>, Error> {
     native::validate_variant_rows(&settings.variants)?;
     let mut rows = vec![row("clean_master", "aniflow", &["source_plan"], &[], &["source_plan"])];
     rows[0]["source_profile"] = json!(profile);
@@ -72,6 +72,9 @@ pub fn preview(config: &[u8], work: &[u8]) -> Result<Value, Error> {
     let preset_doc: Value = command::strict_json::decode(config, 262_144)?;
     let work_doc: Value = command::strict_json::decode(work, 16_777_216)?;
     if !preset_doc.is_object() || !work_doc.is_object() { return Err(invalid()); }
+    if preset_doc["schema_version"] == "flow.studio-preset/v1" {
+        return super::studio::cascade(config, work);
+    }
     let (family, id, project, stages, destinations) =
         if preset_doc["schema_version"] == "flow.publishing-journey-preset/v1" {
             let result = journey::preset::resolve(config, work)?;
