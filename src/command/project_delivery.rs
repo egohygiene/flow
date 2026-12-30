@@ -35,6 +35,19 @@ pub(super) fn execute(
             v.to_str().filter(|s| pin(s)).ok_or_else(|| error(Code::Usage, "exact reviewed SHA-256 required"))
         }).transpose();
         let output = args.options.get("--output-directory").map(|_| path(args, "--output-directory")).transpose()?;
+        if args.options.contains_key("--refresh") || args.options.contains_key("--expect-refresh-sha256") {
+            if output.is_some() || args.options.contains_key("--expect-plan-sha256")
+                || args.options.contains_key("--expect-catalog-sha256") {
+                return Err(error(Code::Usage, "refresh is read-only and cannot prepare or package"));
+            }
+            let digest = optional_pin("--expect-refresh-sha256")?
+                .ok_or_else(|| error(Code::Usage, "pin the reviewed refresh document"))?;
+            let value = project::studio::refresh_preview(
+                &path(args, "--preset")?, &path(args, "--work")?, &path(args, "--refresh")?,
+                digest, token,
+            )?;
+            return success(&args.command, value, Outcome::Complete).map(Some);
+        }
         let value = project::studio::guide(
             &path(args, "--preset")?, &path(args, "--work")?,
             optional_pin("--expect-plan-sha256")?, optional_pin("--expect-catalog-sha256")?,

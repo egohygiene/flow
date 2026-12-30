@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-decisions
 title: Flow Decisions
 kind: architecture-document
-version: 0.20.0
+version: 0.21.0
 status: draft
 owners:
   - egohygiene
@@ -233,3 +233,14 @@ argument arrays and quote literal arguments for display. Require a separate
 operator decision for preparation, execution, recovery and packaging.
 A local installation or visible output alone never grants authority. Keep
 fresh starter files, test media and personal media in disjoint workspaces.
+
+## Refresh selected Studio targets without granting execution
+
+Keep the [extension resolver](../../integrations/extension-contract.md)
+and the installed Studio snapshot behind one preview. A reviewed packet
+limits the target universe. Operators explicitly choose outputs before
+using an existing execution path. A processor declaration cannot become a
+shell command. A new lock triggers a new review even when retained media
+can be independently reverified. Preserve full native plan and approval
+bindings across cohort changes. Record estimates and rehearsal receipts
+separately from installation, encoder and release evidence.
