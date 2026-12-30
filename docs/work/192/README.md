@@ -51,6 +51,27 @@ selected route. Do not substitute another route. A failed command with no
 valid report is unresolved. Inspect the first failing stage before retrying.
 Every report must keep `release_qualified=false`.
 
+## Compare settings on the same route
+
+Each measured case includes `source_bytes`, `output_bytes`, signed
+`bytes_saved` and `export_elapsed_ms`. A negative saving means the file
+grew. Elapsed time covers the approved Flow export command, including
+its own preflight, encoding, validation and local publication. It excludes
+building, generating the pack, the independent probe and negative checks.
+
+Change one encoder-specific setting at a time. These are examples for
+comparison. They do not change the shipped preset definitions.
+
+```sh
+task hevc:local HEVC_PRESET=software HEVC_CRF=24
+task hevc:local HEVC_PRESET=macos-p010le HEVC_QUALITY=70
+```
+
+Compare only matching source hashes and tool versions on the same host.
+Keep runs separate. A two-second clip can grow from container overhead,
+and initialization time can dominate. Use representative footage and
+a visual review before choosing a default.
+
 ## Other checks before closure
 
 Run the provider's opt-in real MP4 tests in Renderflow. These require the

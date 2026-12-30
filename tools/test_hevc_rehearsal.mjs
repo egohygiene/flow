@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {candidate, checkPackTools, checkExport, checkPreview, checkProbe, checkProbePreview, document, fixture, request, resolvePlan} from "./hevc_contract.mjs";
+import {candidate, exportMetrics, selectedControl, checkPackTools, checkExport, checkPreview, checkProbe, checkProbePreview, document, fixture, request, resolvePlan} from "./hevc_contract.mjs";
 
 const audio = "inputs/landscape-motion.mp4", silent = "negatives/video-only.mp4";
 const sha = "a".repeat(64);
@@ -248,5 +248,33 @@ test("generation and encoding bind both media tool digests", () => {
     assert.throws(() => checkPackTools(changed, toolPins));
     changed.tools[tool].sha256 = "incomplete";
     assert.throws(() => checkPackTools(changed));
+  }
+});
+
+test("rehearsal controls stay explicit, bounded and encoder-specific", () => {
+  assert.deepEqual(selectedControl("software", {}), {});
+  for (const value of [0, 22, 51]) {
+    assert.deepEqual(selectedControl("software", {crf:String(value)}), {crf:value});
+  }
+  for (const route of ["macos-nv12","macos-p010le"]) {
+    for (const value of [1, 65, 100]) {
+      assert.deepEqual(selectedControl(route, {quality:String(value)}), {quality:value});
+    }
+    for (const bad of [{crf:"1"},{quality:"0"},{quality:"101"},{quality:"65",crf:"22"}]) {
+      assert.throws(() => selectedControl(route, bad));
+    }
+  }
+  assert.throws(() => selectedControl("software", {quality:"65"}));
+  for (const crf of ["52","-1","1.5","22 -y","00","1e1","",null]) {
+    assert.throws(() => selectedControl("software", {crf}));
+  }
+});
+
+test("record measured size increases honestly and keep elapsed time bounded", () => {
+  assert.deepEqual(exportMetrics(200, 310, 123.6),
+    {source_bytes:200,output_bytes:310,bytes_saved:-110,export_elapsed_ms:124});
+  assert.equal(exportMetrics(400, 220, 0).bytes_saved, 180);
+  for (const bad of [[0,1,1],[1,-1,1],[1,9*1024*1024,1],[1,1,-1],[1,1,Infinity]]) {
+    assert.throws(() => exportMetrics(...bad));
   }
 });

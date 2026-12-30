@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {parseArgs, TextDecoder} from "node:util";
-import {candidate, checkPackTools, checkExport, checkPreview, checkProbe, checkProbePreview, document, fixture, request, requireCheck, resolvePlan} from "./hevc_contract.mjs";
+import {candidate, exportMetrics, selectedControl, checkPackTools, checkExport, checkPreview, checkProbe, checkProbePreview, document, fixture, request, requireCheck, resolvePlan} from "./hevc_contract.mjs";
 
 const MiB = 1024 * 1024;
 const decoder = new TextDecoder("utf-8", {fatal:true});
@@ -104,16 +104,19 @@ function exportFixture(root, programs, file, step, observed, probe) {
   }
   refuse((pin[0] === "0" ? "1" : "0") + pin.slice(1), "stale_plan");
   absent(step.output);
+  const start = performance.now();
   const envelope = run("Synthetic export", programs.flow, approve(pin), root);
+  const elapsed = performance.now() - start;
   const current = () => sha(step.output, 8 * MiB);
   const retained = current();
   const checked = checkExport(envelope, preview, observed, retained, probe?.report);
   refuse(pin, "invalid_input");
   requireCheck(current() === retained, "Existing output changed");
-  return {...checked, stale_approval_refused:true, existing_output_preserved:true};
+  const metrics = probe ? exportMetrics(fs.statSync(step.input).size, fs.statSync(step.output).size, elapsed) : {};
+  return {...checked, ...metrics, stale_approval_refused:true, existing_output_preserved:true};
 }
 
-function rehearse(root, programs, route, measured) {
+function rehearse(root, programs, route, measured, control = {}) {
   const pack = path.join(root, "test video 夢");
   const directory = programs["tools-directory"];
   const expectedTools = directory ? mediaPins(directory) : undefined;
@@ -138,7 +141,10 @@ function rehearse(root, programs, route, measured) {
     const output = path.join(root, "planned " + i + ".mp4");
     const file = path.join(root, "query " + i + ".json");
     const query = request(route, source, output);
-    if (measured) query.steps[0].receipt_version = 2;
+    if (measured) {
+      query.steps[0].receipt_version = 2;
+      Object.assign(query.steps[0].preset, control);
+    }
     fs.writeFileSync(file, JSON.stringify(query), {flag:"wx", mode:0o600});
     absent(output);
     const plan = run("Flow plan", programs.flow, ["ffmpeg-plan","--request",file,"--format","json"], root);
@@ -194,25 +200,28 @@ function rehearse(root, programs, route, measured) {
 
 function main() {
   const paths = ["flow","check-hevc","optiflow-bench","renderflow","tools-directory"];
-  const options = Object.fromEntries([...paths, "preset"].map(name => [name, {type:"string"}]));
+  const options = Object.fromEntries([...paths, "preset", "crf", "quality"].map(name => [name, {type:"string"}]));
   options["export-synthetic-only"] = {type:"boolean"};
   options.measured = {type:"boolean"};
   const {values, tokens} = parseArgs({options, strict:true, allowPositionals:false, tokens:true});
   const exporting = values["export-synthetic-only"] === true;
   const names = ["flow", "optiflow-bench", ...(exporting ? ["renderflow","tools-directory"] : ["check-hevc"])];
   const measured = values.measured === true;
-  requireCheck((!measured || exporting) && tokens.length === (exporting ? 6 : 4) + Number(measured) &&
+  const control = selectedControl(values.preset, values);
+  const controls = Object.keys(control).length;
+  requireCheck((!measured || exporting) && (!controls || measured) &&
+    tokens.length === (exporting ? 6 : 4) + Number(measured) + controls &&
     names.every(k => values[k]) &&
     ["software","macos-nv12","macos-p010le"].includes(values.preset),
     "Supply --flow, --optiflow-bench and --preset, plus either --check-hevc or " +
-    "--export-synthetic-only --renderflow PATH --tools-directory DIR [--measured]");
+    "--export-synthetic-only --renderflow PATH --tools-directory DIR [--measured [--crf N | --quality N]]");
   const programs = Object.fromEntries(names.map(k => [k, fs.realpathSync(values[k])]));
   const identities = () => Object.fromEntries(names.filter(k => k !== "tools-directory")
     .map(k => [k, sha(programs[k], 2 * 1024 * MiB)]));
   const pins = identities();
   const root = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), "flow-hevc-"));
   try {
-    const evidence = rehearse(root, programs, values.preset, measured);
+    const evidence = rehearse(root, programs, values.preset, measured, control);
     if (measured) requireCheck(evidence.probe.provider_sha256 === pins.renderflow, "Provider changed before probe");
     requireCheck(JSON.stringify(identities()) === JSON.stringify(pins), "Selected tool changed during rehearsal");
     return {...evidence, program_sha256:pins, platform:process.platform, arch:process.arch, node:process.version};
