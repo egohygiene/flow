@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-system
 title: Flow System
 kind: architecture-document
-version: 0.2.1
+version: 0.3.0
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-10-22
+updated: 2026-12-30
 governed_by:
   - architecture-system
 depends_on:
@@ -61,6 +61,19 @@ probes/adapters; it must not become a duplicate media engine.
   checkouts, or depend on mutable branches.
 - External tools are systems behind the owning holon's adapter or, for generic
   provenance inspection, a narrowly scoped Flow adapter.
+
+## Proposed placement of sources
+
+[Draft ADR-0022](../governance/proposals/ADR-0022-source-colocation.md)
+explores a single Git repository with four independently useful tools.
+[ADR-0004](../governance/decisions/ADR-0004-federated-suite-contracts.md)
+still governs. A source inventory and disposable layout rehearsal may
+inform review. They leave the authoritative checkouts unchanged.
+
+The proposal changes placement only. Aniflow still validates video,
+Optiflow still owns collection safety and Renderflow still chooses routes.
+Flow still coordinates execution and accepted evidence through adapters.
+Neither a directory name nor a successful build establishes provider trust.
 
 ## Major interactions and runtime flows
 

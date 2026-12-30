@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.62.0
+version: 0.63.0
 status: draft
 owners:
   - egohygiene
@@ -1057,6 +1057,23 @@ optiflow -X-> renderflow
 Subprocess adapters may replace a library edge where process isolation,
 toolchain incompatibility, or release independence warrants it; the logical
 direction is unchanged.
+
+### Source placement under review
+
+[Draft ADR-0022](../governance/proposals/ADR-0022-source-colocation.md)
+retains the graph above in a possible common Git root. The first rehearsal
+projects complete source trees below `projects/`, with no Cargo workspace
+at the suite root and no changes to the accepted provider boundary.
+Each package retains its own build root. Renderflow members may reference
+their own core. Optiflow fuzzing may reference its parent package. A
+filesystem path from Flow into those packages or between tools remains
+forbidden, including through renamed dependencies and development targets.
+
+A rehearsal must compare paths, object IDs and modes, preserve local
+lockfiles and show every exception. In particular the pinned Identity
+gitlink needs a root registration decision. No recursive checkout, source
+import into the working repository or change to the active dependency
+policy follows from a successful comparison.
 
 ## Communication patterns
 

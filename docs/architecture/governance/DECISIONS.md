@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-decisions
 title: Flow Decisions
 kind: architecture-document
-version: 0.21.0
+version: 0.22.0
 status: draft
 owners:
   - egohygiene
@@ -144,6 +144,14 @@ to them rather than recreate rationale.
 ADR-0001's monorepo direction is superseded by ADR-0004. Holon independence,
 typed contracts, deterministic planning, safe subprocesses, validation, and
 recovery remain governing constraints.
+
+## Repository placement under review
+
+[Draft ADR-0022](proposals/ADR-0022-source-colocation.md) records the
+[December direction](https://github.com/egohygiene/flow/issues/88#issuecomment-8233848828)
+and conditions for changing the placement portion of ADR-0004. ADR-0004
+remains accepted. The draft has no acceptance date or supersession effect.
+It preserves ADR-0005 extension authority and all provider acceptance gates.
 
 ## Historical decisions
 
