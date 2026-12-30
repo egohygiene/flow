@@ -358,7 +358,7 @@ pub struct ReviewSummary {
     pub changes_requested: Vec<ReviewScope>,
     pub identity_authenticated: bool,
 }
-fn reviews(values: &[Review], subject: &str) -> Result<ReviewSummary, Error> {
+pub(crate) fn reviews(values: &[Review], subject: &str) -> Result<ReviewSummary, Error> {
     let mut scopes = BTreeMap::new();
     for r in values {
         if r.schema_version != "flow.delivery-review/v1"
@@ -664,7 +664,7 @@ pub struct Preview {
     pub publishing_authority: bool,
     pub current_platform_compliance_verified: bool,
 }
-fn validate_payload_ledger(preview: &Preview) -> Result<(), Error> {
+pub(crate) fn validate_payload_ledger(preview: &Preview) -> Result<(), Error> {
     if preview.payloads.len() > 128
         || preview.selected_sources.len() != preview.payloads.len()
         || preview.requested_destinations.len() > 4
@@ -1115,6 +1115,36 @@ pub struct Status {
     pub current_copied_bytes: bool,
     pub native_release_admission_reverified: bool,
 }
+/// Only the verified fields used by the local readiness consumers. A studio
+/// package has no pilot run, original workspace or pilot release assertion.
+pub(crate) struct ReadinessPackage {
+    pub(crate) current_root: NativePath,
+    pub(crate) manifest: FilePin,
+    pub(crate) preview: Preview,
+}
+
+pub(crate) fn readiness_package(
+    root: &Path, expected: &str, token: &dyn CancellationSignal,
+) -> Result<ReadinessPackage, Error> {
+    let raw = command::read_document(&root.join("manifest.json"), MAX_DOC)?;
+    if command::hash(&raw) != expected {
+        return Err(error(Code::StalePlan, "readiness manifest digest changed"));
+    }
+    let selected: Value = command::strict_json::decode(&raw, MAX_DOC as usize)?;
+    match selected["schema_version"].as_str() {
+        Some("flow.delivery-package/v1") => {
+            let pilot = status(root, expected, token)?;
+            Ok(ReadinessPackage {
+                current_root: pilot.current_root, manifest: pilot.manifest, preview: pilot.preview,
+            })
+        }
+        Some("flow.studio-package/v2") => project::studio::readiness(root, expected, token),
+        Some("flow.studio-package/v1") => Err(error(Code::InvalidInput,
+            "verify v1 with studio-verify or package a handoff selection with explicit assignments")),
+        _ => Err(error(Code::InvalidInput, "unsupported readiness package")),
+    }
+}
+
 pub fn prepare(request: &Request, token: &dyn CancellationSignal) -> Result<Status, Error> {
     let started = Instant::now();
     request.limits.validate()?;
