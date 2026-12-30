@@ -44,15 +44,19 @@ export function writeJson(file, value) {
 }
 
 export function local(binary, args, timeout = 60000, expected = 0) {
+  return runLocal(binary, args, timeout, [expected]).stdout;
+}
+
+export function runLocal(binary, args, timeout, allowedExitCodes) {
   accessSync(canonical(binary), constants.X_OK);
   const env = {...process.env};
   delete env.FFREPORT;
   const result = spawnSync(binary, args, {shell: false, timeout, encoding: "utf8", maxBuffer: 16777216,
     env, stdio: ["ignore", "pipe", "pipe"]});
-  requireCheck(!result.error && !result.signal && result.status === expected,
+  requireCheck(!result.error && !result.signal && allowedExitCodes.includes(result.status),
     args[0] + " failed (exit " + result.status + "). " +
       (result.error?.message || result.stderr || result.stdout || result.signal || "").slice(0, 1536));
-  return result.stdout;
+  return result;
 }
 
 export function invoke(binary, command, args) {

@@ -1,5 +1,9 @@
 # Flow
 
+On a Mac, start with [the local Studio pilot](docs/integrations/studio-mac.md).
+`task studio:mac:install` checks the source build and installs Flow inside
+this checkout. Try a generated clip before selecting your own video.
+
 Source commands and setup are documented in [the CLI guide](docs/cli/README.md).
 [Artifact preparation](docs/releases.md) uses explicit Task commands; released
 artifacts and native qualification remain separate from these source checkpoints.
