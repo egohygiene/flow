@@ -13,8 +13,8 @@ struct CopyRecord {
     stage: String,
     artifact_id: String,
     purpose: String,
-    plan_sha256: String,
-    acceptance_sha256: String,
+    plan_sha256: Option<String>,
+    acceptance_sha256: Option<String>,
     parent_master_sha256: Option<String>,
     byte_count: u64,
     sha256: String,
@@ -27,6 +27,8 @@ struct Manifest {
     visibility: String,
     catalog_sha256: String,
     metadata: pilot::Metadata,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    handoff: Option<handoff::Details>,
     requested_destinations: Vec<Destination>,
     files: Vec<CopyRecord>,
     total_bytes: u64,
@@ -45,6 +47,7 @@ fn relative(index: usize, stage: &str, purpose: &str, extension: &str) -> Result
     let ext = extension.to_ascii_lowercase();
     let (label, known) = match (stage, purpose) {
         (s, "hevc_copy") if s.starts_with("hevc:") && ext == "mp4" => ("hevc", true),
+        ("artwork", "operator_artwork") if matches!(ext.as_str(), "png"|"jpg"|"jpeg"|"webp") => ("cover", true),
         ("clean_master", "clean_archival_master") => ("master", true),
         ("clean_master", "destination_copy") => ("video", matches!(ext.as_str(), "mkv"|"mov"|"mp4"|"webm")),
         ("audio_bundle", "domain_publication") => ("audio", matches!(ext.as_str(),
@@ -60,7 +63,7 @@ fn relative(index: usize, stage: &str, purpose: &str, extension: &str) -> Result
         else if known { "candidates" } else { "support" };
     let ext = match ext.as_str() {
         "mkv"|"mov"|"mp4"|"webm"|"wav"|"aif"|"aiff"|"flac"|"mp3"|"opus"|"aac"|"m4a"|"ogg"|"alac"
-        |"srt"|"vtt"|"lrc"|"txt"|"ttml"|"ass"|"scc"|"sbv"|"json"|"xml" => ext.as_str(),
+        |"srt"|"vtt"|"lrc"|"txt"|"ttml"|"ass"|"scc"|"sbv"|"json"|"xml"|"png"|"jpg"|"jpeg"|"webp" => ext.as_str(),
         _ => "bin",
     };
     Ok(format!("{folder}/{:03}-{label}.{ext}", index + 1))
@@ -89,7 +92,10 @@ impl Manifest {
             });
         }
         Ok(Self {
-            schema_version: "flow.studio-package/v1".into(), visibility: "private_review_only".into(),
+            schema_version: if selected.work.handoff.is_some() {
+                "flow.studio-package/v2".into()
+            } else { "flow.studio-package/v1".into() },
+            handoff: handoff::details(selected), visibility: "private_review_only".into(),
             catalog_sha256: expected.into(), metadata: selected.work.metadata.clone(),
             requested_destinations: selected.destinations().to_vec(), files,
             total_bytes: inventory.report["total_bytes"].as_u64().ok_or_else(changed)?,
@@ -98,7 +104,8 @@ impl Manifest {
     }
 
     fn membership(&self) -> Result<BTreeSet<String>, Error> {
-        if self.schema_version != "flow.studio-package/v1" || self.visibility != "private_review_only"
+        let schema = if self.handoff.is_some() { "flow.studio-package/v2" } else { "flow.studio-package/v1" };
+        if self.schema_version != schema || self.visibility != "private_review_only"
             || self.current_qc_performed || self.publication_authorized || self.release_qualified
             || self.files.is_empty() || self.files.len() > 512 || self.total_bytes > MAX_TOTAL
             || !release_cohort::is_digest(&self.catalog_sha256) {
@@ -116,7 +123,14 @@ impl Manifest {
             if f.path != relative(i, &f.stage, &f.purpose, ext)?
                 || !(1..=MAX_MEMBER).contains(&f.byte_count)
                 || f.artifact_id.trim().is_empty() || !ids.insert((&f.stage, &f.artifact_id))
-                || [&f.sha256, &f.plan_sha256, &f.acceptance_sha256].iter().any(|s| !release_cohort::is_digest(s))
+                || !release_cohort::is_digest(&f.sha256)
+                || match (&f.plan_sha256, &f.acceptance_sha256) {
+                    (Some(plan), Some(receipt)) => f.stage == "artwork"
+                        || !release_cohort::is_digest(plan) || !release_cohort::is_digest(receipt),
+                    (None, None) => self.handoff.is_none() || f.stage != "artwork"
+                        || f.artifact_id != "cover" || f.byte_count > 67_108_864,
+                    _ => true,
+                }
                 || variant.is_some_and(|id| id != f.artifact_id || master.is_none())
                 || f.parent_master_sha256.as_ref() != variant.and(master)
                 || !expected.insert(f.path.clone()) {
@@ -125,6 +139,17 @@ impl Manifest {
             let (folder, _) = f.path.split_once('/').ok_or_else(changed)?;
             expected.insert(format!("{folder}/"));
             total = total.checked_add(f.byte_count).ok_or_else(changed)?;
+        }
+        if let Some(h) = &self.handoff {
+            h.validate(&self.requested_destinations)?;
+            for a in &h.assignments {
+                let file = self.files.iter().find(|f| f.stage == a.stage && f.artifact_id == a.artifact_id)
+                    .ok_or_else(|| invalid("assignment has no exact accepted studio member"))?;
+                if file.path.starts_with("support/") || (file.purpose == "clean_archival_master"
+                    && a.destinations.iter().any(|d| *d != Destination::Archive)) {
+                    return Err(invalid("support files are private and the clean master is archive-only"));
+                }
+            }
         }
         if total != self.total_bytes { return Err(changed()); }
         Ok(expected)
@@ -176,6 +201,9 @@ fn protect(selected: &Selection, preset: &Path, work: &Path, root: &Path) -> Res
     for dir in &p.tool_directories { separate(&native::path(dir)?)?; }
     if let Some(audio) = &p.audio { separate(&audio.options)?; }
     if let Some(scan) = &w.inspection { separate(&scan.directory)?; }
+    if let Some(art) = w.handoff.as_ref().and_then(|h| h.artwork.as_ref()) {
+        separate(&native::path(&art.path)?)?;
+    }
     if let Some(Source::Recipe { configuration, preparation }) = &p.source {
         separate(configuration)?;
         if let Some(pin) = preparation { separate(&native::path(&pin.path)?)?; }
@@ -255,14 +283,37 @@ mod tests {
             schema_version:"flow.studio-package/v1".into(), visibility:"private_review_only".into(),
             catalog_sha256:pin.clone(),
             metadata:pilot::Metadata {work_id:"test".into(), title:"Example".into(), language:"en".into()},
-            requested_destinations:vec![Destination::Archive],
+            handoff:None, requested_destinations:vec![Destination::Archive],
             files:vec![CopyRecord {
                 path:path.into(), stage:"lyrics_bundle".into(), artifact_id:"timed".into(),
-                purpose:"domain_publication".into(), plan_sha256:pin.clone(), acceptance_sha256:pin.clone(),
+                purpose:"domain_publication".into(), plan_sha256:Some(pin.clone()), acceptance_sha256:Some(pin.clone()),
                 parent_master_sha256:None, byte_count:data.len() as u64, sha256:command::hash(data),
             }],
             total_bytes:data.len() as u64, current_qc_performed:false, publication_authorized:false, release_qualified:false,
         };
+        manifest.handoff = Some(handoff::Details {
+            metadata:crate::delivery::OperatorMetadata::default(),
+            assignments:vec![handoff::Assignment {
+                id:"master".into(), stage:"clean_master".into(), artifact_id:"master".into(),
+                destinations:vec![Destination::Tiktok],
+            }],
+        });
+        manifest.schema_version = "flow.studio-package/v2".into();
+        manifest.requested_destinations.push(Destination::Tiktok);
+        assert!(manifest.membership().is_err());
+        let old = manifest.files.pop().unwrap();
+        manifest.files.push(CopyRecord {
+            path:"archive/001-master.mp4".into(), stage:"clean_master".into(), artifact_id:"master".into(),
+            purpose:"clean_archival_master".into(), plan_sha256:Some(pin.clone()), acceptance_sha256:Some(pin.clone()),
+            parent_master_sha256:None, byte_count:old.byte_count, sha256:old.sha256.clone(),
+        });
+        assert!(manifest.membership().is_err());
+        manifest.handoff.as_mut().unwrap().assignments[0].destinations = vec![Destination::Archive];
+        assert!(manifest.membership().is_ok());
+        manifest.files[0] = old;
+        manifest.handoff = None;
+        manifest.requested_destinations.pop();
+        manifest.schema_version = "flow.studio-package/v1".into();
         let raw = bytes(&manifest).unwrap();
         let digest = command::hash(&raw);
         create(&original.join("candidates")).unwrap();

@@ -5,6 +5,7 @@ use std::path::PathBuf;
 mod jobs;
 mod hevc;
 mod inspection;
+mod handoff;
 pub(crate) use hevc::export;
 mod finish;
 mod plan;
@@ -71,6 +72,7 @@ struct Work {
     #[serde(default)]
     hevc: Vec<String>,
     inspection: Option<inspection::Scope>,
+    handoff: Option<handoff::SelectionFields>,
     destinations: Option<Vec<Destination>>,
 }
 
@@ -96,7 +98,7 @@ fn named(raw: &[u8], limit: usize, keys: &[&str]) -> Result<Value, Error> {
 impl Selection {
     fn read(config: &[u8], work: &[u8]) -> Result<Self, Error> {
         let p = named(config, 262_144, &["installation", "source", "audio", "limits", "rows", "hevc"])?;
-        let w = named(work, 131_072, &["metadata", "inspection"])?;
+        let w = named(work, 131_072, &["metadata", "inspection", "handoff"])?;
         if p["finishes"].as_array().is_some_and(|f| !f.iter().all(Value::is_object)) {
             return Err(invalid("named finishing records required"));
         }
@@ -137,6 +139,7 @@ impl Selection {
         p.limits.validate()?;
         hevc::validate(self)?;
         inspection::validate(self)?;
+        handoff::validate(self)?;
         native::path(&NativePath::from_path(&w.workspace))?;
         if w.workspace.parent().is_none() || (w.video.is_none() && w.audio.is_none() && w.manual_srt.is_none()) {
             return Err(invalid("select a private workspace and at least one input"));
@@ -239,6 +242,10 @@ impl Selection {
             "installation_selected":self.studio.installation.is_some(),
             "required_artifacts":steps.iter().map(|step| &step["id"]).collect::<Vec<_>>(),
             "steps":steps,"requested_destinations":self.destinations(),
+            "handoff":self.work.handoff.as_ref().map(|h| json!({
+                "artwork_selected":h.artwork.is_some(), "assignments":h.assignments.len(),
+                "creator_count":h.metadata.creators.len()
+            })),
             "media_inspected":false,"provider_invoked":false,"approval_created":false,
             "publication_authorized":false
         }))
