@@ -199,6 +199,17 @@ pub(crate) fn verify(root: &Path, expected: &str, token: &dyn CancellationSignal
     }))
 }
 
+// Local handoff expectations. Current platform admission is a separate check.
+fn primary(role: crate::delivery::Role, destination: Destination) -> bool {
+    use crate::delivery::Role;
+    match destination {
+        Destination::Archive => crate::delivery::audio_readiness::audio_role(role),
+        Destination::Tiktok => role == Role::VideoDelivery,
+        Destination::Soundcloud | Destination::Distrokid =>
+            matches!(role, Role::OriginalAudio | Role::AudioDerivative),
+    }
+}
+
 /// Project only assigned, reverified copies for the readiness owners.
 /// Audio checks measure the package location, including after a move.
 pub(crate) fn readiness(root: &Path, expected: &str, token: &dyn CancellationSignal)
@@ -238,7 +249,7 @@ pub(crate) fn readiness(root: &Path, expected: &str, token: &dyn CancellationSig
         });
     }
     let missing = manifest.requested_destinations.iter().filter(|d| {
-        !payloads.iter().any(|p| p.destinations.contains(d) && delivery::audio_readiness::audio_role(p.role))
+        !payloads.iter().any(|p| p.destinations.contains(d) && primary(p.role, **d))
     }).copied().collect();
     let metadata = hash(&json!({"work":manifest.metadata, "operator":details.metadata}))?;
     let preview = delivery::Preview {
@@ -490,5 +501,62 @@ fn audio_readiness_requires_every_assigned_copy_and_revalidates_after_move() {
     request.selections[0].destination = Destination::Archive;
     fs::write(media, b"altered").unwrap();
     assert!(audio::preview(&request, token).is_err());
+    fs::remove_dir_all(root.parent().unwrap()).unwrap();
+}
+
+#[cfg(test)]
+#[test]
+fn supporting_material_cannot_satisfy_primary_media() {
+    use crate::delivery::Role::*;
+    for d in [Destination::Archive,Destination::Soundcloud,Destination::Distrokid,Destination::Tiktok] {
+        for role in [Artwork,Lyrics,SupportingDocument] { assert!(!primary(role,d)); }
+    }
+    assert!(primary(CleanMaster,Destination::Archive));
+    assert!(!primary(CleanMaster,Destination::Tiktok));
+    assert!(primary(VideoDelivery,Destination::Tiktok));
+    assert!(!primary(VideoDelivery,Destination::Soundcloud));
+    assert!(primary(AudioDerivative,Destination::Soundcloud));
+    assert!(primary(AudioDerivative,Destination::Distrokid));
+}
+
+#[cfg(test)]
+#[test]
+fn publishing_readiness_correlates_studio_checks_and_keeps_review_open() {
+    use crate::delivery::{audio_readiness as audio, publishing_readiness as publishing};
+    use publishing::ActionKind;
+    let (root, pin) = archive_fixture("publishing");
+    let token = &crate::NeverCancelled;
+    let mut request = publishing::Request {
+        schema_version:"flow.publishing-readiness-request/v1".into(),
+        package_manifest:pin.clone(), audio_summary:None, timeout_ms:30_000,
+    };
+    let first = publishing::report(&request, token).unwrap();
+    assert!(!first.current_owner_checks_performed && !first.upload_authority);
+    assert_eq!(first.missing_metadata, vec!["creators"]);
+    assert_eq!(first.missing_destination_payloads, vec![Destination::Tiktok]);
+    assert!(first.actions.iter().any(|a| matches!(a.kind, ActionKind::SelectAudioPolicy)));
+    assert!(first.actions.iter().any(|a| matches!(a.kind, ActionKind::SelectDestinationPayload)
+        && a.destination == Some(Destination::Tiktok)));
+    assert!(publishing::save(&request, &root.join("extra.json"), token).is_err());
+    let mut summary = audio::preview(&audio::Request {
+        schema_version:"flow.audio-readiness-request/v1".into(), package_manifest:pin,
+        selections:vec![audio::Selection {
+            payload_id:"preserve".into(), destination:Destination::Archive,
+            choice:audio::Choice::KeepArchiveMaster { reason:"Untouched archive".into() },
+        }], timeout_ms:30_000,
+    }, token).unwrap();
+    let evidence = |name: &str, value: &audio::Summary| {
+        let path = root.parent().unwrap().join(name);
+        write(&path, &bytes(value).unwrap()).unwrap();
+        FilePin::observe(&NativePath::from_path(&path), MAX_DOCUMENT, token).unwrap()
+    };
+    request.audio_summary = Some(evidence("audio.json", &summary));
+    let report = publishing::report(&request, token).unwrap();
+    assert_eq!(report.recorded_audio[0].recorded_state, "archive_master_unchanged");
+    assert!(!report.actions.iter().any(|a| matches!(a.kind, ActionKind::SelectAudioPolicy)));
+    assert!(report.actions.iter().any(|a| matches!(a.kind, ActionKind::Review)));
+    summary.rows[0].sha256 = "0".repeat(64);
+    request.audio_summary = Some(evidence("wrong.json", &summary));
+    assert!(publishing::report(&request, token).is_err());
     fs::remove_dir_all(root.parent().unwrap()).unwrap();
 }

@@ -146,7 +146,7 @@ fn check_root(pin: &FilePin) -> Result<PathBuf, Error> {
 }
 fn audio_rows(
     summary: &audio_readiness::Summary,
-    package: &Status,
+    package: &ReadinessPackage,
     token: &dyn CancellationSignal,
 ) -> Result<(Vec<RecordedAudio>, Vec<PathBuf>), Error> {
     let preview = summary.evidence_scope == "preview_only; current_owner_checks_not_performed";
@@ -352,7 +352,7 @@ fn observe(
         ));
     }
     request.package_manifest.current(MAX_DOC, &guard)?;
-    let package = super::status(
+    let package = super::readiness_package(
         manifest
             .parent()
             .ok_or_else(|| error(Code::InvalidInput, "package parent required"))?,
@@ -383,7 +383,17 @@ fn observe(
         ));
     }
     for destination in &package.preview.missing_destination_payloads {
-        actions.push(action(ActionKind::SelectDestinationPayload,None,Some(*destination),None,"Select an accepted candidate for this requested destination; unsupported requirements need an explicit owner disposition."));
+        let reason = if package.preview.schema_version == "flow.studio-readiness-input/v1" {
+            match destination {
+                Destination::Archive => "Assign an archival media file for this work.",
+                Destination::Tiktok => "Assign a finished video copy for the short-video handoff.",
+                Destination::Soundcloud | Destination::Distrokid =>
+                    "Assign the intended audio file for the music handoff.",
+            }
+        } else {
+            "Select an accepted candidate for this requested destination and review unsupported requirements."
+        };
+        actions.push(action(ActionKind::SelectDestinationPayload, None, Some(*destination), None, reason));
     }
     for scope in &package.preview.reviews.pending {
         actions.push(action(ActionKind::Review,None,None,Some(*scope),"A supplied human review declaration for this exact package is still required; structural checks cannot create it."));
@@ -431,6 +441,13 @@ fn observe(
     request.package_manifest.current(MAX_DOC, &guard)?;
     if let Some(pin) = &request.audio_summary {
         pin.current(MAX_DOC, &guard)?;
+    }
+    if package.preview.schema_version == "flow.studio-readiness-input/v1" {
+        let after = super::readiness_package(&native::path(&package.current_root)?,
+            &request.package_manifest.sha256, &guard)?;
+        if after.preview != package.preview || after.manifest != package.manifest {
+            return Err(error(Code::StalePlan, "studio package changed during publishing checks"));
+        }
     }
     let report=Report {schema_version:"flow.publishing-readiness/v1".into(),package_subject_sha256:package.preview.package_subject_sha256,package_manifest:request.package_manifest.clone(),payloads:package.preview.payloads,requested_destinations:package.preview.requested_destinations,reviews:package.preview.reviews,missing_metadata:package.preview.missing_metadata,missing_destination_payloads:package.preview.missing_destination_payloads,audio_summary:request.audio_summary.clone(),recorded_audio,actions,current_copied_bytes:true,current_owner_checks_performed:false,release_admission_reverified:false,current_platform_compliance_verified:false,upload_authority:false,evidence_scope:"current local copied bytes and correlated historical declarations/snapshots only; not current QC, authenticated human review, runtime/release qualification or publication authority".into()};
     Ok((report, protected))
@@ -505,7 +522,7 @@ mod tests {
     fn preview_summary_cannot_invent_meters_and_payload_source_ambiguity_refuses() {
         let (_temp, setup) = crate::delivery::audio_setup::tests::archive_fixture();
         let manifest = native::path(&setup.package_manifest.path).unwrap();
-        let package = super::super::status(
+        let package = super::super::readiness_package(
             manifest.parent().unwrap(),
             &setup.package_manifest.sha256,
             &|| false,
