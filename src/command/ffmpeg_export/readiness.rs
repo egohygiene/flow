@@ -108,8 +108,7 @@ pub(crate) fn dispatch(args: &Arguments, token: &dyn CancellationSignal) -> Resu
     ];
     let refused = || error(Code::ProviderRefused, "no valid HEVC readiness evidence, no fallback");
     if job(args, token)? != selected { return Err(stale()); }
-    let capture = capture_native(provider, &argv, &[("PATH".into(), path)], 240_000,
-        RECEIPT_LIMIT as u64, 65_536, token);
+    let capture = capture_hevc(provider, &argv, path, 240_000, token);
     cancelled(token)?;
     let capture = capture.map_err(|_| refused())?;
     if capture.code != Some(0) { return Err(refused()); }

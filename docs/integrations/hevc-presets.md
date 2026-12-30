@@ -278,10 +278,25 @@ Verify these requirements before treating a host as qualified.
    Require atomic publication without replacement, provenance and receipts.
    Record software and actual macOS hardware results separately.
 
+### Cancellation and recovery
+
+With a matching Renderflow build, Flow keeps an empty, private stdin pipe
+open for the HEVC CLI. On cancellation or timeout Flow closes the writer
+and allows the child up to five seconds to stop the encoder and release
+staging. The pipe also closes if Flow exits unexpectedly. This is separate
+from authorization and contains no media or command data.
+
+An interrupted export that may already have linked a file requires
+reconciliation. Inspect the destination and any private
+`.renderflow-hevc-*` stage before retrying. Never remove or replace a
+destination just because a receipt is missing. Older providers may ignore
+the pipe, and forced termination cannot guarantee cleanup.
+
 ## Local checks
 
 ```sh
 cargo test --locked --lib command::ffmpeg_
+cargo test --locked --lib runner::parent_pipe_tests
 ```
 
 The Rust tests cover planning, the command envelope, approval drift and receipt
