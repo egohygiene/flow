@@ -6,6 +6,8 @@
 [Flow #88](https://github.com/egohygiene/flow/issues/88) owns integration,
 acceptance, remaining repairs and release review. Track reusable FFmpeg
 presets in [Flow #192](https://github.com/egohygiene/flow/issues/192).
+Use the [HEVC verification checklist](../work/192/README.md) to record
+software and each Mac route separately.
 Read the [handoff](../work/11/HANDOFF.md) and
 [Studio refresh evidence](../work/88/studio-refresh.md) before scheduling
 verification. The [root roadmap](../../ROADMAP.md) retains strategic scope.
