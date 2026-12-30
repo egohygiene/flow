@@ -6,6 +6,8 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{ffi::OsString, fs, io::Read, path::{Path, PathBuf}};
 
+mod measurements;
+
 const LIMIT: u64 = 1_073_741_824;
 const RECEIPT_LIMIT: usize = 65_536;
 const CHECKS: [&str; 6] = ["container", "faststart", "hevc_hvc1", "packet_timing", "copied_streams", "decode"];
@@ -60,8 +62,11 @@ pub(crate) fn identities(provider: &Path, tools: &Path, input: &Path, token: &dy
 fn verify(raw: &[u8], step: &Value, ids: &Value, output_hash: &str) -> Result<Value, Error> {
     let receipt: Value = strict_json::decode(raw, RECEIPT_LIMIT).map_err(|_| uncertain())?;
     let pixel = if step["preset"]["pixel_format"] == "nv12" { "yuv420p" } else { "yuv420p10le" };
-    if receipt.as_object().map(|m| m.len()) != Some(16)
-        || receipt["schema"] != "renderflow.hevc-export/v1"
+    let measured = step["receipt_version"] == 2;
+    let (schema, fields) = if measured { ("renderflow.hevc-export/v2", 23) }
+        else { ("renderflow.hevc-export/v1", 16) };
+    if receipt.as_object().map(|m| m.len()) != Some(fields)
+        || receipt["schema"] != schema
         || receipt["published"] != true
         || receipt["source"] != step["input"] || receipt["output"] != step["output"]
         || receipt["preset"] != step["preset"] || receipt["checks"] != json!(CHECKS)
@@ -71,6 +76,9 @@ fn verify(raw: &[u8], step: &Value, ids: &Value, output_hash: &str) -> Result<Va
         || ["ffmpeg", "ffprobe"].iter().any(|&k| !receipt[k].as_str().is_some_and(|s| !s.trim().is_empty()))
         || ["frames", "streams"].iter().any(|&k| receipt[k].as_u64().unwrap_or_default() == 0)
     {
+        return Err(uncertain());
+    }
+    if measured && !measurements::consistent(&receipt, step) {
         return Err(uncertain());
     }
     Ok(receipt)
@@ -140,7 +148,7 @@ pub(crate) fn retained(job: &Value, token: &dyn CancellationSignal) -> Result<Va
 
 pub(crate) fn submit(
     args: &Arguments, job: &Value, token: &dyn CancellationSignal,
-    recheck: impl FnOnce() -> Result<(), Error>,
+    recheck: impl Fn() -> Result<(), Error>,
 ) -> Result<Value, Error> {
     let step = &job["step"];
     let ids = &job["identities"];
@@ -165,12 +173,17 @@ pub(crate) fn submit(
     if !(args.acknowledge_trusted_unconfined && args.acknowledge_unqualified_candidate) {
         return Err(error(Code::ApprovalRequired, "acknowledge trusted unconfined candidate execution"));
     }
-    let argv: Vec<OsString> = vec![
+    let mut argv: Vec<OsString> = vec![
         "video".into(), "encode-hevc".into(), "--input".into(), input.as_os_str().to_owned(),
         "--output".into(), output.as_os_str().to_owned(), "--expect-source-sha256".into(),
         ids["source_sha256"].as_str().ok_or_else(invalid)?.into(),
         "--preset-json".into(), step["preset"].to_string().into(), "--format".into(), "json".into()
     ];
+    if step["receipt_version"] == 2 {
+        argv.extend([OsString::from("--receipt-version"), OsString::from("2")]);
+    }
+    recheck()?;
+    if !absent(output) || record.is_some_and(|path| !absent(path)) { return Err(invalid()); }
     cancelled(token)?;
     let capture = capture_native(provider, &argv, &[("PATH".into(), search)], 3_600_000,
         RECEIPT_LIMIT as u64, 65_536, token).map_err(|_| uncertain())?;
@@ -253,6 +266,53 @@ mod tests {
             "--acknowledge-unqualified-candidate"]).is_ok());
         assert!(parse_with(&["--args", "-y"]).is_err());
         assert!(parse_with(&["--request", "/other"]).is_err());
+    }
+
+    #[test]
+    fn measured_receipt_rejects_a_downgrade_missing_tracks_and_drift() {
+        let ids = json!({"source_sha256":hash(b"input"),"ffmpeg_sha256":hash(b"encoder"),
+            "ffprobe_sha256":hash(b"probe")});
+        let step = json!({"input":"/source.mp4","output":"/result.mp4", "receipt_version":2,
+            "settings":{"pixel_format":"yuv420p10le","encoder":"libx265"},
+            "preset":{"id":"hevc-software-quality","version":1,"crf":22}});
+        let output = hash(b"result");
+        let measurements = json!({
+                "width":1280,"height":720,"source_pixel_format":"yuv420p",
+                "sample_aspect_ratio":"1:1","field_order":"progressive","color_space":"bt709",
+                "color_primaries":"bt709","color_transfer":"bt709","color_range":"tv",
+                "source_duration_us":1000000,"output_duration_us":1001000,"preserved_tags":1,
+                "tracks":[
+                    {"source_codec":"h264","output_codec":"hevc","packets":1,
+                     "max_pts_delta_us":1000,"max_duration_delta_us":1000},
+                    {"source_codec":"aac","output_codec":"aac","packets":2,
+                     "max_pts_delta_us":0,"max_duration_delta_us":0}
+                ]
+            });
+        let receipt = json!({
+            "schema":"renderflow.hevc-export/v2","preset":step["preset"],"published":true,
+            "source":step["input"],"output":step["output"],"checks":CHECKS,
+            "source_sha256":ids["source_sha256"],"ffmpeg_sha256":ids["ffmpeg_sha256"],
+            "ffprobe_sha256":ids["ffprobe_sha256"],"candidate_sha256":output,"argv_sha256":hash(b"argv"),
+            "ffmpeg":"ffmpeg example","ffprobe":"ffprobe example","frames":1,"streams":2,
+            "decoded_pixel_format":"yuv420p10le", "encoder":"libx265", "input_pixel_format":"yuv420p10le",
+            "fallback":"none","host_os":std::env::consts::OS,"host_arch":std::env::consts::ARCH,
+            "release_qualified":false,
+            "measurements":measurements
+        });
+        let check = |r:&Value| verify(r.to_string().as_bytes(), &step, &ids, &output);
+        assert!(check(&receipt).is_ok());
+        for (pointer, value) in [
+            ("/schema",json!("renderflow.hevc-export/v1")), ("/streams",json!(1)),
+            ("/measurements/width",json!(1279)), ("/measurements/color_transfer",json!("smpte2084")),
+            ("/measurements/output_duration_us",json!(1001001)), ("/fallback",json!("software")),
+            ("/measurements/tracks/1/output_codec",json!("opus")),
+            ("/measurements/tracks/0/max_pts_delta_us",json!(1001)),
+            ("/measurements/tracks/0/packets",json!(2)), ("/release_qualified",json!(true)),
+        ] {
+            let mut changed = receipt.clone();
+            *changed.pointer_mut(pointer).unwrap() = value;
+            assert!(check(&changed).is_err(), "{pointer}");
+        }
     }
 
     #[test]

@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.64.0
+version: 0.65.0
 status: draft
 owners:
   - egohygiene
@@ -20,6 +20,15 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## Measured HEVC export evidence
+
+A pipeline step or Studio HEVC configuration may opt into Renderflow
+receipt v2 before preview. Flow includes that choice in the approval
+and requires a matching measured receipt during both submission and
+retained-file inspection. Only the producer owns FFmpeg calls and media
+validation. Flow verifies evidence and pinned identities. Version 1
+remains the default and cannot satisfy an explicit v2 request.
 
 ## Video preset planning
 

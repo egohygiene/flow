@@ -26,7 +26,11 @@ struct Step {
     input: String,
     output: String,
     preset: Preset,
+    #[serde(default = "initial_receipt")]
+    receipt_version: u8,
 }
+
+pub(crate) fn initial_receipt() -> u8 { 1 }
 
 #[derive(Deserialize, Serialize)]
 #[serde(tag = "id", deny_unknown_fields)]
@@ -146,7 +150,8 @@ pub fn catalog() -> Value {
         "request": {
             "schema_version": SCHEMA, "max_bytes": MAX_BYTES, "max_steps": MAX_STEPS,
             "paths": "absolute_posix_mp4",
-            "step_input": "source_or_earlier_output"
+            "step_input": "source_or_earlier_output",
+            "receipt_version": {"choices":[1,2], "default":1, "measurements":2}
         },
         "contract": contract(),
         "presets": [
@@ -219,11 +224,17 @@ pub fn plan(bytes: &[u8]) -> Result<Value, Error> {
             return Err(invalid("distinct absolute MP4 output required for each step"));
         }
         let settings = step.preset.settings()?;
-        resolved.push(json!({
+        if !matches!(step.receipt_version, 1 | 2) {
+            return Err(invalid("receipt_version must be 1 or 2"));
+        }
+        let mut item = json!({
             "index": outputs.len(), "depends_on": dependency,
             "input": step.input, "output": step.output,
             "preset": step.preset, "settings": settings
-        }));
+        });
+        // Omitting v1 preserves existing Studio and evidence bindings.
+        if step.receipt_version == 2 { item["receipt_version"] = json!(2); }
+        resolved.push(item);
         outputs.push(&step.output);
     }
     Ok(json!({
@@ -246,6 +257,22 @@ mod tests {
 
     fn resolve(value: &Value) -> Result<Value, Error> {
         plan(&serde_json::to_vec(value).unwrap())
+    }
+
+    #[test]
+    fn receipt_choice_is_explicit_and_scoped_per_step() {
+        let mut request = example();
+        let legacy = resolve(&request).unwrap();
+        request["steps"][0]["receipt_version"] = json!(1);
+        assert_eq!(resolve(&request).unwrap(), legacy);
+        request["steps"][0]["receipt_version"] = json!(2);
+        let planned = resolve(&request).unwrap();
+        assert_eq!(planned["steps"][0]["receipt_version"], 2);
+        assert_eq!(planned["steps"][1], legacy["steps"][1]);
+        for bad in [json!(0), json!(3), json!("2"), Value::Null] {
+            request["steps"][0]["receipt_version"] = bad;
+            assert!(resolve(&request).is_err());
+        }
     }
 
     #[test]
