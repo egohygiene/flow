@@ -246,3 +246,27 @@ fn studio_export_requires_an_explicit_selected_member() {
     assert!(parse(&["studio-hevc","--preset","/p","--selection","/w"]).is_err());
     assert!(parse(&["studio-hevc","--preset","/p","--selection","/w","--member","mac"]).is_ok());
 }
+
+#[test]
+fn inspection_is_an_explicit_directory_scope_without_write_authority() {
+    let mut p: Value = serde_json::from_slice(CONFIG).unwrap();
+    let mut w = example();
+    w["video"] = json!("/synthetic/media/song.mp4");
+    w["inspection"] = json!({"directory":"/synthetic/media","generation":1});
+    let preview = |p: &Value, w: &Value| cascade(&serde_json::to_vec(p).unwrap(), &serde_json::to_vec(w).unwrap());
+    assert!(preview(&p, &w).is_err());
+    p["optiflow_executable"] = json!("/synthetic/bin/optiflow");
+    let report = preview(&p, &w).unwrap();
+    assert_eq!(report["steps"][4]["owner"], "optiflow");
+    assert_eq!(report["steps"][4]["source_mutation_granted"], false);
+    assert_eq!(report["steps"][4]["scope"], "entire_explicit_directory");
+    assert!(!report.to_string().contains("/synthetic"));
+    for dir in ["/", "/synthetic", "/synthetic/music", "/synthetic/media/../private-work"] {
+        w["inspection"]["directory"] = json!(dir);
+        assert!(preview(&p, &w).is_err());
+    }
+    w["inspection"] = json!({"directory":"/synthetic/media","generation":0});
+    assert!(preview(&p, &w).is_err());
+    w["inspection"] = json!({"directory":"/synthetic/media","generation":2,"delete":true});
+    assert!(preview(&p, &w).is_err());
+}
