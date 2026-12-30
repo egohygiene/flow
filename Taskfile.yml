@@ -1,6 +1,29 @@
 version: '3'
 
 tasks:
+  hevc:contracts:
+    desc: Check the HEVC plan, readiness and receipt contracts without media tools
+    cmds:
+      - node --test tools/test_hevc_rehearsal.mjs
+
+  hevc:rehearse:
+    desc: Probe one explicit route and export two disposable Optiflow quick pack fixtures
+    silent: true
+    requires:
+      vars: [FLOW_BIN, RENDERFLOW_BIN, OPTIFLOW_BENCH, TOOLS_DIRECTORY, HEVC_PRESET]
+    env:
+      FLOW_CHECK_PROGRAM: '{{.FLOW_BIN}}'
+      FLOW_CHECK_PROVIDER: '{{.RENDERFLOW_BIN}}'
+      FLOW_CHECK_BENCH: '{{.OPTIFLOW_BENCH}}'
+      FLOW_CHECK_MEDIA_TOOLS: '{{.TOOLS_DIRECTORY}}'
+      FLOW_CHECK_ROUTE: '{{.HEVC_PRESET}}'
+    cmds:
+      - >-
+        node tools/rehearse_hevc.mjs --export-synthetic-only --measured
+        --preset "$FLOW_CHECK_ROUTE" --flow "$FLOW_CHECK_PROGRAM"
+        --renderflow "$FLOW_CHECK_PROVIDER" --optiflow-bench "$FLOW_CHECK_BENCH"
+        --tools-directory "$FLOW_CHECK_MEDIA_TOOLS"
+
   pilot:pause:
     desc: Explicit candidate pilot pause after a nonfinal role; exit9 is the retained partial result
     requires:
