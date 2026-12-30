@@ -132,6 +132,72 @@ tasks:
     cmds:
       - python3 -B "$REALM_LOCAL_CI_CHECKOUT/tools/realm_local_ci.py" run --repository . --act "$REALM_LOCAL_CI_ACT" --output "$REALM_LOCAL_CI_OUTPUT" --cloud-network
 
+  studio:example:
+    desc: Preview the synthetic studio example with local source and no providers
+    cmds:
+      - cargo run --locked --bin flow -- project-cascade --preset "$PWD/examples/publishing/studio.json" --selection "$PWD/examples/publishing/work.json" --format json
+
+  studio:check:
+    desc: Run studio library tests and synthetic command checks with local source and Node 18 or newer
+    cmds:
+      - node tools/test_studio_contract.mjs
+      - cargo test --locked --lib project::studio
+      - cargo build --locked --bin flow --target-dir "$PWD/target"
+      - node tools/rehearse_studio.mjs "$PWD/target/debug/flow"
+
+  studio:plan:
+    desc: Inspect the selected studio inputs and pending plans
+    requires:
+      vars: [PRESET, SELECTION]
+    env:
+      FLOW_STUDIO_PRESET: '{{.PRESET}}'
+      FLOW_STUDIO_SELECTION: '{{.SELECTION}}'
+    cmds:
+      - flow studio-plan --preset "$FLOW_STUDIO_PRESET" --selection "$FLOW_STUDIO_SELECTION" --format json
+
+  studio:prepare:
+    desc: Prepare only missing studio plans against a reviewed plan digest
+    requires:
+      vars: [PRESET, SELECTION, PLAN_SHA256]
+    env:
+      FLOW_STUDIO_PRESET: '{{.PRESET}}'
+      FLOW_STUDIO_SELECTION: '{{.SELECTION}}'
+      FLOW_STUDIO_PLAN_SHA256: '{{.PLAN_SHA256}}'
+    cmds:
+      - flow studio-prepare --preset "$FLOW_STUDIO_PRESET" --selection "$FLOW_STUDIO_SELECTION" --expect-plan-sha256 "$FLOW_STUDIO_PLAN_SHA256" --format json
+
+  studio:catalog:
+    desc: Inspect accepted studio members without invoking providers
+    requires:
+      vars: [PRESET, SELECTION]
+    env:
+      FLOW_STUDIO_PRESET: '{{.PRESET}}'
+      FLOW_STUDIO_SELECTION: '{{.SELECTION}}'
+    cmds:
+      - flow studio-catalog --preset "$FLOW_STUDIO_PRESET" --selection "$FLOW_STUDIO_SELECTION" --format json
+
+  studio:package:
+    desc: Copy a complete reviewed studio selection into a fresh private directory
+    requires:
+      vars: [PRESET, SELECTION, CATALOG_SHA256, OUTPUT]
+    env:
+      FLOW_STUDIO_PRESET: '{{.PRESET}}'
+      FLOW_STUDIO_SELECTION: '{{.SELECTION}}'
+      FLOW_STUDIO_CATALOG_SHA256: '{{.CATALOG_SHA256}}'
+      FLOW_STUDIO_OUTPUT: '{{.OUTPUT}}'
+    cmds:
+      - flow studio-package --preset "$FLOW_STUDIO_PRESET" --selection "$FLOW_STUDIO_SELECTION" --expect-catalog-sha256 "$FLOW_STUDIO_CATALOG_SHA256" --output-directory "$FLOW_STUDIO_OUTPUT" --format json
+
+  studio:verify:
+    desc: Verify a moved studio package against its retained manifest digest
+    requires:
+      vars: [PACKAGE, MANIFEST_SHA256]
+    env:
+      FLOW_STUDIO_PACKAGE: '{{.PACKAGE}}'
+      FLOW_STUDIO_MANIFEST_SHA256: '{{.MANIFEST_SHA256}}'
+    cmds:
+      - flow studio-verify --directory "$FLOW_STUDIO_PACKAGE" --manifest-sha256 "$FLOW_STUDIO_MANIFEST_SHA256" --format json
+
   project:cascade:
     desc: Inspect selected publishing work and artifact prerequisites without running providers
     requires:

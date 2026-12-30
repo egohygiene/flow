@@ -33,6 +33,18 @@ The [studio example](studio.md) projects video, manual lyrics, audio and
 named variants from one pair of documents. It needs no installed provider
 for the dependency preview.
 
+The studio route now has a source implementation through private copy and
+readback. Start with `task studio:example`, then run `task studio:check`.
+With an actual retained installation, use `studio-plan` and pin its result
+for `studio-prepare`. Review and run each selected plan separately. Repeat
+after the master completes. Inspect `studio-catalog`, package against its
+digest with `studio-package` and keep the resulting digest for `studio-verify`.
+
+This route selects new work using existing native settings. It does not
+import an arbitrary prior pilot workspace. The catalog includes the accepted
+media, independent audio and timed text. Artwork, copy, final quality checks,
+additional provider branches and destination review remain separate.
+
 ## Inspect the two source paths today
 
 From a Flow build containing [#196](https://github.com/egohygiene/flow/pull/196),
@@ -99,9 +111,9 @@ compatible dependency is reviewed. A share never quietly consumes another share.
 | --- | --- | --- |
 | 1 | **Prove local tools.** Exercise [Optiflow checks](https://github.com/egohygiene/optiflow/pull/293), [Aniflow checks](https://github.com/egohygiene/aniflow/pull/369) and [HEVC](hevc-presets.md) independently. | Keep exact binaries, host, commands, measured times, file counts, sizes, test logs and refusals. Distinguish synthetic contracts from real encoder, GPU and display tests. |
 | 2 | **Finish #192.** Exercise [the one-step export](https://github.com/egohygiene/flow/pull/195) and [temporary rehearsal](https://github.com/egohygiene/flow/pull/197). Extend to explicit chains only after validating each parent receipt. | Both AAC and silent clips decode. A wrong pin, odd size, incompatible stream, unsupported encoder, collision or interruption never overwrites a source. Record software and real VideoToolbox separately. |
-| 3 | **Connect the two project families.** Introduce a small selection that materializes the existing owner requests. Resolve a current source plan before requesting finishing. Produce a common, private catalog entry for every accepted member. | A finished video works without models. A selected upscale follows [managed preparation](managed-source-preparation.md) and [preflight](upscale-preflight.md). The catalog carries producer, role, parent hashes, byte count, output digest, native receipt and required status. No invented downstream pins. |
+| 3 | **Prove the studio route.** Run the [two-document guide](studio.md) against a real installation. Exercise import and recipe inputs separately. Compare the retained source and all accepted children with the catalog. | A finished video works without models. A selected upscale follows [managed preparation](managed-source-preparation.md) and [preflight](upscale-preflight.md). The catalog carries producer, role, parent hashes, byte count, output digest, native receipt and required status. No invented downstream pins. |
 | 4 | **Prove selective processing.** Bind captioned, branded, share and optional HEVC siblings. Preserve optional [read-only inspection](optiflow-v0.1.1-read-only.md), artwork and reviewed text. | Requested outputs agree with observed members. A missing required member blocks delivery. A failed optional one is visible with a retry action. Rerun and interrupt at every stage. |
-| 5 | **Prove the handoff.** Feed the common catalog into [delivery](../delivery-package.md), [audio checks](../audio-readiness.md) and [publishing readiness](../publishing-readiness.md). | Verify the copied bytes again after moving the folder. Check dimensions, stream inventory, duration, captions, final loudness, true peak, clipping and destination-specific tolerances. Measure the final share after all edits. It must be strictly below 105,000,000 bytes or the smaller chosen ceiling. |
+| 5 | **Prove the handoff.** Verify the private studio folder, then connect its selected candidates to [delivery](../delivery-package.md), [audio checks](../audio-readiness.md) and [publishing readiness](../publishing-readiness.md). | Verify the copied bytes again after moving the folder. Check dimensions, stream inventory, duration, captions, final loudness, true peak, clipping and destination-specific tolerances. Measure the final share after all edits. It must be strictly below 105,000,000 bytes or the smaller chosen ceiling. |
 | 6 | **Rehearse with the creator.** Use an authorized short sample on a real Mac, then one complete work. Inspect proposed registration, disk budget, models and font permissions before acquisition. | Compare original and processed samples, sync, visual quality, words, credit, artwork and final metadata. Record actual review decisions. Verify stop, resume, no-clobber and final manual handoff. |
 | 7 | **Close suite acceptance.** Reconcile the [retained requirements](../work/88/source-reconciliation-20261215/README.md), audit the repositories, repair findings and rerun the affected checks. | Account for deferred observability, shared contracts, restoration, real storage and cross-volume recovery, and each remaining owner decision. The publishing pilot alone cannot close [#88](https://github.com/egohygiene/flow/issues/88). |
 | 8 | **Release and install.** Use [requested coverage](release-coverage.md), [cohorts](release-cohorts.md) and the [Homebrew handoff](homebrew-upscale.md). | Verify native archives, checksums, provenance, tags and release assets per supported host. Exercise clean install, upgrade, rollback and uninstall. Test the released tools together on a clean Mac. Record untested or unavailable rows explicitly. |
@@ -149,6 +161,7 @@ Use the linked guides for tool versions, environments and disposable directories
 (cd ../renderflow && cargo test --locked -p renderflow --lib hevc)
 cargo test --locked --lib command::ffmpeg_
 cargo test --locked --lib project::cascade
+task studio:check
 node --test tools/test_hevc_rehearsal.mjs
 ~~~
 
