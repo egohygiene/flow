@@ -1232,6 +1232,15 @@ independent. Never modify or delete an earlier generation. Execution still
 uses explicit native approvals. Packaging and distribution require separate
 decisions. This route accepts no caller-defined executable actions.
 
+A selected studio catalog binds the live plan to the verified native members.
+Packaging requires a separate reviewed catalog digest, every branch accepted,
+aggregate limits and a fresh destination outside generated state. The package
+is a private review copy. Keep archival masters separate from candidates.
+Verification checks a retained manifest digest, file bytes and exact membership
+without installation or original host paths. Neither operation supplies
+platform compliance, a technical or creative review, or an upload decision.
+Existing pilot delivery, release and publisher contracts remain separate.
+
 ## Publishing dependency preview
 
 Before creating a workspace, Flow can project a closed publishing preset and

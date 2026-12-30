@@ -117,3 +117,47 @@ the input documents, plans, membership or receipts change. Check
 `within_package_limits` for the aggregate file and byte budgets. Neither a
 complete inventory nor a matching digest certifies current quality or grants
 publication rights.
+
+## Collect a private review copy
+
+Review every catalog member and the requested destinations. Use a complete
+catalog within the configured count and byte limits (up to 512 members).
+Set `catalog_sha` to that catalog's digest and `folder` to a **fresh absolute
+path** under an existing canonical private directory outside the workspace.
+
+```sh
+flow studio-package --preset "$preset" --selection "$work" \
+  --expect-catalog-sha256 "$catalog_sha" --output-directory "$folder" --format json
+```
+
+Flow copies each accepted member, checks the live catalog again, writes
+`manifest.json` last and reads the package back. Save the returned
+`manifest_sha256` separately. A collision fails without replacement. If the
+command fails, preserve any partial directory and use a fresh location after
+investigation. A directory by itself is never proof of success.
+
+| Folder | What belongs there |
+| --- | --- |
+| `archive/` | Clean master for preservation |
+| `candidates/` | Recognized video copies, audio and lyric formats for human review |
+| `support/` | Other accepted outputs. Unknown extensions become `.bin` |
+
+Folders appear only when needed. The numbered files map back to native IDs,
+roles and digests in the manifest. Each finishing member also identifies the
+archived master by digest. Metadata, titles, lyrics and media can be private.
+Keep the entire folder private. Review each candidate before sharing.
+
+After moving the folder, set `folder` to its new absolute path and use the
+saved digest. No installation, source tree or provider is required beyond the
+Flow executable for this readback.
+
+```sh
+flow studio-verify --directory "$folder" --manifest-sha256 "$manifest_sha" --format json
+```
+
+Readback requires exact membership, including directories. Extra files such
+as `.DS_Store`, links, missing members and changed bytes fail verification.
+This checks integrity against your saved digest. It does not authenticate
+the sender, certify loudness, repeat a visual review or grant upload rights.
+Use the [pilot delivery commands](../delivery-package.md) for existing pilot
+packages. The two manifest formats have independent verification commands.

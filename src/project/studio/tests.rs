@@ -111,6 +111,10 @@ fn plan_is_read_only_and_prepare_requires_a_preview_pin() {
     assert!(parse_with("studio-catalog", &[]).is_ok());
     assert!(parse_with("studio-catalog", &["--output-directory","/out"]).is_err());
     assert!(parse_with("studio-plan", &["--output","/x"]).is_err());
+    assert!(parse_with("studio-package", &[]).is_err());
+    assert!(parse_with("studio-package", &["--expect-catalog-sha256",&"a".repeat(64),
+        "--output-directory","/out"]).is_ok());
+    assert!(parse_with("studio-verify", &[]).is_err());
     assert!(parse_with("studio-prepare", &[]).is_err());
     assert!(parse_with("studio-prepare", &["--expect-plan-sha256",&"a".repeat(64)]).is_ok());
     let selected = Selection::read(CONFIG, WORK).unwrap();
