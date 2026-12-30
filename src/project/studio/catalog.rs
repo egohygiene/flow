@@ -93,7 +93,7 @@ pub(super) fn inventory(selected: &Selection, token: &dyn CancellationSignal) ->
         }
     }
     let limits = &selected.studio.limits;
-    let within_limits = members.len() <= limits.max_artifacts && total <= limits.max_total_output_bytes
+    let within_limits = members.len() <= limits.max_artifacts.min(512) && total <= limits.max_total_output_bytes
         && members.iter().all(|m| m.artifact.file.byte_count <= limits.max_output_bytes);
     let mut report = json!({
         "schema_version":"flow.studio-catalog/v1", "plan_sha256":snapshot.report["plan_sha256"],

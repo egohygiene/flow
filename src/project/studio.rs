@@ -6,6 +6,8 @@ mod jobs;
 mod finish;
 mod plan;
 mod catalog;
+mod package;
+pub(crate) use package::{package, verify};
 pub(crate) use catalog::catalog;
 pub(crate) use plan::inspect;
 

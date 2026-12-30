@@ -5,6 +5,19 @@ pub(super) fn execute(
     args: &Arguments,
     token: &dyn CancellationSignal,
 ) -> Result<Option<Envelope>, Error> {
+    if matches!(args.command.as_str(), "studio-package" | "studio-verify") {
+        let packaging = args.command == "studio-package";
+        let option = if packaging { "--expect-catalog-sha256" } else { "--manifest-sha256" };
+        let expected = args.options.get(option).and_then(|s| s.to_str())
+            .filter(|s| pin(s)).ok_or_else(|| error(Code::Usage, "exact studio digest required"))?;
+        let value = if packaging {
+            project::studio::package(&path(args, "--preset")?, &path(args, "--selection")?,
+                expected, &path(args, "--output-directory")?, token)?
+        } else {
+            project::studio::verify(&path(args, "--directory")?, expected, token)?
+        };
+        return success(&args.command, value, Outcome::Complete).map(Some);
+    }
     if args.command == "studio-catalog" {
         let value = project::studio::catalog(
             &path(args, "--preset")?, &path(args, "--selection")?, token,

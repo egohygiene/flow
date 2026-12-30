@@ -1172,7 +1172,7 @@ pub fn prepare(request: &Request, token: &dyn CancellationSignal) -> Result<Stat
         e
     })
 }
-fn membership(root: &Path) -> Result<BTreeSet<String>, Error> {
+pub(crate) fn membership(root: &Path) -> Result<BTreeSet<String>, Error> {
     fn visit(
         root: &Path,
         at: &Path,
