@@ -89,15 +89,57 @@ export function resolvePlan(envelope, query) {
 }
 
 export function candidate(report, preset, source) {
+  requireCheck(report?.schema === "renderflow.hevc-candidate-check/v1" &&
+    report.published === false, "Expected a discarded candidate");
+  return validateMedia(report, preset, source);
+}
+
+function validateMedia(report, preset, source) {
   const format = preset.pixel_format === "nv12" ? "yuv420p" : "yuv420p10le";
   const version = v => typeof v === "string" && v.length <= 512 && v.trim() && !/[\u0000-\u001f]/.test(v);
-  requireCheck(report?.schema === "renderflow.hevc-candidate-check/v1" &&
-    report.published === false && exactPreset(report.preset, preset) &&
+  requireCheck(exactPreset(report.preset, preset) &&
     report.source_sha256 === source.source_sha256 && report.frames === source.frames &&
     report.streams === source.streams && report.decoded_pixel_format === format &&
     digest(report.candidate_sha256) && report.candidate_sha256 !== source.source_sha256 &&
     digest(report.argv_sha256) && version(report.ffmpeg) && version(report.ffprobe),
-    "Disposable candidate evidence differs");
+    "Candidate evidence differs");
   return {...source, candidate_sha256:report.candidate_sha256, argv_sha256:report.argv_sha256,
-    decoded_pixel_format:format, ffmpeg:report.ffmpeg, ffprobe:report.ffprobe, published:false};
+    decoded_pixel_format:format, ffmpeg:report.ffmpeg, ffprobe:report.ffprobe, published:report.published};
+}
+
+function checkedEnvelope(envelope, schema) {
+  requireCheck(envelope?.schema_version === "flow.command-result/v1" &&
+    envelope.command === "ffmpeg-export" && envelope.outcome === "complete" &&
+    envelope.exit_code === 0 && Array.isArray(envelope.diagnostics) && !envelope.diagnostics.length &&
+    envelope.result?.schema_version === schema && digest(envelope.result.approval_sha256),
+    "Unexpected export envelope");
+  return envelope.result;
+}
+
+export function checkPreview(envelope, step, expected) {
+  const result = checkedEnvelope(envelope, "flow.hevc-preview/v1"), job = result.job;
+  requireCheck(result.executed === false && job?.schema_version === "flow.hevc-job/v1" &&
+    job.destination === "new_file_only" && job.execution === "trusted_unconfined_local_candidate" &&
+    JSON.stringify(job.step) === JSON.stringify(step) &&
+    job.provider === expected.provider && job.tools_directory === expected.directory &&
+    digest(expected.request) && job.request_sha256 === expected.request &&
+    ["source_sha256","provider_sha256","ffmpeg_sha256","ffprobe_sha256"].every(k =>
+      digest(expected[k]) && job.identities?.[k] === expected[k]), "Export preview differs from fixture");
+  return result;
+}
+
+export function checkExport(envelope, preview, observed, retainedHash) {
+  const result = checkedEnvelope(envelope, "flow.hevc-result/v1");
+  const {step, identities} = preview.job, receipt = result.receipt;
+  requireCheck(result.executed === true && result.approval_sha256 === preview.approval_sha256 &&
+    JSON.stringify(result.job) === JSON.stringify(preview.job) &&
+    receipt?.schema === "renderflow.hevc-export/v1" && receipt.published === true &&
+    receipt.source === step.input && receipt.output === step.output &&
+    receipt.ffmpeg_sha256 === identities.ffmpeg_sha256 && receipt.ffprobe_sha256 === identities.ffprobe_sha256 &&
+    receipt.candidate_sha256 === retainedHash && result.output_sha256 === retainedHash &&
+    JSON.stringify(receipt.checks) === JSON.stringify(
+      ["container","faststart","hevc_hvc1","packet_timing","copied_streams","decode"]),
+    "Export receipt differs from the reviewed job or retained file");
+  return {...validateMedia(receipt, step.preset, observed), ffmpeg_sha256:receipt.ffmpeg_sha256,
+    ffprobe_sha256:receipt.ffprobe_sha256, approval_sha256:result.approval_sha256};
 }
