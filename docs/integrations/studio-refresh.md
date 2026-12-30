@@ -36,6 +36,49 @@ source names an exact target. The preview rejects cycles, missing parents,
 duplicate selectors and cross-profile requests. Evaluation order includes
 inactive targets so their availability remains explainable.
 
+## Save a selection for the suite
+
+An optional top-level `selection_defaults` in the reviewed refresh packet
+selects a profile and optionally a finite list of target IDs. For example,
+add this member to a private copy of the synthetic packet and review its
+new digest. Leave the extension lock and processor configuration intact.
+
+```json
+{
+  "selection_defaults": {
+    "profile": "storage",
+    "targets": ["listening", "stream"]
+  }
+}
+```
+
+The same Studio selector includes the shared archive prerequisite.
+Without a saved selection the default remains the small `default` profile.
+Each command-line field overrides its saved counterpart. If changing the
+profile makes a saved subset incompatible, pass a compatible `--targets`
+as well. Empty lists, repeated IDs, comma-containing IDs, unknown profiles
+and hidden invalid defaults are rejected. Read `result.selection_origin`
+for the source of each field. The packet hash and effective settings are
+included in the preview. A saved subset alone cannot count as an explicit
+current selection when a newly reachable processor appears.
+
+Use a Flow binary containing this change on PATH and the root task with
+your reviewed absolute paths. Use `--silent` for a single JSON envelope.
+
+```sh
+task --silent suite:preview STUDIO_PRESET="$BASE/studio.json" \
+  STUDIO_WORK="$BASE/work.json" STUDIO_REFRESH="$PACKET" \
+  STUDIO_REFRESH_SHA256="$PIN"
+```
+
+This is one entry point for the existing three typed documents. The
+preset owns installation and limits, work owns private inputs, and the
+packet owns the reviewed catalog and finite choices. Keep the operating
+environment, credentials and personal filenames out of shared examples.
+This task does not install or build tools. Use the ordinary standalone
+commands for provider diagnostics and run a separate native review before
+processing actual files.
+
 ## Read each row
 
 The example connects timing evidence, a lossless archive, a listening copy,

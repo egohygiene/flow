@@ -3,6 +3,60 @@ use super::*;
 
 const NAMED: [&str; 4] = ["default", "quality", "storage", "compatibility"];
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Saved {
+    profile: String,
+    targets: Option<Vec<String>>,
+}
+
+pub(super) struct Choice {
+    pub(super) profile: String,
+    pub(super) targets: Option<String>,
+    pub(super) origin: Value,
+    pub(super) order: Vec<String>,
+}
+
+pub(super) fn select(
+    packet: &Packet, rows: &mut [Value], profile_arg: Option<&str>, targets_arg: Option<&str>,
+) -> Result<Choice, Error> {
+    let saved = packet.selection_defaults.as_ref();
+    let preset = saved.map_or("default", |s| s.profile.as_str());
+    let subset = saved.and_then(|s| s.targets.as_deref());
+    if subset.is_some_and(|ids| ids.is_empty() || ids.len() > MAX_TARGETS
+        || ids.iter().any(|id| !identifier(id))) {
+        return Err(invalid("saved targets must be a nonempty list of bounded target IDs"));
+    }
+    let configured = subset.map(|ids| ids.join(","));
+    // A CLI override must not hide an invalid saved choice. The same selector
+    // validates both sets and annotates all rows again if flags changed them.
+    let original = choose(packet, rows, preset, configured.as_deref())?;
+    let profile = profile_arg.unwrap_or(preset);
+    let targets = targets_arg.or(configured.as_deref());
+    let order = if profile_arg.is_some() || targets_arg.is_some() {
+        choose(packet, rows, profile, targets).map_err(|cause| {
+            if targets_arg.is_none() && configured.is_some()
+                && (profile == "full" || NAMED.contains(&profile)) {
+                error(Code::Usage, "saved targets are outside this profile, select compatible --targets")
+            } else {
+                cause
+            }
+        })?
+    } else { original };
+    let origin = |flag: bool, configured: bool| {
+        if flag { "cli" } else if configured { "packet" } else { "default" }
+    };
+    Ok(Choice {
+        profile: profile.to_owned(),
+        targets: targets.map(str::to_owned),
+        origin: json!({
+            "profile":origin(profile_arg.is_some(), saved.is_some()),
+            "targets":origin(targets_arg.is_some(), configured.is_some()),
+        }),
+        order,
+    })
+}
+
 pub(super) fn defaults() -> Vec<String> {
     vec!["default".into()]
 }
@@ -73,6 +127,35 @@ mod tests {
     fn sample() -> Packet {
         let raw = include_bytes!("../../../../examples/publishing/refresh.json");
         parse(raw, &command::hash(raw)).unwrap()
+    }
+
+    #[test]
+    fn reviewed_subset_survives_profile_changes_and_flags_are_local() {
+        let mut p = sample();
+        let mut rows = vec![json!({}); p.targets.len()];
+        let small = select(&p, &mut rows, None, None).unwrap();
+        assert_eq!(small.profile, "default");
+        assert_eq!(small.origin["targets"], "default");
+        p.selection_defaults = Some(Saved {
+            profile: "storage".into(), targets: Some(vec!["listening".into()]),
+        });
+        let planned = select(&p, &mut rows, None, None).unwrap();
+        assert_eq!(planned.profile, "storage");
+        assert_eq!(planned.targets.as_deref(), Some("listening"));
+        assert_eq!(planned.origin["profile"], "packet");
+        assert_eq!(rows[availability::index(&p, "archive").unwrap()]["selection"], "dependency");
+        let narrow = select(&p, &mut rows, Some("full"), None).unwrap();
+        assert_eq!(narrow.targets, planned.targets);
+        assert_eq!(narrow.origin["targets"], "packet");
+        assert!(select(&p, &mut rows, Some("quality"), None).is_err());
+        let flags = select(&p, &mut rows, Some("quality"), Some("review")).unwrap();
+        assert_eq!(flags.origin, json!({"profile":"cli","targets":"cli"}));
+        assert_eq!(rows[availability::index(&p,"listening").unwrap()]["included"], false);
+        for ids in [vec![], vec!["listening,stream"], vec!["stream","stream"], vec!["lyrics"]] {
+            p.selection_defaults.as_mut().unwrap().targets =
+                Some(ids.into_iter().map(str::to_owned).collect());
+            assert!(select(&p, &mut rows, Some("full"), Some("timing")).is_err());
+        }
     }
 
     #[test]

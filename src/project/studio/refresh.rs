@@ -24,6 +24,7 @@ struct Packet {
     manifests: Vec<ExtensionManifest>,
     observations: Vec<ExtensionObservation>,
     targets: Vec<Target>,
+    selection_defaults: Option<profiles::Saved>,
     #[serde(default)]
     original_bytes: std::collections::BTreeMap<String, u64>,
     max_working_bytes: Option<u64>,
@@ -111,7 +112,7 @@ fn resolve(packet: &Packet, token: &dyn CancellationSignal) -> Result<Vec<Value>
 }
 
 pub(crate) fn preview(preset: &Path, work: &Path, path: &Path, expected: &str,
-                      profile: &str, targets_arg: Option<&str>,
+                      profile_arg: Option<&str>, targets_arg: Option<&str>,
                       previous: Option<(PathBuf, &str)>,
                       token: &dyn CancellationSignal) -> Result<Value, Error> {
     cancelled(token)?;
@@ -125,7 +126,9 @@ pub(crate) fn preview(preset: &Path, work: &Path, path: &Path, expected: &str,
     let baseline = previous.as_ref().map(|(file, pin)|
         history::read(file, pin, &selected)).transpose()?;
     let mut targets = resolve(&packet, token)?;
-    let order = profiles::choose(&packet, &mut targets, profile, targets_arg)?;
+    let choice = profiles::select(&packet, &mut targets, profile_arg, targets_arg)?;
+    let profile = choice.profile.as_str();
+    let order = choice.order;
     availability::annotate(&packet, &selected.work, &order, &mut targets)?;
     let routes = routes::verify(&packet, &mut targets)?;
     let inputs = fingerprints::observe(&mut packet, &selected, token)?;
@@ -146,7 +149,8 @@ pub(crate) fn preview(preset: &Path, work: &Path, path: &Path, expected: &str,
     let mut result = json!({
         "schema_version":"flow.studio-refresh/v1", "selection":selected.summary()?,
         "native_plan":native, "refresh_sha256":expected, "lock_id":packet.lock.lock_id,
-        "profile":profile, "requested":targets_arg, "evaluation_order":order,
+        "profile":profile, "requested":choice.targets, "selection_origin":choice.origin,
+        "evaluation_order":order,
         "work_id":selected.work.metadata.work_id, "changes":changes,
         "observed_inputs":inputs, "verified_candidates":retained,
         "automatic_retries":0, "overwrite_authorized":false,
