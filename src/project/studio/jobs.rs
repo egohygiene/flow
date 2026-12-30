@@ -9,6 +9,7 @@ pub(super) struct Job {
 }
 
 pub(super) enum Input {
+    Finish(Box<journey::Project>),
     Initial {
         request: Box<native::Request>,
         configuration: Vec<u8>,

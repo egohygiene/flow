@@ -115,3 +115,53 @@ fn plan_is_read_only_and_prepare_requires_a_preview_pin() {
     assert!(matches!(jobs::Binding::new(&selected, &crate::NeverCancelled),
                      Err(Error { code: Code::Unavailable, .. })));
 }
+
+#[test]
+fn only_declared_media_dependencies_change_the_finishing_policy() {
+    let selected = Selection::read(CONFIG, WORK).unwrap();
+    let logo = selected.finish("logo").unwrap();
+    let parent = native::SourceMaster {
+        native_run: NativePath::from_path(Path::new("/native/source")),
+        master: synthetic_pin("/original/master.mkv", 'a'),
+        master_artifact_id: "master".into(), original_source_id: "source".into(),
+        completion_id: "accepted".into(),
+    };
+    let art = synthetic_pin("/art/logo.png",'b');
+    let words = synthetic_pin("/work/manual.srt",'c');
+    let policy = |parent, asset, manual, language| {
+        finish::finish_policy(logo, parent, &"d".repeat(64), &[asset], manual, language)
+    };
+    let initial = policy(&parent, art.clone(), None, "en");
+    assert_eq!(initial, policy(&parent, art.clone(), None, "de"));
+    assert_ne!(initial, policy(&parent, synthetic_pin("/art/logo.png",'e'), None, "en"));
+    let mut next = parent.clone();
+    next.master.sha256 = "f".repeat(64);
+    assert_ne!(initial, policy(&next, art.clone(), None, "en"));
+    let mut revised = words.clone();
+    revised.sha256 = "a".repeat(64);
+    assert_ne!(policy(&parent, art.clone(), Some(&words), "en"),
+               policy(&parent, art.clone(), Some(&revised), "en"));
+    assert_ne!(policy(&parent, art.clone(), Some(&words), "de"),
+               policy(&parent, art, Some(&words), "en"));
+}
+
+#[test]
+fn caption_and_share_require_their_own_explicit_evidence() {
+    let mut p: Value = serde_json::from_slice(CONFIG).unwrap();
+    let row = &mut p["finishes"][0];
+    row["variants"][0]["role"] = json!("watermarked_captioned_share");
+    row["captions"] = json!({"lyrics_delivery_directory":"/synthetic/review"});
+    row["caption_review"] = json!({"synthetic":true});
+    row["share"] = json!({"synthetic":true});
+    row["share_selection"] = json!({"exclusive_maximum_bytes":105000000});
+    let raw = serde_json::to_vec(&p).unwrap();
+    let plan = cascade(&raw, WORK).unwrap();
+    let child = &plan["steps"][3];
+    assert_eq!(child["exclusive_maximum_bytes"], 105_000_000);
+    assert_eq!(child["depends_on"], json!(["clean_master"]));
+    let mut work = example();
+    work["manual_srt"] = Value::Null;
+    assert!(cascade(&raw, &serde_json::to_vec(&work).unwrap()).is_err());
+    p["finishes"][0]["share_selection"]["exclusive_maximum_bytes"] = json!(105_000_001);
+    assert!(cascade(&serde_json::to_vec(&p).unwrap(), WORK).is_err());
+}
