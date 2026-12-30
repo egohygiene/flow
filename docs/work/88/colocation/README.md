@@ -158,3 +158,27 @@ offline metadata check does not run a build or establish compatibility.
 A nested checkout can inherit Flow's 1.85.0 override instead of meeting
 Renderflow's 1.94 minimum. Repeat independent builds with explicit
 toolchains in a later disposable checkout before adopting the layout.
+
+## Operator entry points
+
+Run at the Flow root. Supply a local parent containing the four clones.
+The Cargo variant is for trusted clones with preinstalled toolchains.
+
+```sh
+task suite:layout:test
+task suite:layout:check SUITE_PARENT="$SUITE_PARENT"
+task suite:layout:cargo SUITE_PARENT="$SUITE_PARENT"
+```
+
+[Studio selection defaults](../../../integrations/studio-refresh.md#save-a-selection-for-the-suite)
+use the existing packet and preset/work contracts through `task suite:preview`.
+[Draft ADR-0022](../../../architecture/governance/proposals/ADR-0022-source-colocation.md)
+explains which decisions remain open. Keep the four upstreams authoritative
+until authorized cutover. A successful projection only permits review.
+
+The Git rehearsal adapter was exercised in V8 using GitHub entry lists and
+simulated Git, Cargo and filesystem calls. The harness independently
+reassembled the top-level listings, removed one path, then changed a mode
+and object. It observed success for unchanged paths and rejection plus
+temporary cleanup for both mutations. This is simulated behavior. Native
+Git, Cargo, Node CLI and Task invocations still need a local run.

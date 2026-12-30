@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.63.0
+version: 0.64.0
 status: draft
 owners:
   - egohygiene
@@ -1333,6 +1333,14 @@ The operator pins the exact refresh document. The existing extension catalog
 compares its declarations, lock and observations. Plans expose candidate
 reasons, versioned identities and effects. The live Studio snapshot remains
 the authority for installed work. A refresh reads local evidence only.
+
+A pinned refresh packet may save a finite profile and optional output
+subset. Explicit flags take precedence per field. The existing selector
+validates both the saved and effective choices, records their origins and
+never drops an inherited subset on a profile mismatch. Only an explicit
+target flag counts as a current selection of a newly reachable output.
+Provider configuration, private work settings and execution approvals
+keep their existing owners.
 
 Renderflow owns route quality, cost, source choice and shared derivatives.
 Flow consumes reviewed structured results and projects dependency changes,

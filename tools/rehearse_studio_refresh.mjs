@@ -73,7 +73,8 @@ try {
     doc(packet, value)
     const args = ['studio', '--preset', sample('studio'), '--work', selected,
       '--refresh', packet, '--expect-refresh-sha256', options.pin ?? sha(packet),
-      '--format', 'json', '--profile', options.profile ?? 'full']
+      '--format', 'json']
+    if (options.profile !== null) args.push('--profile', options.profile ?? 'full')
     if (options.prior) args.push('--previous-refresh', previous,
       '--expect-previous-sha256', options.priorPin ?? sha(previous))
     if (options.targets) args.push('--targets', options.targets)
@@ -116,6 +117,20 @@ try {
     assert.equal(row(p, 'lyrics').branch_change, 'unverified_input')
     assert.equal(row(p, 'timing').class, 'observation')
   }
+  const defaults = {...base, selection_defaults:{profile:'storage', targets:['listening','stream']}}
+  const saved = preview('configured pair', defaults, {profile:null}).p
+  assert.equal(saved.profile, 'storage')
+  assert.equal(saved.requested, 'listening,stream')
+  assert.equal(saved.resources.peak_bytes, fixture.peak)
+  assert.deepEqual(saved.selection_origin, {profile:'packet', targets:'packet'})
+  assert.equal(row(saved, 'archive').selection, 'dependency')
+  assert.equal(row(saved, 'listening').explicitly_selected, false)
+  const override = preview('target override', defaults, {profile:null, targets:'stream'}).p
+  assert.deepEqual(override.selection_origin, {profile:'packet', targets:'cli'})
+  assert.equal(row(override, 'listening').included, false)
+  preview('retain incompatible subset', defaults, {profile:'quality', refusal:'usage'})
+  const malformed = {...base, selection_defaults:{profile:'storage', targets:['stream,listening']}}
+  preview('no target injection', malformed, {targets:'timing', refusal:'invalid_input'})
   const pair = {profile:'storage', targets:'listening,stream'}
   const sizes = preview('shared audio', base, pair).p.resources
   assert.deepEqual([sizes.original_bytes, sizes.retained_bytes, sizes.peak_bytes, sizes.reachable_steps],
@@ -162,6 +177,10 @@ try {
   const blocked = row(preview('no publishing', external, compared).p, 'compact')
   assert.equal(blocked.available, false)
   assert.equal(blocked.class, 'external_action')
+  const preference = {...next, selection_defaults:{profile:'storage', targets:['compact']}}
+  const suggested = preview('saved target needs current selection', preference, {...compared, profile:null}).p
+  assert.equal(row(suggested, 'compact').recovery, 'select_before_use')
+  assert.equal(row(suggested, 'compact').explicitly_selected, false)
   save(expanded)
   function affected(name, v, expected, opts = {}) {
     const {p} = preview(name, v, {...compared, ...opts})

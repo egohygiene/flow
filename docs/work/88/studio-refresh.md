@@ -67,10 +67,13 @@ or physical disconnect behavior.
 4. Keep final audit, repairs, retesting, platform qualification, tag, checksums,
    publication consent, clean install and rollback evidence under #88.
 
-## Repository decision
+## Repository baseline at the time of this exercise
 
-Retain independent repositories and versioned JSON boundaries for this
-exercise. Revisit the structure only after successful paired proof.
+The original rehearsal uses independent repositories and versioned JSON
+boundaries. [The newer source placement proposal](colocation/README.md)
+can be rehearsed in parallel. Its adoption still requires paired proof.
+The Git blob IDs above identify the original driver before the additional
+saved-selection cases.
 The following observations describe source manifests and lockfiles at the
 two base revisions. No installation or timing measurements were available.
 

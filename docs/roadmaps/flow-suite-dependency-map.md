@@ -10,6 +10,12 @@ Read the [handoff](../work/11/HANDOFF.md) and
 [Studio refresh evidence](../work/88/studio-refresh.md) before scheduling
 verification. The [root roadmap](../../ROADMAP.md) retains strategic scope.
 
+A separate [source preservation and rehearsal track](../work/88/colocation/README.md)
+addresses the [new hosting direction](https://github.com/egohygiene/flow/issues/88#issuecomment-8233848828).
+[Draft ADR-0022](../architecture/governance/proposals/ADR-0022-source-colocation.md)
+leaves existing repositories in force pending review, restore evidence
+and independent tool qualification.
+
 ```mermaid
 flowchart TD
   old["#11 closed · preserved scope"] --> suite["#88 Flow suite acceptance"]

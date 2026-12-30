@@ -137,6 +137,44 @@ tasks:
     cmds:
       - cargo run --locked --bin flow -- project-cascade --preset "$PWD/examples/publishing/studio.json" --selection "$PWD/examples/publishing/work.json" --format json
 
+  suite:layout:test:
+    desc: Test source projection and package boundaries using in-memory fixtures
+    cmds:
+      - node tools/colocation/test_boundaries.mjs
+      - node tools/colocation/test_projection.mjs
+
+  suite:layout:check:
+    desc: Rehearse pinned Git trees using local sibling clones
+    requires:
+      vars: [SUITE_PARENT]
+    env:
+      SOURCE_PARENT: '{{.SUITE_PARENT}}'
+    cmds:
+      - task: suite:layout:test
+      - node tools/colocation/rehearse.mjs --source-parent "$SOURCE_PARENT"
+
+  suite:layout:cargo:
+    desc: Rehearse the layout and check frozen Cargo metadata on trusted local clones
+    requires:
+      vars: [SUITE_PARENT]
+    env:
+      SOURCE_PARENT: '{{.SUITE_PARENT}}'
+    cmds:
+      - task: suite:layout:test
+      - node tools/colocation/rehearse.mjs --source-parent "$SOURCE_PARENT" --cargo
+
+  suite:preview:
+    desc: Preview a reviewed Studio configuration using the installed Flow CLI
+    requires:
+      vars: [STUDIO_PRESET, STUDIO_WORK, STUDIO_REFRESH, STUDIO_REFRESH_SHA256]
+    env:
+      SUITE_PRESET: '{{.STUDIO_PRESET}}'
+      SUITE_WORK: '{{.STUDIO_WORK}}'
+      SUITE_REFRESH: '{{.STUDIO_REFRESH}}'
+      SUITE_REFRESH_PIN: '{{.STUDIO_REFRESH_SHA256}}'
+    cmds:
+      - flow studio --preset "$SUITE_PRESET" --work "$SUITE_WORK" --refresh "$SUITE_REFRESH" --expect-refresh-sha256 "$SUITE_REFRESH_PIN" --format json
+
   studio:refresh:fixture:
     desc: Check the synthetic refresh fixture only with Node 18 or newer
     cmds:

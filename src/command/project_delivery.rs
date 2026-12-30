@@ -56,7 +56,7 @@ pub(super) fn execute(
             };
             let value = project::studio::refresh_preview(
                 &path(args, "--preset")?, &path(args, "--work")?, &path(args, "--refresh")?,
-                digest, option("--profile")?.unwrap_or("default"), option("--targets")?, previous, token,
+                digest, option("--profile")?, option("--targets")?, previous, token,
             )?;
             return success(&args.command, value, Outcome::Complete).map(Some);
         }
