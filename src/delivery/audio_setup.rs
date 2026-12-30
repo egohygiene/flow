@@ -120,7 +120,7 @@ pub struct Preview {
 }
 struct Draft {
     preview: Preview,
-    package: Status,
+    package: ReadinessPackage,
     inputs: Vec<FilePin>,
     configurations: Vec<(PathBuf, Vec<u8>)>,
     protected: Vec<PathBuf>,
@@ -188,7 +188,7 @@ fn draft(request: &Request, token: &dyn CancellationSignal) -> Result<Draft, Err
         ));
     }
     request.package_manifest.current(MAX_DOC, token)?;
-    let package = super::status(
+    let package = super::readiness_package(
         manifest
             .parent()
             .ok_or_else(|| error(Code::InvalidInput, "package parent required"))?,
@@ -506,7 +506,7 @@ pub fn prepare(request: &Request, token: &dyn CancellationSignal) -> Result<Prep
                 &guard,
             )?;
         }
-        let current = super::status(
+        let current = super::readiness_package(
             &native::path(&selected.package.current_root)?,
             &request.package_manifest.sha256,
             &guard,

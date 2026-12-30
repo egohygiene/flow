@@ -29,6 +29,8 @@ struct Manifest {
     metadata: pilot::Metadata,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     handoff: Option<handoff::Details>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    studio_plan_sha256: Option<String>,
     requested_destinations: Vec<Destination>,
     files: Vec<CopyRecord>,
     total_bytes: u64,
@@ -95,6 +97,9 @@ impl Manifest {
             schema_version: if selected.work.handoff.is_some() {
                 "flow.studio-package/v2".into()
             } else { "flow.studio-package/v1".into() },
+            studio_plan_sha256: if selected.work.handoff.is_some() {
+                Some(inventory.report["plan_sha256"].as_str().ok_or_else(changed)?.to_owned())
+            } else { None },
             handoff: handoff::details(selected), visibility: "private_review_only".into(),
             catalog_sha256: expected.into(), metadata: selected.work.metadata.clone(),
             requested_destinations: selected.destinations().to_vec(), files,
@@ -105,7 +110,9 @@ impl Manifest {
 
     fn membership(&self) -> Result<BTreeSet<String>, Error> {
         let schema = if self.handoff.is_some() { "flow.studio-package/v2" } else { "flow.studio-package/v1" };
-        if self.schema_version != schema || self.visibility != "private_review_only"
+        if self.studio_plan_sha256.as_deref().is_some_and(|s| !release_cohort::is_digest(s))
+            || self.handoff.is_none() && self.studio_plan_sha256.is_some()
+            || self.schema_version != schema || self.visibility != "private_review_only"
             || self.current_qc_performed || self.publication_authorized || self.release_qualified
             || self.files.is_empty() || self.files.len() > 512 || self.total_bytes > MAX_TOTAL
             || !release_cohort::is_digest(&self.catalog_sha256) {
@@ -156,7 +163,7 @@ impl Manifest {
     }
 }
 
-pub(crate) fn verify(root: &Path, expected: &str, token: &dyn CancellationSignal) -> Result<Value, Error> {
+fn readback(root: &Path, expected: &str, token: &dyn CancellationSignal) -> Result<Manifest, Error> {
     cancelled(token)?;
     if !release_cohort::is_digest(expected) || root.canonicalize().ok().as_deref() != Some(root) {
         return Err(invalid("canonical studio package directory and manifest digest required"));
@@ -178,6 +185,11 @@ pub(crate) fn verify(root: &Path, expected: &str, token: &dyn CancellationSignal
     if crate::delivery::membership(root)? != members || command::read_document(&file, MAX_DOCUMENT)? != raw {
         return Err(changed());
     }
+    Ok(manifest)
+}
+
+pub(crate) fn verify(root: &Path, expected: &str, token: &dyn CancellationSignal) -> Result<Value, Error> {
+    let manifest = readback(root, expected, token)?;
     Ok(json!({
         "schema_version":"flow.studio-verification/v1", "manifest_sha256":expected,
         "catalog_sha256":manifest.catalog_sha256, "file_count":manifest.files.len(),
@@ -185,6 +197,66 @@ pub(crate) fn verify(root: &Path, expected: &str, token: &dyn CancellationSignal
         "current_qc_performed":false, "publication_authorized":false, "release_qualified":false,
         "provider_invoked":false
     }))
+}
+
+/// Project only assigned, reverified copies for the readiness owners.
+/// Audio checks measure the package location, including after a move.
+pub(crate) fn readiness(root: &Path, expected: &str, token: &dyn CancellationSignal)
+    -> Result<crate::delivery::ReadinessPackage, Error>
+{
+    use crate::delivery::{self, Payload, Role, SelectedSource};
+    let manifest = readback(root, expected, token)?;
+    let details = manifest.handoff.as_ref().ok_or_else(|| invalid("studio handoff required"))?;
+    let plan = manifest.studio_plan_sha256.as_ref()
+        .ok_or_else(|| invalid("repackage with a retained studio plan digest for readiness checks"))?;
+    let mut payloads = vec![];
+    let mut selected_sources = vec![];
+    for assignment in &details.assignments {
+        let file = manifest.files.iter().find(|f| f.stage == assignment.stage
+            && f.artifact_id == assignment.artifact_id).ok_or_else(changed)?;
+        let role = match (file.stage.as_str(), file.purpose.as_str()) {
+            ("clean_master", "clean_archival_master") => Role::CleanMaster,
+            ("clean_master", "destination_copy") => Role::VideoDelivery,
+            ("audio_bundle", "domain_publication") => Role::AudioDerivative,
+            ("lyrics_bundle", "domain_publication") => Role::Lyrics,
+            ("artwork", "operator_artwork") => Role::Artwork,
+            (s, "hevc_copy") if s.starts_with("hevc:") => Role::VideoDelivery,
+            (s, p) if s.starts_with("variant:") && p.starts_with("finishing_") => Role::VideoDelivery,
+            _ => return Err(changed()),
+        };
+        let pin = FilePin {
+            path: NativePath::from_path(&root.join(&file.path)),
+            sha256:file.sha256.clone(), byte_count:file.byte_count,
+        };
+        let state = "verified_studio_package_copy".to_owned();
+        selected_sources.push(SelectedSource {
+            payload_id:assignment.id.clone(), file:pin, source_state:state.clone(),
+        });
+        payloads.push(Payload {
+            id:assignment.id.clone(), role, relative:file.path.clone(), sha256:file.sha256.clone(),
+            byte_count:file.byte_count, destinations:assignment.destinations.clone(), source_state:state,
+        });
+    }
+    let missing = manifest.requested_destinations.iter().filter(|d| {
+        !payloads.iter().any(|p| p.destinations.contains(d) && delivery::audio_readiness::audio_role(p.role))
+    }).copied().collect();
+    let metadata = hash(&json!({"work":manifest.metadata, "operator":details.metadata}))?;
+    let preview = delivery::Preview {
+        schema_version:"flow.studio-readiness-input/v1".into(),
+        package_subject_sha256:expected.into(), plan_sha256:plan.clone(), metadata_sha256:metadata,
+        requested_destinations:manifest.requested_destinations,
+        payloads, selected_sources, reviews:delivery::reviews(&[], expected)?,
+        missing_destination_payloads:missing,
+        missing_metadata:if details.metadata.creators.is_empty() { vec!["creators".into()] } else { vec![] },
+        provider_history:"local_studio_copy_only".into(), publishing_authority:false,
+        current_platform_compliance_verified:false,
+    };
+    delivery::validate_payload_ledger(&preview)?;
+    let pin = FilePin::observe(&NativePath::from_path(&root.join("manifest.json")), MAX_DOCUMENT, token)?;
+    if pin.sha256 != expected { return Err(changed()); }
+    Ok(delivery::ReadinessPackage {
+        current_root:NativePath::from_path(root), manifest:pin, preview,
+    })
 }
 
 fn protect(selected: &Selection, preset: &Path, work: &Path, root: &Path) -> Result<(), Error> {
@@ -283,7 +355,7 @@ mod tests {
             schema_version:"flow.studio-package/v1".into(), visibility:"private_review_only".into(),
             catalog_sha256:pin.clone(),
             metadata:pilot::Metadata {work_id:"test".into(), title:"Example".into(), language:"en".into()},
-            handoff:None, requested_destinations:vec![Destination::Archive],
+            handoff:None, studio_plan_sha256:None, requested_destinations:vec![Destination::Archive],
             files:vec![CopyRecord {
                 path:path.into(), stage:"lyrics_bundle".into(), artifact_id:"timed".into(),
                 purpose:"domain_publication".into(), plan_sha256:Some(pin.clone()), acceptance_sha256:Some(pin.clone()),
@@ -348,4 +420,75 @@ mod tests {
         assert!(manifest.membership().is_err());
         fs::remove_dir_all(temp).unwrap();
     }
+}
+
+#[cfg(test)]
+pub(super) fn archive_fixture(label: &str) -> (PathBuf, FilePin) {
+    let temp = std::env::temp_dir().canonicalize().unwrap()
+        .join(format!("flow-studio-{label}-{}", std::process::id()));
+    create(&temp).unwrap();
+    let first = temp.join("original");
+    create(&first).unwrap();
+    create(&first.join("archive")).unwrap();
+    let content = b"synthetic bytes for receipt tests only";
+    let pin = "a".repeat(64);
+    let path = "archive/001-master.mp4";
+    write(&first.join(path), content).unwrap();
+    let manifest = Manifest {
+        schema_version:"flow.studio-package/v2".into(), visibility:"private_review_only".into(),
+        catalog_sha256:pin.clone(), studio_plan_sha256:Some(pin.clone()),
+        metadata:pilot::Metadata {work_id:"test".into(), title:"Example".into(), language:"en".into()},
+        requested_destinations:vec![Destination::Archive,Destination::Tiktok],
+        handoff:Some(handoff::Details {
+            metadata:crate::delivery::OperatorMetadata::default(),
+            assignments:vec![handoff::Assignment {
+                id:"preserve".into(), stage:"clean_master".into(), artifact_id:"clean".into(),
+                destinations:vec![Destination::Archive],
+            }],
+        }),
+        files:vec![CopyRecord {
+            path:path.into(), stage:"clean_master".into(), artifact_id:"clean".into(),
+            purpose:"clean_archival_master".into(), plan_sha256:Some(pin.clone()), acceptance_sha256:Some(pin),
+            parent_master_sha256:None, byte_count:content.len() as u64, sha256:command::hash(content),
+        }],
+        total_bytes:content.len() as u64, current_qc_performed:false, publication_authorized:false, release_qualified:false,
+    };
+    write(&first.join("manifest.json"), &bytes(&manifest).unwrap()).unwrap();
+    let root = temp.join("moved");
+    fs::rename(&first, &root).unwrap();
+    let pin = FilePin::observe(&NativePath::from_path(&root.join("manifest.json")),
+        MAX_DOCUMENT, &crate::NeverCancelled).unwrap();
+    (root, pin)
+}
+
+#[cfg(test)]
+#[test]
+fn audio_readiness_requires_every_assigned_copy_and_revalidates_after_move() {
+    use crate::delivery::{self, audio_readiness as audio};
+    let (root, pin) = archive_fixture("audio");
+    let token = &crate::NeverCancelled;
+    assert!(delivery::status(&root, &pin.sha256, token).is_err());
+    let current = delivery::readiness_package(&root, &pin.sha256, token).unwrap();
+    let media = root.join("archive/001-master.mp4");
+    assert_eq!(current.preview.selected_sources[0].file.path, NativePath::from_path(&media));
+    assert_eq!(current.preview.missing_destination_payloads, vec![Destination::Tiktok]);
+    let mut request = audio::Request {
+        schema_version:"flow.audio-readiness-request/v1".into(), package_manifest:pin,
+        selections:vec![], timeout_ms:30_000,
+    };
+    assert!(audio::preview(&request, token).is_err());
+    request.selections.push(audio::Selection {
+        payload_id:"preserve".into(), destination:Destination::Archive,
+        choice:audio::Choice::KeepArchiveMaster { reason:"Preserve unchanged original".into() },
+    });
+    let summary = audio::preview(&request, token).unwrap();
+    assert_eq!(summary.rows[0].state, "archive_master_unchanged");
+    assert_eq!(summary.owner_checks_performed, 0);
+    assert!(!summary.upload_authority);
+    request.selections[0].destination = Destination::Tiktok;
+    assert!(audio::preview(&request, token).is_err());
+    request.selections[0].destination = Destination::Archive;
+    fs::write(media, b"altered").unwrap();
+    assert!(audio::preview(&request, token).is_err());
+    fs::remove_dir_all(root.parent().unwrap()).unwrap();
 }

@@ -70,7 +70,7 @@ impl Request {
         })
     }
 }
-pub(super) fn audio_role(role: Role) -> bool {
+pub(crate) fn audio_role(role: Role) -> bool {
     matches!(
         role,
         Role::CleanMaster | Role::VideoDelivery | Role::OriginalAudio | Role::AudioDerivative
@@ -123,7 +123,7 @@ pub struct Summary {
     pub current_platform_compliance_verified: bool,
 }
 struct Prepared {
-    package: Status,
+    package: ReadinessPackage,
     rows: Vec<Row>,
     plans: Vec<(usize, native::Plan, Authority)>,
 }
@@ -140,7 +140,7 @@ fn prepare(request: &Request, token: &dyn CancellationSignal) -> Result<Prepared
     let root = manifest
         .parent()
         .ok_or_else(|| error(Code::InvalidInput, "delivery package parent required"))?;
-    let package = super::status(root, &request.package_manifest.sha256, token)?;
+    let package = super::readiness_package(root, &request.package_manifest.sha256, token)?;
     let required = package
         .preview
         .payloads
@@ -209,6 +209,8 @@ fn prepare(request: &Request, token: &dyn CancellationSignal) -> Result<Prepared
                     || p.sources.len() != 1
                     || p.sources[0].sha256 != payload.sha256
                     || p.sources[0].byte_count != payload.byte_count
+                    || (package.preview.schema_version == "flow.studio-readiness-input/v1"
+                        && p.sources[0].path != NativePath::from_path(&root.join(&payload.relative)))
                 {
                     return Err(error(
                         Code::InvalidInput,
@@ -418,7 +420,7 @@ pub fn run(
     for (_, plan, _) in &prepared.plans {
         plan.require_current(&guard)?;
     }
-    let current = super::status(
+    let current = super::readiness_package(
         &native::path(&prepared.package.current_root)?,
         &request.package_manifest.sha256,
         &guard,

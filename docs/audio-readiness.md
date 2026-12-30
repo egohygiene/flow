@@ -99,3 +99,23 @@ supported-host/interoperability, native/reference-meter and musical qualificatio
 remain unfinished under their existing owners. No hosted CI or content
 publication occurred. Flow #88 stays last and unchanged; the historical alignment
 startup cause remains unproven. ADR-0019 remains proposed.
+
+## Studio handoff packages
+
+For a [Studio work selection](integrations/studio.md#credits-artwork-and-destinations),
+create a fresh v2 package with explicit assignments. Pin the actual
+`manifest.json` with its current absolute path, SHA-256 and byte count.
+Use that file pin in the existing audio setup and readiness requests.
+Select each assigned audio or video `id` once per assigned destination.
+Artwork and timed text never stand in for audio evidence.
+
+Studio checks the copied file inside the current package. A moved folder
+requires setup against its new paths. Keep workspace, owner requests, plans,
+approvals and reports outside the package. Follow the [audio setup guide](audio-check-setup.md).
+Choosing to preserve an unchanged archival master requires an explicit reason.
+It measures no loudness and supplies no quality verdict. Every other media
+assignment needs its own Aniflow policy check.
+
+The native pilot and Studio formats use their own integrity checks. A v1
+Studio review folder has no destination assignments. It remains verifiable
+with `studio-verify`. To run assigned checks, make a fresh handoff package.
