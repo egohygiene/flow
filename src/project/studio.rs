@@ -3,6 +3,7 @@ use super::*;
 use std::path::PathBuf;
 
 mod jobs;
+mod finish;
 mod plan;
 pub(crate) use plan::inspect;
 

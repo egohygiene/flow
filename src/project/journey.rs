@@ -45,7 +45,7 @@ impl Finishing {
         }
         Ok(())
     }
-    fn request(&self, provider: &NativePath, root: &Path, parent: &native::SourceMaster) -> Result<Value, Error> {
+    pub(super) fn request(&self, provider: &NativePath, root: &Path, parent: &native::SourceMaster) -> Result<Value, Error> {
         let mut value = json!({"schema":self.coordinator_schema,"provider_executable":utf8(&native::path(provider)?)?,
             "creator_text":self.creator_text,"share":self.share,
             "project":{"schema":self.project_schema,"video_run_directory":utf8(&native::path(&parent.native_run)?)?,
@@ -211,7 +211,7 @@ pub struct Prepared {
     pub publication_authority: String,
     pub release_qualified: bool,
 }
-fn lyric_binding(project: &Project) -> Result<(), Error> {
+pub(super) fn lyric_binding(project: &Project) -> Result<(), Error> {
     if let (Some(srt),Some(captions)) = (&project.manual_srt,&project.finishing.captions) {
         let directory = captions["lyrics_delivery_directory"].as_str()
             .ok_or_else(|| error(Code::InvalidInput, "selected native lyric delivery directory required"))?;

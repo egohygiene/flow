@@ -18,6 +18,9 @@ impl Job {
     fn materialize(&self, token: &dyn CancellationSignal) -> Result<(), Error> {
         cancelled(token)?;
         match &self.input {
+            Input::Finish(project) => {
+                journey::prepare(project, token)?;
+            }
             Input::Initial { request, configuration, source, provider, descriptor } => {
                 create(&self.root)?;
                 write(&self.root.join("configuration.json"), configuration)?;
@@ -35,6 +38,7 @@ impl Job {
 
     fn load(&self, token: &dyn CancellationSignal) -> Result<(PathBuf, native::Plan), Error> {
         match &self.input {
+            Input::Finish(project) => finish::reopen(project, &self.root, token),
             Input::Initial { request, configuration, source, provider, descriptor } => {
                 let file = self.root.join("native-plan.json");
                 let raw = command::read_document(&file, 16_777_216)?;
@@ -101,14 +105,26 @@ fn snapshot(selected: &Selection, token: &dyn CancellationSignal) -> Result<Snap
     let binding = Binding::new(selected, token)?;
     let mut stages = Vec::new();
     let mut pending = Vec::new();
+    let mut master = None;
     for job in binding.inputs()? {
         let observed = job.observe(token)?;
+        if job.id == "clean_master" { master = observed.accepted; }
         if observed.item["state"] == "needs_preparation" { pending.push(job); }
         stages.push(observed.item);
     }
-    for id in &selected.work.variants {
-        stages.push(json!({"id":format!("variant:{id}"), "state":"awaiting_finishing_binding",
-                           "depends_on":["clean_master"]}));
+    if let Some(source) = master {
+        for job in binding.finishes(&source)? {
+            let mut observed = job.observe(token)?;
+            observed.item["depends_on"] = json!(["clean_master"]);
+            observed.item["source_plan_sha256"] = json!(source.plan_sha256);
+            if observed.item["state"] == "needs_preparation" { pending.push(job); }
+            stages.push(observed.item);
+        }
+    } else {
+        for id in &selected.work.variants {
+            stages.push(json!({"id":format!("variant:{id}"), "state":"awaiting_clean_master",
+                               "depends_on":["clean_master"]}));
+        }
     }
     let mut report = json!({
         "schema_version":"flow.studio-plan/v1", "selection":selected.summary()?,

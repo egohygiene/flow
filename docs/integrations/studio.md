@@ -66,3 +66,36 @@ Use the returned plan file with existing `flow approve` and `flow run`
 commands. Accepted state requires a current native receipt and artifact
 readback. Route incomplete runs through their owner recovery procedure.
 Preparation creates no approvals and never invokes a provider.
+
+## Follow a branch through finishing
+
+The first preview lists selected video children as `awaiting_clean_master`.
+Prepare the initial plans and inspect them. For one plan you have reviewed,
+set `PLAN` to its absolute path and `APPROVAL` to a new file outside provider
+inputs and run directories. Only run trusted local candidates.
+
+~~~sh
+flow approve --plan "$PLAN" --approved-by "$REVIEWER" \
+  --acknowledge-trusted-unconfined --acknowledge-unqualified-candidate \
+  --output "$APPROVAL" --format json
+flow run --plan "$PLAN" --approval "$APPROVAL" --format json
+flow studio-plan --preset "$PRESET" --selection "$WORK" --format json
+~~~
+
+After source acceptance, the refreshed preview binds each selected finish to
+the exact retained master. Review its new pin and repeat preparation. The
+additional plans use [the finishing coordinator](finishing-variants.md).
+No new plan runs automatically. A repeat with no missing work writes nothing.
+
+| Edit | Expected new plans |
+| --- | --- |
+| Change only title or destination | None. Review the changed handoff separately |
+| Replace a PNG and update its selected settings | Only children using that PNG |
+| Change words or timing | Lyrics and captioned children after renewed native review |
+| Lower a share budget | The selected share with that budget |
+| Change the source bytes | The master followed by every selected child |
+
+Use a separate native lyric review and preview when requesting burned captions.
+The sidecar conversion alone grants no review. A mismatched lyric delivery
+blocks finishing. The caption key includes the SRT, language and delivery
+receipt. The final file must be strictly below the selected share cap.
