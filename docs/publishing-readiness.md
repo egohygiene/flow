@@ -87,3 +87,27 @@ Release/native/reference/platform and creative gates stay open; no signing,
 timestamp networking or content publication occurred. Flow #88 remains last and
 unchanged; the historical alignment startup cause remains unproven. ADR-0019
 remains proposed.
+
+## Studio destination coverage
+
+A [Studio v2 handoff](integrations/studio.md#credits-artwork-and-destinations)
+can use the same request and optional audio-summary pins. Flow verifies
+the package before and after correlating retained audio evidence. Each row
+must match its manifest, assignment, destination and exact media bytes.
+Changing a description or assignment creates a different manifest. Use
+fresh evidence for it.
+
+These are local expectations for the first music-video workflow.
+
+| Destination | Primary assigned media |
+| --- | --- |
+| Archive | A retained audio or video file, including the clean master |
+| TikTok | A finished video copy |
+| SoundCloud or DistroKid | An audio derivative |
+
+Artwork, tags and timed text are supporting material. A missing primary
+file produces a destination-specific action. Review the service's current
+requirements separately, including account, rights, dimensions, metadata
+and any platform-specific audio policy. A complete set of local files never
+authorizes an upload. As with the pilot, a valid report returns exit 9
+while operator, qualification and platform actions remain outstanding.
