@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {candidate, checkExport, checkPreview, document, fixture, request, resolvePlan} from "./hevc_contract.mjs";
+import {candidate, checkExport, checkPreview, checkProbe, checkProbePreview, document, fixture, request, resolvePlan} from "./hevc_contract.mjs";
 
 const audio = "inputs/landscape-motion.mp4", silent = "negatives/video-only.mp4";
 const sha = "a".repeat(64);
@@ -118,6 +118,117 @@ test("synthetic export accepts only the reviewed job, tool pins and retained out
       {receipt:{...receipt,checks:[]}}, {receipt:{...receipt,ffprobe_sha256:sha}},
       {receipt:{...receipt,output:step.input}}, {receipt:{...receipt,published:false}}]) {
       assert.throws(() => observe(change));
+    }
+  }
+});
+
+function trial(route) {
+  const {plan, query, report} = scenario(route);
+  const step = plan.result.steps[0];
+  step.receipt_version = query.steps[0].receipt_version = 2;
+  resolvePlan(plan, query);
+  const host = route === "software" ? "linux" : "macos";
+  const identities = {provider_sha256:"d".repeat(64),ffmpeg_sha256:"e".repeat(64),ffprobe_sha256:"f".repeat(64)};
+  const expected = {...identities,provider:"/bin/renderflow",directory:"/bin",request:"0".repeat(64)};
+  const job = {schema_version:"flow.hevc-probe-job/v1",step_index:0,preset:step.preset,settings:step.settings,
+    execution:"trusted_unconfined_local_candidate",sample:"two_generated_frames_320x240",
+    fallback:"none",media_access_requested:false,output_requested:false,provider:expected.provider,
+    tools_directory:expected.directory,request_sha256:expected.request,identities};
+  const preview = {...plan,command:"ffmpeg-probe",result:{schema_version:"flow.hevc-probe-preview/v1",
+    approval_sha256:"7".repeat(64),executed:false,export_authorized:false,job}};
+  const evidence = {schema:"renderflow.hevc-readiness/v1",preset:step.preset,host_os:host,host_arch:"aarch64",
+    status:"ready",reason:null,encoder:step.settings.encoder,input_pixel_format:step.settings.pixel_format,
+    fallback:"none",release_qualified:false,published:false,toolchain:{ffmpeg:report.ffmpeg,ffprobe:report.ffprobe,
+      ffmpeg_sha256:identities.ffmpeg_sha256,ffprobe_sha256:identities.ffprobe_sha256},
+    sample:{frames:2,width:320,height:240,decoded_pixel_format:report.decoded_pixel_format,
+      candidate_sha256:"3".repeat(64)}};
+  const outcome = {...preview,result:{...preview.result,job:structuredClone(job),
+    schema_version:"flow.hevc-probe-result/v1",executed:true,status:"ready",release_qualified:false,report:evidence}};
+  const exercise = () => checkProbe(outcome, checkProbePreview(preview, step, expected), host);
+  return {query,plan,step,report,expected,preview,outcome,evidence,exercise};
+}
+
+test("check distinct software and Mac controls including explicit overrides", () => {
+  for (const [route, key, value] of [["software","crf",0],["macos-nv12","quality",99]]) {
+    const {query, plan, step} = trial(route);
+    query.steps[0].preset[key] = step.settings[key] = step.preset[key] = value;
+    assert.equal(resolvePlan(plan, query)[key], value);
+    delete step.receipt_version;
+    assert.throws(() => resolvePlan(plan, query));
+  }
+});
+
+test("probe preview, host and two decoded frames are bound to one route", () => {
+  for (const route of ["software","macos-nv12","macos-p010le"]) {
+    assert.equal(trial(route).exercise().status, "ready");
+    for (const corrupt of [
+      t => t.preview.result.job.media_access_requested = true,
+      t => t.preview.result.job.output_requested = true,
+      t => t.expected.provider_sha256 = sha,
+      t => t.outcome.result.approval_sha256 = sha,
+      t => t.outcome.result.export_authorized = true,
+      t => t.outcome.result.job.step_index = 1,
+      t => t.evidence.release_qualified = true,
+      t => t.evidence.toolchain.ffmpeg_sha256 = sha,
+      t => t.evidence.host_os = "other",
+      t => t.evidence.sample.frames = 1,
+      t => t.evidence.sample.decoded_pixel_format = "unknown",
+      t => t.evidence.fallback = "software",
+    ]) {
+      const t = trial(route);
+      corrupt(t);
+      assert.throws(t.exercise);
+    }
+  }
+});
+
+test("unavailable is explicit and carries no success sample", () => {
+  const {outcome,preview,evidence,exercise} = trial("macos-p010le");
+  outcome.outcome = outcome.result.status = evidence.status = "unavailable";
+  outcome.exit_code = 4;
+  evidence.reason = "initialization_failed";
+  assert.throws(exercise);
+  evidence.sample = null;
+  assert.equal(exercise().reason, "initialization_failed");
+  evidence.host_os = "linux";
+  evidence.reason = "unsupported_host";
+  evidence.toolchain = null;
+  assert.equal(checkProbe(outcome, preview.result, "linux").reason, "unsupported_host");
+  outcome.exit_code = 0;
+  assert.throws(() => checkProbe(outcome, preview.result, "linux"));
+});
+
+test("measured exports preserve the pinned probe and quick pack stream inventory", () => {
+  for (const route of ["software","macos-nv12","macos-p010le"]) for (const path of [silent,audio]) {
+    const {step,report,exercise,plan,expected} = trial(route), probe = exercise();
+    const observed = fixture(pack(path), path, sha, 321);
+    const preview = {approval_sha256:"4".repeat(64),job:{step,identities:expected}};
+    const tracks = [{source_codec:"h264",output_codec:"hevc",packets:60,max_pts_delta_us:0,max_duration_delta_us:0}];
+    if (path === audio) tracks.push({source_codec:"aac",output_codec:"aac",packets:95,max_pts_delta_us:0,max_duration_delta_us:0});
+    const receipt = {...report,...probe.toolchain,streams:observed.streams,schema:"renderflow.hevc-export/v2",
+      published:true,source:step.input,output:step.output,encoder:probe.encoder,input_pixel_format:probe.input_pixel_format,
+      host_os:probe.host_os,host_arch:probe.host_arch,fallback:"none",release_qualified:false,
+      checks:["container","faststart","hevc_hvc1","packet_timing","copied_streams","decode"],
+      measurements:{width:128,height:72,source_pixel_format:"yuv420p",sample_aspect_ratio:"1:1",
+        field_order:"progressive",color_range:"tv",color_space:"bt709",color_transfer:"bt709",
+        color_primaries:"bt709",source_duration_us:2000000,output_duration_us:2001000,preserved_tags:0,tracks}};
+    const check = r => checkExport({...plan,command:"ffmpeg-export",result:{...preview,
+      schema_version:"flow.hevc-result/v1",executed:true,output_sha256:report.candidate_sha256,receipt:r}},
+      preview, observed, report.candidate_sha256, probe);
+    assert.equal(check(receipt).measurements.tracks.length, observed.streams);
+    for (const corrupt of [
+      r => r.schema = "renderflow.hevc-export/v1", r => r.encoder = "other", r => r.host_arch = "other",
+      r => r.ffmpeg = "changed", r => r.release_qualified = true, r => r.fallback = "software",
+      r => r.measurements.width = 126, r => r.measurements.source_duration_us = 2001001,
+      r => r.measurements.output_duration_us++, r => r.measurements.color_transfer = "smpte2084",
+      r => r.measurements.tracks.pop(), r => r.measurements.tracks[0].packets--,
+      r => r.measurements.tracks.at(-1).output_codec = "mp3",
+      r => r.measurements.tracks[0].max_pts_delta_us = 1001,
+      r => r.measurements.tracks.at(-1).max_duration_delta_us = -1,
+    ]) {
+      const altered = structuredClone(receipt);
+      corrupt(altered);
+      assert.throws(() => check(altered));
     }
   }
 });

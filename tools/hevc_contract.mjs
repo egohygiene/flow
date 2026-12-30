@@ -74,7 +74,12 @@ export function resolvePlan(envelope, query) {
     contract.output.publication === "validated_temporary_candidate_no_replace", "Provider contract changed");
   const [step] = plan.steps, expected = query.steps[0];
   const software = expected.preset.id === "hevc-software-quality";
-  const preset = {...expected.preset, ...(software ? {crf:22} : {quality:65})};
+  const preset = {...(software ? {crf:22} : {quality:65}), ...expected.preset};
+  requireCheck([1, 2].includes(expected.receipt_version ?? 1) &&
+    step.receipt_version === (expected.receipt_version === 2 ? 2 : undefined) &&
+    (software ? Number.isInteger(preset.crf) && preset.crf >= 0 && preset.crf <= 51 :
+      Number.isInteger(preset.quality) && preset.quality >= 1 && preset.quality <= 100),
+    "Unexpected receipt version or encoder control");
   const settings = step.settings;
   requireCheck(step.index === 0 && step.depends_on === null && step.input === expected.input &&
     step.output === expected.output && exactPreset(step.preset, preset), "Plan step differs from request");
@@ -128,18 +133,105 @@ export function checkPreview(envelope, step, expected) {
   return result;
 }
 
-export function checkExport(envelope, preview, observed, retainedHash) {
+function smallDelta(value) {
+  return Number.isSafeInteger(value) && value >= 0 && value <= 1000;
+}
+
+// Independent expectations for the two quick pack sources only.
+function checkMeasurements(receipt, step, observed, probe) {
+  const m = receipt.measurements, tools = probe?.toolchain;
+  requireCheck(probe?.status === "ready" && exactPreset(probe.preset, step.preset) &&
+    receipt.host_os === probe.host_os && receipt.host_arch === probe.host_arch &&
+    receipt.encoder === step.settings.encoder && receipt.input_pixel_format === step.settings.pixel_format &&
+    receipt.fallback === "none" && receipt.release_qualified === false &&
+    ["ffmpeg","ffprobe","ffmpeg_sha256","ffprobe_sha256"].every(k => receipt[k] === tools?.[k]),
+    "Probe and export differ");
+  requireCheck(m?.width === 128 && m.height === 72 && m.source_pixel_format === "yuv420p" &&
+    m.sample_aspect_ratio === "1:1" && m.field_order === "progressive" && m.color_range === "tv" &&
+    m.color_space === "bt709" && m.color_transfer === "bt709" && m.color_primaries === "bt709" &&
+    Number.isSafeInteger(m.preserved_tags) && m.preserved_tags >= 0 &&
+    smallDelta(Math.abs(m.source_duration_us - 2000000)) && Number.isSafeInteger(m.source_duration_us) &&
+    Number.isSafeInteger(m.output_duration_us) && smallDelta(Math.abs(m.output_duration_us - m.source_duration_us)) &&
+    Array.isArray(m.tracks) && m.tracks.length === observed.streams &&
+    m.tracks.every((track, i) => smallDelta(track.max_pts_delta_us) && smallDelta(track.max_duration_delta_us) &&
+      (i === 0 ? track.source_codec === "h264" && track.output_codec === "hevc" &&
+        track.packets === observed.frames : i === 1 && track.source_codec === "aac" &&
+        track.output_codec === "aac" && Number.isSafeInteger(track.packets) && track.packets > 0)),
+    "Wrong synthetic media measurements");
+  return {measurements:m, encoder:receipt.encoder, input_pixel_format:receipt.input_pixel_format,
+    host_os:receipt.host_os, host_arch:receipt.host_arch, fallback:"none", release_qualified:false};
+}
+
+export function checkExport(envelope, preview, observed, retainedHash, probe) {
   const result = checkedEnvelope(envelope, "flow.hevc-result/v1");
   const {step, identities} = preview.job, receipt = result.receipt;
+  const measured = step.receipt_version === 2;
   requireCheck(result.executed === true && result.approval_sha256 === preview.approval_sha256 &&
     JSON.stringify(result.job) === JSON.stringify(preview.job) &&
-    receipt?.schema === "renderflow.hevc-export/v1" && receipt.published === true &&
+    receipt?.schema === (measured ? "renderflow.hevc-export/v2" : "renderflow.hevc-export/v1") && receipt.published === true &&
     receipt.source === step.input && receipt.output === step.output &&
     receipt.ffmpeg_sha256 === identities.ffmpeg_sha256 && receipt.ffprobe_sha256 === identities.ffprobe_sha256 &&
     receipt.candidate_sha256 === retainedHash && result.output_sha256 === retainedHash &&
     JSON.stringify(receipt.checks) === JSON.stringify(
       ["container","faststart","hevc_hvc1","packet_timing","copied_streams","decode"]),
     "Export receipt differs from the reviewed job or retained file");
-  return {...validateMedia(receipt, step.preset, observed), ffmpeg_sha256:receipt.ffmpeg_sha256,
+  const details = measured ? checkMeasurements(receipt, step, observed, probe) : {};
+  return {...validateMedia(receipt, step.preset, observed), ...details, ffmpeg_sha256:receipt.ffmpeg_sha256,
     ffprobe_sha256:receipt.ffprobe_sha256, approval_sha256:result.approval_sha256};
+}
+
+function probeEnvelope(envelope, schema, unavailable = false) {
+  requireCheck(envelope?.schema_version === "flow.command-result/v1" && envelope.command === "ffmpeg-probe" &&
+    envelope.outcome === (unavailable ? "unavailable" : "complete") && envelope.exit_code === (unavailable ? 4 : 0) &&
+    Array.isArray(envelope.diagnostics) && !envelope.diagnostics.length &&
+    envelope.result?.schema_version === schema && digest(envelope.result.approval_sha256) &&
+    envelope.result.export_authorized === false, "Unexpected readiness envelope");
+  return envelope.result;
+}
+
+export function checkProbePreview(envelope, step, expected) {
+  const result = probeEnvelope(envelope, "flow.hevc-probe-preview/v1"), job = result.job;
+  requireCheck(result.executed === false && job?.schema_version === "flow.hevc-probe-job/v1" &&
+    job.execution === "trusted_unconfined_local_candidate" && job.fallback === "none" &&
+    job.sample === "two_generated_frames_320x240" && job.media_access_requested === false &&
+    job.output_requested === false && job.step_index === 0 && exactPreset(job.preset, step.preset) &&
+    JSON.stringify(job.settings) === JSON.stringify(step.settings) &&
+    job.provider === expected.provider && job.tools_directory === expected.directory &&
+    digest(expected.request) && job.request_sha256 === expected.request &&
+    Object.keys(job.identities ?? {}).length === 3 &&
+    ["provider_sha256","ffmpeg_sha256","ffprobe_sha256"].every(k =>
+      digest(expected[k]) && job.identities[k] === expected[k]), "Probe preview differs from selection");
+  return result;
+}
+
+export function checkProbe(envelope, preview, host) {
+  const unavailable = envelope?.result?.status === "unavailable";
+  const result = probeEnvelope(envelope, "flow.hevc-probe-result/v1", unavailable);
+  const r = result.report, {job} = preview;
+  requireCheck(result.executed === true && result.release_qualified === false &&
+    result.approval_sha256 === preview.approval_sha256 && JSON.stringify(result.job) === JSON.stringify(job) &&
+    r?.schema === "renderflow.hevc-readiness/v1" && r.status === result.status &&
+    r.host_os === host && typeof r.host_arch === "string" && /^[a-zA-Z0-9_]{1,64}$/.test(r.host_arch) &&
+    r.fallback === "none" && r.published === false && r.release_qualified === false &&
+    exactPreset(r.preset, job.preset) && r.encoder === job.settings.encoder &&
+    r.input_pixel_format === job.settings.pixel_format, "Readiness evidence differs from selection");
+  const tools = r.toolchain, sample = r.sample;
+  const unsupported = r.encoder === "hevc_videotoolbox" && host !== "macos";
+  if (unsupported || tools === null) {
+    requireCheck(unavailable && tools === null && sample === null &&
+      r.reason === (unsupported ? "unsupported_host" : "tools_unavailable"), "Unexpected host or tool status");
+  } else {
+    requireCheck(["ffmpeg","ffprobe"].every(k => typeof tools?.[k] === "string" && tools[k].trim() &&
+      tools[k + "_sha256"] === job.identities[k + "_sha256"]), "Readiness tool changed");
+    if (unavailable) {
+      requireCheck(sample === null && ["encoder_or_format_unavailable","initialization_failed",
+        "sample_validation_failed","tool_changed"].includes(r.reason), "Unexpected probe failure");
+    } else {
+      requireCheck(r.status === "ready" && r.reason === null && sample?.width === 320 && sample.height === 240 &&
+        sample.frames === 2 && digest(sample.candidate_sha256) &&
+        sample.decoded_pixel_format === (r.input_pixel_format === "nv12" ? "yuv420p" : "yuv420p10le"),
+        "Incorrect readiness sample");
+    }
+  }
+  return r;
 }
