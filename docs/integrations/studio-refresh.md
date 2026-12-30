@@ -20,3 +20,18 @@ working installation. Without an installation the native plan stays null.
 With one, Flow also observes current Studio state. Neither route invokes
 a provider, prepares jobs, writes files or grants publication authority.
 Keep this packet separate from generated state and inspected directories.
+
+## Choose a profile
+
+Add `--profile default`, `quality`, `storage`, `compatibility` or `full` to
+the refresh command. Each packet target names its profiles. The default
+is a single membership in `default`. An empty membership is full-only.
+The full profile covers at most 64 declared target IDs at locked versions.
+It never enumerates formats from disk or grants new permissions.
+
+Optionally narrow the profile with `--targets timing` or a comma-separated
+set. Studio includes required parent targets as dependencies. Roots are
+`video`, `audio` and `manual_srt` from the selected work. Every other
+source names an exact target. The preview rejects cycles, missing parents,
+duplicate selectors and cross-profile requests. Evaluation order includes
+inactive targets so their availability remains explainable.

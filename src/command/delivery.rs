@@ -410,7 +410,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             "studio-recover" => &["--preset", "--work", "--stage", "--expect-plan-sha256", "--output"],
             "studio-init" => &["--work-id", "--output-directory", "--title", "--language", "--video", "--video-audio", "--manual-srt", "--audio", "--creator", "--installation-root", "--receipt-sha256", "--tools-directory", "--tools-version", "--video-configuration", "--preparation"],
             "studio" => &["--preset", "--work", "--expect-plan-sha256", "--expect-catalog-sha256", "--output-directory",
-                "--refresh", "--expect-refresh-sha256"],
+                "--refresh", "--expect-refresh-sha256", "--profile", "--targets"],
             "studio-hevc" => &["--preset", "--selection", "--member", "--approve-sha256"],
             "studio-prepare" => &["--preset", "--selection", "--expect-plan-sha256"],
             "studio-package" => &["--preset", "--selection", "--expect-catalog-sha256", "--output-directory"],
