@@ -8,6 +8,7 @@ use crate::{
 mod profiles;
 mod history;
 mod fingerprints;
+mod receipts;
 mod availability;
 mod budget;
 mod routes;
@@ -28,6 +29,8 @@ struct Packet {
     max_working_bytes: Option<u64>,
     #[serde(default)]
     observe_inputs: bool,
+    #[serde(default)]
+    receipts: std::collections::BTreeMap<String, receipts::Record>,
     renderflow: Option<routes::Report>,
 }
 
@@ -134,6 +137,9 @@ pub(crate) fn preview(preset: &Path, work: &Path, path: &Path, expected: &str,
     changes["branches"] = fingerprints::compare(
         &packet, &selected.work, &inputs, profile, &order, baseline.as_ref(), &mut targets,
     )?;
+    let retained = receipts::check(
+        &packet, &selected, baseline.as_ref(), &resources, &inputs, &order, &mut targets, token,
+    )?;
     let native = if selected.studio.installation.is_some() {
         Some(plan::snapshot(&selected, token)?.report)
     } else { None };
@@ -142,7 +148,8 @@ pub(crate) fn preview(preset: &Path, work: &Path, path: &Path, expected: &str,
         "native_plan":native, "refresh_sha256":expected, "lock_id":packet.lock.lock_id,
         "profile":profile, "requested":targets_arg, "evaluation_order":order,
         "work_id":selected.work.metadata.work_id, "changes":changes,
-        "observed_inputs":inputs,
+        "observed_inputs":inputs, "verified_candidates":retained,
+        "automatic_retries":0, "overwrite_authorized":false,
         "resources":resources, "renderflow":routes,
         "targets":targets, "provider_invoked":false, "approval_created":false,
         "execution_authorized":false, "publication_authorized":false, "release_qualified":false,
@@ -150,6 +157,9 @@ pub(crate) fn preview(preset: &Path, work: &Path, path: &Path, expected: &str,
     let pin = hash(&result)?;
     result["preview_sha256"] = json!(pin);
     cancelled(token)?;
+    for output in retained.values() {
+        output.current(selected.studio.limits.max_output_bytes, token)?;
+    }
     for input in inputs.values() {
         input.current(selected.studio.limits.max_input_bytes, token)?;
     }
