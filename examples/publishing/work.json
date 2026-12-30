@@ -1,0 +1,15 @@
+{
+  "schema_version": "flow.studio-work/v1",
+  "metadata": {
+    "work_id": "example",
+    "title": "Example song",
+    "language": "en"
+  },
+  "workspace": "/synthetic/private-work",
+  "video": "/synthetic/song.mp4",
+  "manual_srt": "/synthetic/manual.srt",
+  "audio": "/synthetic/mix.wav",
+  "variants": [
+    "logo"
+  ]
+}

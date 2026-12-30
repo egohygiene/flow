@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.59.0
+version: 0.60.0
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-29
+updated: 2026-12-30
 governed_by:
   - architecture-architecture
 depends_on:
@@ -1214,6 +1214,23 @@ alone reads the allowlisted environment. Existing complete-profile validation,
 setup/doctor and exact preparation pin checks remain unchanged; configuration
 resolution grants no execution, installation or readiness.
 See [configuration](../../ai/configuration.md) and proposed ADR-0015.
+
+## Studio publishing selection
+
+A studio preset holds reusable local processing policy and named finishing
+recipes. One work selection names the exact video, manually timed lyrics and
+independent audio branches to include, any requested variants and destinations.
+An absent branch creates no work. Only the selected video needs an Aniflow
+source route. Each selected finishing member depends on the same accepted
+clean master. Captioned members additionally require the reviewed timing path.
+
+The offline projection reads only the two documents. Local preparation may
+bind selected files and installed providers to ordinary owner plans. An
+unchanged key identifies a possible match. Reuse requires fresh observation
+of the plan, inputs, acceptance and artifact bytes. Keep unrelated siblings
+independent. Never modify or delete an earlier generation. Execution still
+uses explicit native approvals. Packaging and distribution require separate
+decisions. This route accepts no caller-defined executable actions.
 
 ## Publishing dependency preview
 

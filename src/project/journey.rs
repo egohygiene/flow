@@ -21,7 +21,7 @@ pub struct Finishing {
     pub watermark_owner_configuration_sha256: Option<String>,
 }
 impl Finishing {
-    fn validate(&self, manual_srt: Option<&FilePin>) -> Result<(), Error> {
+    pub(super) fn validate_selection(&self, supplied_srt: bool) -> Result<(), Error> {
         if !(1..=9).any(|v| self.coordinator_schema == format!("aniflow.finishing-coordinator-request/v{v}"))
             || !(1..=8).any(|v| self.project_schema == format!("aniflow.finishing-variants-request/v{v}"))
             || self.variants.is_empty() || self.variants.len() > 16 || !self.delivery.is_object()
@@ -29,11 +29,15 @@ impl Finishing {
         let captioned = self.variants.iter().any(|v| v["role"].as_str().is_some_and(|r| r.contains("captioned")));
         let sharing = self.variants.iter().any(|v| v["role"].as_str().is_some_and(|r| r.ends_with("_share")));
         if captioned != self.captions.is_some() || captioned != self.caption_review.is_some()
-            || captioned != manual_srt.is_some()
+            || captioned != supplied_srt
             || sharing != self.share.is_some() || sharing != self.share_selection.is_some()
             || sharing && self.share_selection.as_ref().and_then(|v| v["exclusive_maximum_bytes"].as_u64())
                 .is_none_or(|cap| cap == 0 || cap > 105_000_000)
         { return Err(error(Code::InvalidInput, "captions need explicit manual SRT and native review; share needs explicit exclusive cap at most 105000000")); }
+        Ok(())
+    }
+    fn validate(&self, manual_srt: Option<&FilePin>) -> Result<(), Error> {
+        self.validate_selection(manual_srt.is_some())?;
         if let Some(srt) = manual_srt {
             if !release_cohort::is_digest(&srt.sha256) || srt.byte_count == 0 || srt.byte_count > 16_777_216
                 || native::path(&srt.path)?.extension().and_then(|v| v.to_str()).is_none_or(|v| !v.eq_ignore_ascii_case("srt"))
