@@ -118,3 +118,43 @@ The package tests use synthetic metadata. The path tests include a Unicode
 name, a space, a modified mode, dropped content, a moved path, a false
 submodule ID, a Git traversal and a file/directory collision. All source
 paths and object IDs must compare exactly before any separate overlay.
+
+## Disposable Git rehearsal
+
+Use Git 2.39 or newer and Node 18 or newer. Point the command at a private
+parent containing complete local clones named `flow`, `renderflow`,
+`optiflow` and `aniflow`. Every source commit in the map must already be
+available locally. The driver never fetches or checks out content. Use
+trusted local clones and a system temporary directory outside the sources.
+
+```sh
+node tools/colocation/rehearse.mjs --source-parent "$SUITE_PARENT"
+node tools/colocation/rehearse.mjs --source-parent "$SUITE_PARENT" --file-map
+node tools/colocation/rehearse.mjs --source-parent "$SUITE_PARENT" --cargo
+```
+
+The first command reads the named Git objects, assembles `projects/`
+and a temporary root in a new bare Git directory using alternate object
+stores, and compares the full candidate listing to the map. It removes
+its temporary directory even on comparison failure. The resulting tree
+ID is for reproduction only. No permanent tree, branch, initialized
+submodule, Git history import or release is created. The second command
+adds every original and projected path, mode, object ID and size to stdout.
+It includes no blob contents.
+
+Read `head_drift` separately. The rehearsal deliberately uses the pinned
+objects, even on a later branch containing this driver. It cannot qualify
+new HEADs, untracked work or missing remote branches. Refresh the inventory
+and re-run after reconciling any changes. The proposal deliberately leaves
+the new root gitmodules file out of parity until the asset exception is
+reviewed.
+
+The third command opts into local Cargo metadata on the existing clones.
+It compares every inventoried Cargo manifest and lockfile to the original
+bytes before and after, checks the owning workspace roots and validates
+resolved package names and local paths across all dependency kinds. Use
+preinstalled toolchains and trusted Cargo configuration. The frozen,
+offline metadata check does not run a build or establish compatibility.
+A nested checkout can inherit Flow's 1.85.0 override instead of meeting
+Renderflow's 1.94 minimum. Repeat independent builds with explicit
+toolchains in a later disposable checkout before adopting the layout.
