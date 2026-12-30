@@ -93,9 +93,26 @@ export function resolvePlan(envelope, query) {
   return preset;
 }
 
-export function candidate(report, preset, source) {
+const requiredChecks = ["container","faststart","hevc_hvc1","packet_timing","copied_streams","decode"];
+
+export function checkPackTools(manifest, expected) {
+  const tools = manifest?.tools;
+  const pins = {};
+  for (const name of ["ffmpeg","ffprobe"]) {
+    const key = name + "_sha256";
+    pins[key] = tools?.[name]?.sha256;
+    requireCheck(digest(pins[key]) && (!expected || expected[key] === pins[key]),
+      "Optiflow generator identity differs from the selected " + name);
+  }
+  return pins;
+}
+
+export function candidate(report, preset, source, input, tools) {
   requireCheck(report?.schema === "renderflow.hevc-candidate-check/v1" &&
-    report.published === false, "Expected a discarded candidate");
+    typeof input === "string" && input.startsWith("/") && report.source === input && report.output === null &&
+    ["ffmpeg_sha256","ffprobe_sha256"].every(k => digest(tools?.[k]) && report[k] === tools[k]) &&
+    JSON.stringify(report.checks) === JSON.stringify(requiredChecks) &&
+    report.published === false, "Expected a discarded candidate from the selected source and tools");
   return validateMedia(report, preset, source);
 }
 
@@ -172,8 +189,7 @@ export function checkExport(envelope, preview, observed, retainedHash, probe) {
     receipt.source === step.input && receipt.output === step.output &&
     receipt.ffmpeg_sha256 === identities.ffmpeg_sha256 && receipt.ffprobe_sha256 === identities.ffprobe_sha256 &&
     receipt.candidate_sha256 === retainedHash && result.output_sha256 === retainedHash &&
-    JSON.stringify(receipt.checks) === JSON.stringify(
-      ["container","faststart","hevc_hvc1","packet_timing","copied_streams","decode"]),
+    JSON.stringify(receipt.checks) === JSON.stringify(requiredChecks),
     "Export receipt differs from the reviewed job or retained file");
   const details = measured ? checkMeasurements(receipt, step, observed, probe) : {};
   return {...validateMedia(receipt, step.preset, observed), ...details, ffmpeg_sha256:receipt.ffmpeg_sha256,

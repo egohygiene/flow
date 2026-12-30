@@ -5,7 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {parseArgs, TextDecoder} from "node:util";
-import {candidate, checkExport, checkPreview, checkProbe, checkProbePreview, document, fixture, request, requireCheck, resolvePlan} from "./hevc_contract.mjs";
+import {candidate, checkPackTools, checkExport, checkPreview, checkProbe, checkProbePreview, document, fixture, request, requireCheck, resolvePlan} from "./hevc_contract.mjs";
 
 const MiB = 1024 * 1024;
 const decoder = new TextDecoder("utf-8", {fatal:true});
@@ -52,13 +52,15 @@ function absent(file) {
   requireCheck(!fs.lstatSync(file, {throwIfNoEntry:false}), "Planned destination was created");
 }
 
+function mediaPins(directory) {
+  return Object.fromEntries(["ffmpeg","ffprobe"].map(tool =>
+    [tool + "_sha256", sha(fs.realpathSync(path.join(directory, tool)), 1024 * MiB)]));
+}
+
 function selection(programs, file, observed) {
   const provider = programs.renderflow, directory = programs["tools-directory"];
   const expected = {provider, directory, provider_sha256:sha(provider, 1024 * MiB),
-    request:sha(file, MiB), source_sha256:observed.source_sha256};
-  for (const tool of ["ffmpeg","ffprobe"]) {
-    expected[tool + "_sha256"] = sha(fs.realpathSync(path.join(directory, tool)), 1024 * MiB);
-  }
+    request:sha(file, MiB), source_sha256:observed.source_sha256, ...mediaPins(directory)};
   return {expected, flags:["--request",file,"--provider-executable",provider,
     "--tools-directory",directory,"--format","json"]};
 }
@@ -113,13 +115,18 @@ function exportFixture(root, programs, file, step, observed, probe) {
 
 function rehearse(root, programs, route, measured) {
   const pack = path.join(root, "test video 夢");
+  const directory = programs["tools-directory"];
+  const expectedTools = directory ? mediaPins(directory) : undefined;
+  const selectedTools = directory ? ["--ffmpeg", path.join(directory, "ffmpeg"),
+    "--ffprobe", path.join(directory, "ffprobe")] : [];
   const started = run("Optiflow pack", process.execPath,
-    [programs["optiflow-bench"], "prepare", "--profile", "quick", "--directory", pack], root);
+    [programs["optiflow-bench"], "prepare", "--profile", "quick", "--directory", pack, ...selectedTools], root);
   const manifestFile = path.join(pack, "manifest.json");
   requireCheck(started.directory === pack && started.manifest === manifestFile &&
     started.native_qualification === false, "Unexpected generation summary");
   const manifestHash = sha(manifestFile, MiB);
   const manifest = document(decoder.decode(fs.readFileSync(manifestFile)));
+  const generator = checkPackTools(manifest, expectedTools);
   const cases = ["inputs/landscape-motion.mp4", "negatives/video-only.mp4"].map(relative => {
     const source = path.join(pack, relative);
     const observed = fixture(manifest, relative, sha(source, 8 * MiB), fs.statSync(source).size);
@@ -139,6 +146,7 @@ function rehearse(root, programs, route, measured) {
     absent(output);
     requireCheck(sha(source, 8 * MiB) === observed.source_sha256, "Source changed during planning");
     if (programs.renderflow) {
+      checkPackTools(manifest, mediaPins(directory));
       const step = plan.result.steps[0];
       if (measured && i === 0) {
         probe = probeFixture(root, programs, file, step, observed);
@@ -147,7 +155,7 @@ function rehearse(root, programs, route, measured) {
       checked.push({fixture:relative, ...exportFixture(root, programs, file, step, observed, probe)});
     } else {
       const report = run("Renderflow " + route, programs["check-hevc"], [source, JSON.stringify(selected)], root);
-      checked.push({fixture:relative, ...candidate(report, selected, observed)});
+      checked.push({fixture:relative, ...candidate(report, selected, observed, source, generator)});
     }
   }
   for (const [i, item] of cases.entries()) {
@@ -158,9 +166,14 @@ function rehearse(root, programs, route, measured) {
     requireCheck(sha(item.source, 8 * MiB) === item.observed.source_sha256, "Source changed during check");
   }
   requireCheck(sha(manifestFile, MiB) === manifestHash, "Pack manifest changed");
+  if (directory) checkPackTools(manifest, mediaPins(directory));
+  if (probe) checkPackTools(manifest, probe);
+  for (const evidence of checked) {
+    if (programs.renderflow) checkPackTools(manifest, evidence);
+  }
   if (probe?.report.status === "unavailable") {
     requireCheck(checked.length === 0, "Unexpected export after unavailable probe");
-    return {schema_version:"flow.hevc-export-rehearsal/v2", status:"unavailable", probe, preset:selected,
+    return {schema_version:"flow.hevc-export-rehearsal/v2", status:"unavailable", probe, generator, preset:selected,
       cases:[], manifest_sha256:manifestHash, inputs_unchanged:true, temporary_exports:0,
       uploaded:false, release_qualified:false};
   }
@@ -169,7 +182,7 @@ function rehearse(root, programs, route, measured) {
   if (programs.renderflow) {
     requireCheck(checked[0].ffmpeg_sha256 === checked[1].ffmpeg_sha256 &&
       checked[0].ffprobe_sha256 === checked[1].ffprobe_sha256, "Tool changed between exports");
-    const version = measured ? {schema_version:"flow.hevc-export-rehearsal/v2", status:"complete", probe,
+    const version = measured ? {schema_version:"flow.hevc-export-rehearsal/v2", status:"complete", probe, generator,
       probe_approval_refused_for_export:true} : {schema_version:"flow.hevc-export-rehearsal/v1"};
     return {...version, preset:selected, cases:checked,
       manifest_sha256:manifestHash, inputs_unchanged:true, temporary_exports:2,
