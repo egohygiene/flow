@@ -1,0 +1,46 @@
+{
+  "metadata": {
+    "creators": [
+      "Example artist"
+    ],
+    "description": "A short description for the release.",
+    "tags": [
+      "music",
+      "animation"
+    ],
+    "destination_fields": [
+      {
+        "destination": "tiktok",
+        "fields": {
+          "caption": "Example caption"
+        }
+      }
+    ]
+  },
+  "assignments": [
+    {
+      "id": "branded",
+      "stage": "variant:logo",
+      "artifact_id": "logo",
+      "destinations": [
+        "tiktok"
+      ]
+    },
+    {
+      "id": "art",
+      "stage": "artwork",
+      "artifact_id": "cover",
+      "destinations": [
+        "archive"
+      ]
+    }
+  ],
+  "artwork": {
+    "path": {
+      "encoding": "utf8",
+      "value": "/synthetic/cover.png"
+    },
+    "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "byte_count": 1024
+  }
+}

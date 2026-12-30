@@ -241,3 +241,27 @@ space saved. Private scan records stay outside the package. A selected input
 change creates a new branch. Increment `generation` for a fresh scan when
 other files in the directory change. Receipt readback cannot certify the
 current contents of unselected files.
+
+## Credits, artwork and destinations
+
+The optional [handoff example](../../examples/publishing/studio-handoff.json)
+goes under `handoff` in the **work** file. It assumes
+`"destinations": ["archive", "tiktok"]` and the selected logo variant.
+Replace example text and pins. To omit artwork, omit both `artwork` and its
+assignment. The example is a fragment, never a third required input.
+
+1. Set creators, description, tags and per-destination text. Keep credentials
+   and account access outside these documents.
+2. Use the stage and artifact ID from `studio-catalog` for each chosen file.
+   Supply a unique short `id` for subsequent quality checks. List multiple
+   destinations on the same assignment when appropriate. Unassigned files
+   remain private. Only the archive can receive a clean master.
+3. Pin optional PNG, JPEG or WebP artwork up to 64 MiB. Flow checks the bytes
+   and retains the operator-supplied cover without claiming image validation
+   or creative review. Check dimensions, content and rights separately.
+4. Reopen the catalog and review its new digest before packaging. Metadata
+   changes do not alter the input or finishing plans.
+
+Packages with handoff fields use `flow.studio-package/v2` and carry the
+metadata in `manifest.json`. Other packages keep v1. The manifest omits
+the source locator of the cover. Treat the text and all files as private.

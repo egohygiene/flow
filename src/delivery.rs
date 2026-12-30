@@ -61,7 +61,7 @@ fn object<T: for<'a> Deserialize<'a>>(
     serde_json::from_slice(&read(pin, MAX_DOC, token)?)
         .map_err(|_| error(Code::InvalidInput, "closed delivery document required"))
 }
-fn token(s: &str) -> bool {
+pub(crate) fn token(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 96
         && s.bytes()
@@ -221,6 +221,52 @@ pub struct Request {
     pub output_directory: NativePath,
     pub limits: Limits,
 }
+impl OperatorMetadata {
+    pub(crate) fn validate(&self) -> Result<(), Error> {
+        if self.creators.len() > 16
+            || self.tags.len() > 64
+            || self.destination_fields.len() > 4
+            || self
+                .description
+                .as_ref()
+                .is_some_and(|s| s.len() > 32_768)
+        {
+            return Err(error(Code::InvalidInput, "bounded operator metadata required"));
+        }
+        if self
+            .creators
+            .iter()
+            .any(|s| s.trim().is_empty() || s.len() > 512 || s.chars().any(char::is_control))
+            || self
+                .tags
+                .iter()
+                .any(|s| s.is_empty() || s.len() > 128 || s.chars().any(char::is_control))
+        {
+            return Err(error(
+                Code::InvalidInput,
+                "bounded explicit creator/tag metadata required",
+            ));
+        }
+        let mut destinations = BTreeSet::new();
+        for d in &self.destination_fields {
+            if !destinations.insert(format!("{:?}", d.destination))
+                || d.fields.len() > 32
+                || d.fields.iter().any(|(k, v)| {
+                    k.is_empty()
+                        || k.len() > 128
+                        || k.chars().any(char::is_control)
+                        || v.len() > 4096
+                })
+            {
+                return Err(error(
+                    Code::InvalidInput,
+                    "bounded unique destination metadata required",
+                ));
+            }
+        }
+        Ok(())
+    }
+}
 impl Request {
     pub fn from_json_slice(bytes: &[u8]) -> Result<Self, Error> {
         if bytes.len() > 1_048_576 {
@@ -239,36 +285,13 @@ impl Request {
             || self.payloads.len() > 128
             || self.reviews.len() > 5
             || self.evidence_attachments.len() > 32
-            || self.metadata.creators.len() > 16
-            || self.metadata.tags.len() > 64
-            || self.metadata.destination_fields.len() > 4
-            || self
-                .metadata
-                .description
-                .as_ref()
-                .is_some_and(|s| s.len() > 32_768)
         {
             return Err(error(
                 Code::InvalidInput,
                 "delivery request identity/inventory bound",
             ));
         }
-        if self
-            .metadata
-            .creators
-            .iter()
-            .any(|s| s.trim().is_empty() || s.len() > 512 || s.chars().any(char::is_control))
-            || self
-                .metadata
-                .tags
-                .iter()
-                .any(|s| s.is_empty() || s.len() > 128 || s.chars().any(char::is_control))
-        {
-            return Err(error(
-                Code::InvalidInput,
-                "bounded explicit creator/tag metadata required",
-            ));
-        }
+        self.metadata.validate()?;
         let mut ids = BTreeSet::new();
         for p in &self.payloads {
             if !token(&p.id)
@@ -285,23 +308,6 @@ impl Request {
                 return Err(error(
                     Code::InvalidInput,
                     "unique safe delivery identity/name/destinations required",
-                ));
-            }
-        }
-        let mut destinations = BTreeSet::new();
-        for d in &self.metadata.destination_fields {
-            if !destinations.insert(format!("{:?}", d.destination))
-                || d.fields.len() > 32
-                || d.fields.iter().any(|(k, v)| {
-                    k.is_empty()
-                        || k.len() > 128
-                        || k.chars().any(char::is_control)
-                        || v.len() > 4096
-                })
-            {
-                return Err(error(
-                    Code::InvalidInput,
-                    "bounded unique destination metadata required",
                 ));
             }
         }

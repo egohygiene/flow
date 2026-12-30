@@ -270,3 +270,23 @@ fn inspection_is_an_explicit_directory_scope_without_write_authority() {
     w["inspection"] = json!({"directory":"/synthetic/media","generation":2,"delete":true});
     assert!(preview(&p, &w).is_err());
 }
+
+#[test]
+fn handoff_is_private_and_selects_only_requested_destinations_and_members() {
+    let mut w = example();
+    w["handoff"] = serde_json::from_slice(include_bytes!("../../../examples/publishing/studio-handoff.json")).unwrap();
+    assert!(project(&w).is_err());
+    w["destinations"] = json!(["archive","tiktok"]);
+    let r = project(&w).unwrap();
+    assert_eq!(r["handoff"]["assignments"], 2);
+    assert_eq!(r["handoff"]["artwork_selected"], true);
+    assert!(!r.to_string().contains("Example artist"));
+    assert!(!r.to_string().contains("cover.png"));
+    let mut other = w.clone();
+    other["handoff"]["metadata"]["description"] = json!("Revised");
+    assert_eq!(project(&other).unwrap()["steps"], r["steps"]);
+    other["handoff"]["assignments"][1]["id"] = json!("branded");
+    assert!(project(&other).is_err());
+    w["variants"] = json!([]);
+    assert!(project(&w).is_err());
+}

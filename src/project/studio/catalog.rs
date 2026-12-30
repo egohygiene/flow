@@ -4,8 +4,8 @@ use super::*;
 #[derive(Serialize)]
 pub(super) struct Member {
     pub(super) stage: String,
-    pub(super) plan_sha256: String,
-    pub(super) acceptance_sha256: String,
+    pub(super) plan_sha256: Option<String>,
+    pub(super) acceptance_sha256: Option<String>,
     pub(super) artifact: native::ArtifactDescription,
 }
 
@@ -87,12 +87,12 @@ pub(super) fn inventory(selected: &Selection, token: &dyn CancellationSignal) ->
             }
             total = total.checked_add(artifact.file.byte_count).ok_or_else(mismatch)?;
             members.push(Member {
-                stage: stage.clone(), plan_sha256: plan_sha256.clone(),
-                acceptance_sha256: acceptance_sha256.clone(), artifact,
+                stage: stage.clone(), plan_sha256: Some(plan_sha256.clone()),
+                acceptance_sha256: Some(acceptance_sha256.clone()), artifact,
             });
         }
     }
-    for member in snapshot.exports {
+    for member in snapshot.exports.into_iter().chain(handoff::artwork(selected, token)?) {
         if !paths.insert(native::path(&member.artifact.file.path)?) { return Err(mismatch()); }
         total = total.checked_add(member.artifact.file.byte_count).ok_or_else(mismatch)?;
         members.push(member);
@@ -103,7 +103,7 @@ pub(super) fn inventory(selected: &Selection, token: &dyn CancellationSignal) ->
     let mut report = json!({
         "schema_version":"flow.studio-catalog/v1", "plan_sha256":snapshot.report["plan_sha256"],
         "complete":snapshot.report["all_accepted"], "within_package_limits":within_limits,
-        "stages":snapshot.report["stages"], "members":members, "total_bytes":total,
+        "stages":snapshot.report["stages"], "members":members, "total_bytes":total, "handoff":handoff::details(selected),
         "provider_invoked":false, "approval_created":false, "current_qc_performed":false,
         "publication_authorized":false, "release_qualified":false
     });

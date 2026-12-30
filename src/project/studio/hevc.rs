@@ -126,7 +126,7 @@ pub(super) fn targets(selected: &Selection, source: Option<&native::Plan>,
                         stage["state"] = json!("accepted");
                         stage["acceptance_sha256"] = json!(digest);
                         member = Some(catalog::Member {
-                            stage: name, plan_sha256: hash(&bound)?, acceptance_sha256: digest,
+                            stage: name, plan_sha256: Some(hash(&bound)?), acceptance_sha256: Some(digest),
                             artifact: native::ArtifactDescription {
                                 artifact_id:id.clone(), purpose:"hevc_copy".into(), file,
                             },
