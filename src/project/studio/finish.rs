@@ -45,6 +45,7 @@ impl Binding<'_> {
             let policy = finish_policy(settings, &parent, &source.plan_sha256,
                                        &assets, manual.as_ref(), &w.metadata.language);
             let key = branch_key(self.selection, &row, &self.installed.cohort, &parent.master, &policy)?;
+            let key = recovery::branch(self.selection, &format!("variant:{id}"), key)?;
             let root = w.workspace.join(format!("finish-{id}-{key}"));
             let project = journey::Project {
                 schema_version: "flow.publishing-journey/v1".into(), metadata: w.metadata.clone(),

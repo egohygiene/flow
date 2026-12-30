@@ -111,6 +111,7 @@ impl<'a> Binding<'a> {
     {
         let p = &self.selection.studio;
         let key = branch_key(self.selection, &row, &self.installed.cohort, &source, policy)?;
+        let key = recovery::branch(self.selection, &row.role, key)?;
         let root = self.selection.work.workspace.join(format!("{}-{key}", row.role));
         let run = root.join("run");
         let configuration = configure(&key, &run.join("native/output"))?;

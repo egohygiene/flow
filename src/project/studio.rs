@@ -5,6 +5,8 @@ use std::path::PathBuf;
 mod jobs;
 mod guide;
 mod init;
+mod recovery;
+pub(crate) use recovery::recover;
 pub(crate) use init::{Starter, initialize};
 pub(crate) use guide::guide;
 mod hevc;
@@ -70,6 +72,8 @@ struct Work {
     schema_version: String,
     metadata: pilot::Metadata,
     workspace: PathBuf,
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    retries: std::collections::BTreeMap<String, String>,
     video: Option<PathBuf>,
     manual_srt: Option<PathBuf>,
     audio: Option<PathBuf>,
@@ -145,6 +149,7 @@ impl Selection {
         p.limits.validate()?;
         hevc::validate(self)?;
         inspection::validate(self)?;
+        recovery::validate(self)?;
         handoff::validate(self)?;
         native::path(&NativePath::from_path(&w.workspace))?;
         if w.workspace.parent().is_none() || (w.video.is_none() && w.audio.is_none() && w.manual_srt.is_none()) {
