@@ -386,3 +386,47 @@ For a run awaiting recovery, inspect the suggested `flow status` command
 and use only the owner's recovery procedure. An incomplete HEVC export
 requires separate inspection. Recovery never executes a provider, edits
 an old attempt or grants approval.
+
+### Rehearse before using a private song
+
+Use Node 18+, a local Rust toolchain, Task and reviewed FFmpeg binaries.
+Choose a canonical directory containing real executable files for
+`ffmpeg` and `ffprobe`. For Homebrew, resolve the formula's versioned bin
+directory first. Use a fresh output directory with an existing parent.
+FFmpeg needs lavfi, libx264 and AAC. This exercise generates a two-second
+test pattern with a test tone, a separate WAV and two manual SRT cues.
+
+```sh
+task studio:check
+task studio:rehearse TOOLS="$TOOLS" OUTPUT="$PWD/target/studio-preview"
+```
+
+The default runs the selected local FFmpeg tools and previews three Studio
+stages without invoking a Flow provider. Check `summary.json` for three
+planned and zero accepted stages. Nothing is published.
+
+For a complete local **synthetic** run, first verify a separate candidate
+installation and its trusted receipt. It must offer one implemented
+Aniflow `source-video-import-v1` row and one Renderflow
+`canonical-build-v1` row for this target, with support for the selected
+lyrics and audio formats. A recipe-only installation cannot pass this
+check. Use FFmpeg and FFprobe 8.0.1. Both acknowledgements below authorize
+real local, unconfined execution of those candidate binaries on generated
+inputs. Use only tools you trust and an isolated private location.
+
+```sh
+node tools/rehearse_studio_media.mjs --execute-synthetic \
+  "$PWD/target/debug/flow" "$TOOLS" "$PWD/target/studio-live" \
+  "$INSTALLATION" "$RECEIPT_SHA256" \
+  --acknowledge-trusted-unconfined --acknowledge-unqualified-candidate
+```
+
+The runner simulates one interrupted preparation, checks branch isolation,
+binds each approval to an exact generated source, and checks acceptance
+after every run. It assigns the imported master, captions and audio to
+Archive. It requires a new catalog digest with unchanged media, moves the
+package, verifies its membership and bytes, and expects a partial review
+report (exit 9). Check `summary.json`, `review.json` and `moved-package/`.
+A report still needs operator review. It grants no platform approval or
+release qualification. Retain partial output on failure. Each invocation
+requires a new directory and takes no personal media arguments.
