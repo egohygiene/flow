@@ -108,11 +108,13 @@ pub(super) struct Snapshot {
     pending: Vec<Job>,
 }
 
-pub(super) fn accepted_source(selected: &Selection, token: &dyn CancellationSignal) -> Result<native::Plan, Error> {
+pub(super) fn accepted_source(selected: &Selection, token: &dyn CancellationSignal)
+    -> Result<(native::Plan, native::Receipt), Error>
+{
     let binding = Binding::new(selected, token)?;
     let job = binding.inputs()?.into_iter().find(|j| j.id == "clean_master")
         .ok_or_else(|| invalid("select a source video"))?;
-    job.observe(token)?.accepted.map(|(plan, _)| plan)
+    job.observe(token)?.accepted
         .ok_or_else(|| invalid("accept the clean master before HEVC export"))
 }
 
@@ -153,7 +155,8 @@ pub(super) fn snapshot(selected: &Selection, token: &dyn CancellationSignal) -> 
         }
     }
     let mut exports = Vec::new();
-    for target in hevc::targets(selected, master.as_ref(), token)? {
+    let receipt = accepted.iter().find(|(id, _)| id == "clean_master").map(|(_, r)| r);
+    for target in hevc::targets(selected, master.as_ref(), receipt, token)? {
         stages.push(target.stage);
         if let Some(member) = target.member { exports.push(member); }
     }

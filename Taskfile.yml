@@ -188,6 +188,33 @@ tasks:
     cmds:
       - flow studio-package --preset "$FLOW_STUDIO_PRESET" --selection "$FLOW_STUDIO_SELECTION" --expect-catalog-sha256 "$FLOW_STUDIO_CATALOG_SHA256" --output-directory "$FLOW_STUDIO_OUTPUT" --format json
 
+  studio:hevc:
+    desc: Preview one eligible Studio HEVC copy before separate approval
+    requires:
+      vars: [PRESET, SELECTION, MEMBER]
+    env:
+      FLOW_STUDIO_PRESET: '{{.PRESET}}'
+      FLOW_STUDIO_SELECTION: '{{.SELECTION}}'
+      FLOW_STUDIO_MEMBER: '{{.MEMBER}}'
+    cmds:
+      - flow studio-hevc --preset "$FLOW_STUDIO_PRESET" --selection "$FLOW_STUDIO_SELECTION" --member "$FLOW_STUDIO_MEMBER" --format json
+
+  studio:report:
+    desc: Inspect a verified Studio handoff and its outstanding manual actions
+    requires:
+      vars: [PACKAGE, MANIFEST_SHA256]
+    env:
+      FLOW_STUDIO_PACKAGE: '{{.PACKAGE}}'
+      FLOW_STUDIO_MANIFEST: '{{.MANIFEST_SHA256}}'
+    cmds:
+      - |
+        code=0
+        flow studio-report --directory "$FLOW_STUDIO_PACKAGE" --manifest-sha256 "$FLOW_STUDIO_MANIFEST" --format human || code=$?
+        if [ "$code" -ne 9 ]; then
+          if [ "$code" -eq 0 ]; then exit 1; fi
+          exit "$code"
+        fi
+
   studio:verify:
     desc: Verify a moved studio package against its retained manifest digest
     requires:

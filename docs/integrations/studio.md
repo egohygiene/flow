@@ -40,7 +40,9 @@ Run `task studio:check` on macOS or Linux with Cargo and Node 18 or newer.
 This runs the rehearsal's own response tests, focused Rust tests and 18
 synthetic command cases against the local debug binary. Expect nine successful
 previews, seven input refusals and two missing-installation refusals.
-Temporary documents are removed afterwards. These cases exercise no codecs.
+Two additional checks exercise a synthetic handoff report and rejection
+of same-size tampering. Temporary documents are removed afterwards. These
+cases exercise no codecs.
 Without Task, run the following commands in order.
 
 ~~~sh
@@ -265,3 +267,35 @@ assignment. The example is a fragment, never a third required input.
 Packages with handoff fields use `flow.studio-package/v2` and carry the
 metadata in `manifest.json`. Other packages keep v1. The manifest omits
 the source locator of the cover. Treat the text and all files as private.
+
+## Get a publishing checklist
+
+For a v2 folder run the following from a checkout with the matching Flow
+build on PATH. The digest is the one saved separately at package creation.
+
+~~~sh
+task studio:report PACKAGE="$PACKAGE" MANIFEST_SHA256="$MANIFEST_SHA256"
+~~~
+
+The direct command returns **exit 9** for a valid report with manual actions
+pending. The Task shortcut recognizes this specific outcome. All other
+outcomes require investigation. The direct command can also save a private
+JSON report at a fresh absolute path outside the package and owner evidence.
+
+~~~sh
+flow studio-report --directory "$PACKAGE" --manifest-sha256 "$MANIFEST_SHA256" \
+  --output "$REPORT" --format json
+~~~
+
+To include historical [audio measurements](../audio-readiness.md) supply
+both `--audio-summary "$AUDIO_SUMMARY"` and
+`--audio-summary-sha256 "$AUDIO_SUMMARY_SHA256"`. Use the raw summary file,
+with its own retained digest. Omission keeps policy selection on the checklist.
+
+For each destination the report lists assigned package-relative files,
+selected text, recorded audio and remaining actions. Shared credits,
+description, tags and human reviews appear once. Keep unassigned files
+private. The report omits automatic source and tool locators. Your text
+can still contain private information. Read the [coverage rules](../publishing-readiness.md#studio-destination-coverage)
+before treating any file as a candidate for manual upload. Report creation
+does not perform fresh QC, change the package or contact a platform.
