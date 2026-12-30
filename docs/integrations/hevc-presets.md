@@ -218,6 +218,39 @@ record hardware and software evidence separately. The case-level
 `published` flag means a temporary local link was created. Nothing is sent
 to a platform. A forced stop can leave files in the private temporary tree.
 
+## One route with measured receipts
+
+Use trusted, reviewed development builds. This task automatically acknowledges
+local unconfined execution for a two-frame probe and two disposable, generated
+quick pack exports. It accepts no user video or destination. From the Flow
+checkout, with sibling Renderflow and Optiflow checkouts and both FFmpeg tools
+on PATH in the same directory, run
+
+```sh
+task hevc:contracts
+cargo build --locked --bin flow --target-dir target
+(cd ../renderflow && cargo build --locked --package renderflow-cli --bin renderflow --target-dir target)
+task hevc:rehearse HEVC_PRESET=software \
+  FLOW_BIN=./target/debug/flow RENDERFLOW_BIN=../renderflow/target/debug/renderflow \
+  OPTIFLOW_BENCH=../optiflow/scripts/optiflow-bench.mjs \
+  TOOLS_DIRECTORY="$(dirname "$(command -v ffmpeg)")"
+```
+
+Repeat separately on a Mac with `HEVC_PRESET=macos-nv12` and
+`HEVC_PRESET=macos-p010le`. To use Node directly, add `--measured` to
+the synthetic export command above. It prints a
+`flow.hevc-export-rehearsal/v2` report. A valid unavailable probe has
+`status: unavailable`, a reason and zero exports. Node exits 4 in that
+case. Task may wrap the exit code. Other failures stop the rehearsal.
+The command never tries another route automatically.
+
+A complete report covers a fresh sample and the two known 128×72, 60-frame
+inputs, one with AAC and one silent. The rehearsal refuses a probe approval
+as an export approval, rechecks tool identities, compares dimensions, color,
+duration, codecs and packet measurements, and exercises no-replace behavior.
+Record each report separately. A passing sample alone says nothing about
+a full export. Neither result confers release qualification.
+
 ## Provider responsibilities and outstanding qualification
 
 The plan targets Renderflow's
