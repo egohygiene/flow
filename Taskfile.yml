@@ -142,9 +142,43 @@ tasks:
     cmds:
       - node tools/test_studio_contract.mjs
       - node tools/test_studio_media_contract.mjs
+      - node tools/test_studio_mac_contract.mjs
       - cargo test --locked --lib project::studio
       - cargo build --locked --bin flow --target-dir "$PWD/target"
       - node tools/rehearse_studio.mjs "$PWD/target/debug/flow"
+
+  studio:mac:install:
+    desc: Test and install the local Flow source build in this Mac checkout
+    preconditions:
+      - sh: 'node -e "process.exit(process.platform === ''darwin'' && typeof require(''node:fs'').statfsSync === ''function'' ? 0 : 1)"'
+        msg: A Mac with Node 18.15+ is required
+    cmds:
+      - task: studio:check
+      - node tools/mac_studio.mjs --install
+
+  studio:mac:pilot:
+    desc: Probe a selected local MP4 and write a fresh private Studio import preview
+    requires:
+      vars: [VIDEO, TOOLS, OUTPUT]
+    env:
+      STUDIO_VIDEO: '{{.VIDEO}}'
+      STUDIO_TOOLS: '{{.TOOLS}}'
+      STUDIO_OUTPUT: '{{.OUTPUT}}'
+    cmds:
+      - node tools/mac_studio.mjs --preview "$STUDIO_VIDEO" "$STUDIO_TOOLS" "$STUDIO_OUTPUT"
+
+  studio:mac:upscale:
+    desc: Write a 2x offline project and inspect readiness without running Aniflow
+    requires:
+      vars: [VIDEO, TOOLS, OUTPUT, INSTALLATION, RECEIPT_SHA256]
+    env:
+      STUDIO_VIDEO: '{{.VIDEO}}'
+      STUDIO_TOOLS: '{{.TOOLS}}'
+      STUDIO_OUTPUT: '{{.OUTPUT}}'
+      STUDIO_INSTALLATION: '{{.INSTALLATION}}'
+      STUDIO_RECEIPT: '{{.RECEIPT_SHA256}}'
+    cmds:
+      - node tools/mac_studio.mjs --upscale "$STUDIO_VIDEO" "$STUDIO_TOOLS" "$STUDIO_OUTPUT" "$STUDIO_INSTALLATION" "$STUDIO_RECEIPT"
 
   studio:rehearse:
     desc: Generate synthetic media and preview Studio locally without approving any provider

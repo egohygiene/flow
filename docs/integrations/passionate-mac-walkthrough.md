@@ -7,6 +7,10 @@ tests, native Mac/CPU/GPU/FFmpeg/model/media and Homebrew execution remains **NO
 Review exact draft heads; source packets and formulas are not published,
 qualified one-shot installs. The dated ledgers retain historical source evidence.
 
+For the short local path, [install Flow and generate an offline 2× project](studio-mac.md).
+The Studio import preview and the managed upscale project have separate
+requirements. The native trial below still applies.
+
 ## What this journey needs
 
 Plain upscaling selects a video and an explicit spatial backend/model.
