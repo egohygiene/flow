@@ -1,0 +1,356 @@
+{
+  "schema_version": "flow.source-preservation/v1",
+  "observed_at": "2026-12-30T23:02:21Z",
+  "owner": "https://github.com/egohygiene/flow/issues/88",
+  "direction": "https://github.com/egohygiene/flow/issues/88#issuecomment-8233848828",
+  "destination_candidate": "incomprisllc/flow",
+  "transfer_authorized": false,
+  "repositories": [
+    {
+      "name": "flow",
+      "repository": "egohygiene/flow",
+      "branch": "main",
+      "source_commit": "b316af3b73f68604ef626249d83b936c182a8723",
+      "source_tree": "c69a6be8ed2ba9eb9b05dd26178a0a13e1135a9d",
+      "destination": ".",
+      "visibility": "public",
+      "counts": {
+        "entries": 1024,
+        "bytes": 10032818,
+        "executable": 7,
+        "links": 0,
+        "gitlinks": 0
+      },
+      "root_license": "MIT",
+      "copyright": "Copyright (c) 2026 Ego Hygiene",
+      "license_files": [
+        "LICENSE"
+      ],
+      "cargo": {
+        "rust_minimum": "1.85",
+        "toolchain": "1.85.0",
+        "manifests": [
+          {
+            "path": "Cargo.toml",
+            "package": "flow",
+            "version": "0.1.0"
+          }
+        ],
+        "locks": [
+          "Cargo.lock"
+        ]
+      },
+      "workflow_files": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/workflow-lint.yml"
+      ],
+      "open_issues": [
+        88,
+        192
+      ],
+      "open_pull_requests": [],
+      "tags": [],
+      "releases": [],
+      "failures_in_last_ten_main_runs": [
+        {
+          "run_id": 39563194331,
+          "workflow": "CI",
+          "commit": "aadf053d48ce8826ee5b9ca4a134985f4e7910e3"
+        },
+        {
+          "run_id": 39559891682,
+          "workflow": "CI",
+          "commit": "c673654fb7ad86569d3bb32f1412f5eb2fbf2bf3"
+        },
+        {
+          "run_id": 37028119865,
+          "workflow": "CI",
+          "commit": "4621df7437e0fdb278f025c75e9feb7298eb7bd9"
+        }
+      ],
+      "gitlinks": []
+    },
+    {
+      "name": "renderflow",
+      "repository": "egohygiene/renderflow",
+      "branch": "main",
+      "source_commit": "7bc06ed94c19052380e2bf5b18e48eba47d3b191",
+      "source_tree": "20eba0316c843c5dcf2ca5e28657cceb3646c1fe",
+      "destination": "projects/renderflow",
+      "visibility": "public",
+      "counts": {
+        "entries": 1142,
+        "bytes": 22649176,
+        "executable": 4,
+        "links": 0,
+        "gitlinks": 0
+      },
+      "root_license": "MIT",
+      "copyright": "Copyright (c) 2026 Ego Hygiene",
+      "license_files": [
+        "LICENSE",
+        "crates/renderflow-core/data/editorial/fonts/LICENSE.txt",
+        "examples/page-composition/raster-composition/LICENSE",
+        "examples/publication-summary/LICENSE.txt",
+        "tests/fixtures/golden-artifacts/v1/packs/lantern-map/LICENSE"
+      ],
+      "cargo": {
+        "rust_minimum": "1.94",
+        "toolchain": null,
+        "manifests": [
+          {
+            "path": "Cargo.toml",
+            "package": null,
+            "version": "0.3.0-rc.1"
+          },
+          {
+            "path": "crates/renderflow-api/Cargo.toml",
+            "package": "renderflow-api",
+            "version": "0.3.0-rc.1"
+          },
+          {
+            "path": "crates/renderflow-cli/Cargo.toml",
+            "package": "renderflow-cli",
+            "version": "0.3.0-rc.1"
+          },
+          {
+            "path": "crates/renderflow-core/Cargo.toml",
+            "package": "renderflow",
+            "version": "0.3.0-rc.1"
+          },
+          {
+            "path": "crates/renderflow-plugin-sdk/Cargo.toml",
+            "package": "renderflow-plugin-sdk",
+            "version": "0.3.0-rc.1"
+          }
+        ],
+        "locks": [
+          "Cargo.lock"
+        ]
+      },
+      "workflow_files": [
+        ".github/workflows/benchmarks.yml",
+        ".github/workflows/canonical-planner-fix.yml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/commitlint.yml",
+        ".github/workflows/conformance.yml",
+        ".github/workflows/docs.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/workflow-lint.yml"
+      ],
+      "open_issues": [],
+      "open_pull_requests": [],
+      "tags": [
+        {
+          "name": "v0.2.1",
+          "type": "tag",
+          "ref_sha": "14beb1a712b15d0a90c032685d49c123a39d6a75",
+          "commit": "96d1e55231c30449b12f4849d7cdda63853abc68"
+        }
+      ],
+      "releases": [],
+      "failures_in_last_ten_main_runs": [],
+      "gitlinks": []
+    },
+    {
+      "name": "optiflow",
+      "repository": "egohygiene/optiflow",
+      "branch": "main",
+      "source_commit": "d0cc0b2e9e0f060ec5f90475d4571290c9fee915",
+      "source_tree": "726ed8570f7936c7bbf34199b236780c8c29e1b0",
+      "destination": "projects/optiflow",
+      "visibility": "public",
+      "counts": {
+        "entries": 673,
+        "bytes": 9747134,
+        "executable": 4,
+        "links": 0,
+        "gitlinks": 1
+      },
+      "root_license": "MIT",
+      "copyright": "Copyright (c) 2026 Ego Hygiene",
+      "license_files": [
+        "LICENSE",
+        "docs/work/111/acl-adapter/LICENSE.exacl.txt",
+        "web/landing/LICENSE.launchkit"
+      ],
+      "cargo": {
+        "rust_minimum": "1.89",
+        "toolchain": "stable",
+        "manifests": [
+          {
+            "path": "Cargo.toml",
+            "package": "optiflow",
+            "version": "0.1.1"
+          },
+          {
+            "path": "fuzz/Cargo.toml",
+            "package": "optiflow-fuzz",
+            "version": "0.0.0"
+          }
+        ],
+        "locks": [
+          "Cargo.lock",
+          "fuzz/Cargo.lock"
+        ]
+      },
+      "workflow_files": [
+        ".github/workflows/adversarial.yml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/docs.yml",
+        ".github/workflows/identity.yml",
+        ".github/workflows/pages.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/security.yml",
+        ".github/workflows/workflow-lint.yml"
+      ],
+      "open_issues": [],
+      "open_pull_requests": [],
+      "tags": [
+        {
+          "name": "v0.1.0",
+          "type": "tag",
+          "ref_sha": "1e0381cb9e92616fabda2828f201ef1c1f2d4688",
+          "commit": "f04c82a0b0c677a2939ea351c4219602cd7181af"
+        },
+        {
+          "name": "v0.1.1",
+          "type": "tag",
+          "ref_sha": "e14acbcdf14a92e28f4efed7ebaf2a3f3d905cf0",
+          "commit": "b82599a2231e997d42fd9f26f4b59587f4ae14cf"
+        }
+      ],
+      "releases": [
+        {
+          "tag": "v0.1.1",
+          "url": "https://github.com/egohygiene/optiflow/releases/tag/v0.1.1",
+          "published_at": "2026-09-26T19:09:10Z",
+          "prerelease": false,
+          "assets": [
+            {
+              "id": 591272056,
+              "name": "binary-v0.1.1.tar.gz",
+              "bytes": 13089850,
+              "digest": "sha256:f576131f2695a218fabfaa5167fd16f17641c267194254a9e624303a8cf23e07"
+            },
+            {
+              "id": 591272060,
+              "name": "release-asset.sha256",
+              "bytes": 87,
+              "digest": "sha256:3237a290df587d61790757893b8ba7f9ba73f3ba074cf5a06f95f03d005f1c4c"
+            },
+            {
+              "id": 591272054,
+              "name": "release-evidence.json",
+              "bytes": 2345,
+              "digest": "sha256:6ebc87605568dd7667f4240b707d95191ba3b3970583b80f37e1684879fe22e2"
+            }
+          ]
+        },
+        {
+          "tag": "v0.1.0",
+          "url": "https://github.com/egohygiene/optiflow/releases/tag/v0.1.0",
+          "published_at": "2026-09-12T14:16:43Z",
+          "prerelease": false,
+          "assets": [
+            {
+              "id": 559380601,
+              "name": "binary-v0.1.0.tar.gz",
+              "bytes": 12149507,
+              "digest": "sha256:bf8f1340e7610457d5231ed75b3adee76ce99362278005bd492fcdab3cff1bb9"
+            },
+            {
+              "id": 559380602,
+              "name": "release-asset.sha256",
+              "bytes": 87,
+              "digest": "sha256:99597c05be161d3fbb66587760abb4e364ecb0aa21eadedd8f8235a260db45a4"
+            },
+            {
+              "id": 559380604,
+              "name": "release-evidence.json",
+              "bytes": 2175,
+              "digest": "sha256:917247f3fd8abfc5cb006d3a1bc378d57741aedcd5d98f23f0003ae41a42124e"
+            }
+          ]
+        }
+      ],
+      "failures_in_last_ten_main_runs": [],
+      "gitlinks": [
+        {
+          "path": "identity",
+          "source_commit": "481e284a77e0a7cc3bf25f40dc91a71120d036ef",
+          "source_tree": "d292bee82868be587405d263ba4f4522e242f25f",
+          "url": "https://github.com/egohygiene/identity.git"
+        }
+      ]
+    },
+    {
+      "name": "aniflow",
+      "repository": "egohygiene/aniflow",
+      "branch": "main",
+      "source_commit": "7fb0d49716add7d8ae4d38a930b641377466e64a",
+      "source_tree": "0ae80b23230d7256746f4ec664f89afbbf47f4bd",
+      "destination": "projects/aniflow",
+      "visibility": "public",
+      "counts": {
+        "entries": 2085,
+        "bytes": 23402539,
+        "executable": 9,
+        "links": 0,
+        "gitlinks": 0
+      },
+      "root_license": "MIT",
+      "copyright": "Copyright (c) 2026 Ego Hygiene",
+      "license_files": [
+        "LICENSE",
+        "third_party/release/aether/LICENSE",
+        "third_party/release/hygiene/LICENSE",
+        "third_party/release/relay/LICENSE"
+      ],
+      "cargo": {
+        "rust_minimum": "1.85",
+        "toolchain": "stable",
+        "manifests": [
+          {
+            "path": "Cargo.toml",
+            "package": "aniflow",
+            "version": "0.3.0"
+          }
+        ],
+        "locks": [
+          "Cargo.lock"
+        ]
+      },
+      "workflow_files": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/corpus.yml",
+        ".github/workflows/release-candidate.yml",
+        ".github/workflows/release-check.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/workflow-lint.yml"
+      ],
+      "open_issues": [],
+      "open_pull_requests": [],
+      "tags": [],
+      "releases": [],
+      "failures_in_last_ten_main_runs": [
+        {
+          "run_id": 39067597659,
+          "workflow": ".github/workflows/corpus.yml",
+          "commit": "5376c48c532513aa8cd5ca6f10ff8a3b16ec58a2"
+        },
+        {
+          "run_id": 39067598413,
+          "workflow": "CI",
+          "commit": "5376c48c532513aa8cd5ca6f10ff8a3b16ec58a2"
+        },
+        {
+          "run_id": 39067399915,
+          "workflow": "CI",
+          "commit": "fc1cbc0cc02b4b416de4c088bf59fa562f05779b"
+        }
+      ],
+      "gitlinks": []
+    }
+  ]
+}

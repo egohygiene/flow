@@ -1,0 +1,88 @@
+# Flow source preservation
+
+[Flow #88](https://github.com/egohygiene/flow/issues/88#issuecomment-8233848828)
+requests a reviewable route to a single writable home. This is the
+pre-migration inventory on December 30, 2026 after Flow #217–224 and
+Renderflow #550–551 merged, before these planning drafts. Re-query before
+any import. The [machine-readable map](sources.json) fixes the four Git
+commits, root trees, destinations, dependency manifests and launch context.
+
+| Origin | Proposed location | Tracked entries | Minimum Rust | Toolchain file |
+| --- | --- | ---: | --- | --- |
+| [flow @ b316af3b73](https://github.com/egohygiene/flow/tree/b316af3b73f68604ef626249d83b936c182a8723) | `.` | 1024 | 1.85 | 1.85.0 |
+| [renderflow @ 7bc06ed94c](https://github.com/egohygiene/renderflow/tree/7bc06ed94c19052380e2bf5b18e48eba47d3b191) | `projects/renderflow` | 1142 | 1.94 | None |
+| [optiflow @ d0cc0b2e9e](https://github.com/egohygiene/optiflow/tree/d0cc0b2e9e0f060ec5f90475d4571290c9fee915) | `projects/optiflow` | 673 | 1.89 | stable |
+| [aniflow @ 7fb0d49716](https://github.com/egohygiene/aniflow/tree/7fb0d49716add7d8ae4d38a930b641377466e64a) | `projects/aniflow` | 2085 | 1.85 | stable |
+
+A tree identifies every tracked path, mode and Git object. Entry counts
+exclude directories and include gitlinks. Bytes count blob sizes per path,
+excluding submodule contents. Audit a specific checkout from its root with
+`git rev-parse HEAD`, `git rev-parse HEAD^{tree}` and
+`git ls-tree -r --full-tree HEAD`. A source checkout must be clean and
+the named branch must still match. Keep untracked files and operator data
+out of the import. Every source is public and has an MIT root license.
+Keep each license, attribution, bundled third-party notice, branding and
+fixture-specific license in place. An MIT root is insufficient to clear
+third-party artwork, weights, fonts or trademarks.
+
+## Scope to carry forward
+
+- At observation all four PR queues were empty. [#88](https://github.com/egohygiene/flow/issues/88)
+  and [#192](https://github.com/egohygiene/flow/issues/192) were the two open
+  issues. Carry forward the [prior scope reconciliation](../source-reconciliation-20261215/README.md)
+  and [Studio checks](../studio-refresh.md), including closed predecessors.
+  Outstanding provider, Mac, recovery, quality, audit and release checks survive.
+- The map lists failures from the last ten main-branch workflow runs per
+  repository, including older Flow CI and Aniflow corpus runs. Check the
+  stored run IDs against their original commits. Skipped or absent runs
+  prove nothing about the pinned revisions. The ten merge commits had
+  zero observed Actions runs. Native tests are pending.
+- Preserve annotated tags and their peeled commits. Renderflow has a
+  v0.2.1 tag without a GitHub release. Optiflow has v0.1.0 and v0.1.1
+  releases. Recorded asset IDs, lengths and digests are GitHub metadata.
+  Independently download and verify the assets before cutover. Keep release
+  namespaces separate to prevent future tag collisions.
+- Optiflow's `identity` is a gitlink. Its exact commit resolves in
+  egohygiene/identity. Preserve the gitlink and nested declaration and
+  plan an explicit root registration for `projects/optiflow/identity`.
+  Never substitute Identity's current branch, flatten the link or initialize
+  it on behalf of a user.
+- Renderflow has its own workspace and relative CLI/API/SDK paths into
+  its core. Optiflow's fuzz package uses its own lock and a parent path.
+  Run each build from its project root. Review inherited rustup overrides,
+  Cargo config, task working directories, repository URLs and root-relative
+  test data. Nested GitHub workflows will be inert under `projects/`.
+  Retain them for parity and audit required root triggers before activation.
+
+## Preserve and restore
+
+Keep upstream repositories writable during preparation. Before cutover,
+freeze changes, reconcile all refs and refresh the map. Preserve a full
+mirror and a verified bundle of advertised branches and tags per project
+in private storage. Export release assets, issues, PRs, review history,
+Pages settings, rules and integration configuration separately. Git does
+not retain those records. Keep permission-bearing credentials outside any
+inventory. Also preserve the exact Identity commit in a separate mirror.
+
+The following is an example recovery drill for one existing clean clone.
+Use new paths under a private directory, one per repository. Set `PIN`
+and `TREE` from the map. Repeat for each source before any cutover.
+
+```sh
+set -eu
+test ! -e "$BUNDLE" && test ! -e "$RESTORED" || exit 1
+git bundle create "$BUNDLE" --all
+git bundle verify "$BUNDLE"
+git clone --no-checkout "$BUNDLE" "$RESTORED"
+git -C "$RESTORED" fsck --full
+test "$(git -C "$RESTORED" rev-parse "$PIN^{tree}")" = "$TREE"
+git -C "$RESTORED" switch --detach "$PIN"
+```
+
+A working clone can omit upstream refs. Compare with the full mirror before
+relying on a bundle. If a source differs, stop and retain both histories.
+If a later pilot fails, discard only its disposable rehearsal, keep original
+remotes authoritative and reconcile new work before resuming writes.
+An eventual hosting transfer needs its own permission, tested restoration
+and URL/redirect plan. A public lookup of `incomprisllc/flow` returned
+404. Availability, target permissions and redirect support are unknown.
