@@ -3,6 +3,8 @@ use super::*;
 use std::path::PathBuf;
 
 mod jobs;
+mod refresh;
+pub(crate) use refresh::preview as refresh_preview;
 mod guide;
 mod init;
 mod recovery;

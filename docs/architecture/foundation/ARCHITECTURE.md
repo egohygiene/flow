@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.61.0
+version: 0.62.0
 status: draft
 owners:
   - egohygiene
@@ -1308,3 +1308,17 @@ names rather than sanitizing them. Unicode source, tool, asset and workspace
 paths remain supported where the selected native interface admits them;
 relative delivery member names retain Aniflow's portable ASCII contract.
 Native plan/status/QC and separate approvals retain their existing authority.
+
+## Reviewed Studio refresh
+
+Studio can inspect one bounded target list alongside the preset and work.
+The operator pins the exact refresh document. The existing extension catalog
+compares its declarations, lock and observations. Plans expose candidate
+reasons, versioned identities and effects. The live Studio snapshot remains
+the authority for installed work. A refresh reads local evidence only.
+
+Renderflow owns route quality, cost, source choice and shared derivatives.
+Flow consumes reviewed structured results and projects dependency changes,
+storage limits and retained observations. A preview can recommend reuse.
+Native approval, media validation, mutation and publishing each remain
+separate gates. The sibling CLIs and libraries remain independently usable.
