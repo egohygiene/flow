@@ -1,5 +1,8 @@
 # Plan two HEVC encodes
 
+For a first run with generated clips, see the
+[local verification checklist](../work/192/README.md).
+
 [Flow #192](https://github.com/egohygiene/flow/issues/192) starts with discovery
 and dry-run planning. To compare the proposed encoders on the same master, run
 these commands at the repository root.

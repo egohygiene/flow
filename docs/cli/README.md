@@ -38,6 +38,15 @@ published-release evidence remains unavailable; their candidate source routes us
 explicit artifacts without source-worktree imports.
 All original #53 dependencies and release/clean-install acceptance remain open.
 
+## HEVC presets
+
+Use `flow ffmpeg-presets --format json` for controls, constraints and
+operation names. `ffmpeg-plan` reads the requested pipeline.
+`ffmpeg-probe` previews an independent synthetic trial and `ffmpeg-export`
+previews one real step. The two execution approvals are separate. See the
+[command examples](../integrations/hevc-presets.md) and
+[local verification steps](../work/192/README.md).
+
 ## Selected operation
 
 Author an explicit [request](command-request.example.json) with normalized

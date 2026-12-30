@@ -147,6 +147,14 @@ fn contract() -> Value {
 pub fn catalog() -> Value {
     json!({
         "schema_version": "flow.ffmpeg-presets/v1",
+        "commands": {
+            "plan": "ffmpeg-plan", "readiness": "ffmpeg-probe", "export": "ffmpeg-export",
+            "step_selection": "zero_based_index_required_for_multiple_steps",
+            "approval": "independent_preview_digest_per_operation",
+            "readiness_sample": "two_generated_frames_320x240",
+            "readiness_authorizes_export": false,
+            "release_qualified": false
+        },
         "request": {
             "schema_version": SCHEMA, "max_bytes": MAX_BYTES, "max_steps": MAX_STEPS,
             "paths": "absolute_posix_mp4",
@@ -280,6 +288,13 @@ mod tests {
         let result = plan(EXAMPLE).unwrap();
         assert_eq!(result, plan(EXAMPLE).unwrap());
         let discovery = catalog();
+        let commands = &discovery["commands"];
+        for (role, name) in [("plan","ffmpeg-plan"), ("readiness","ffmpeg-probe"), ("export","ffmpeg-export")] {
+            assert_eq!(commands[role], name);
+            assert!(crate::command::delivery::COMMANDS.contains(&name));
+        }
+        assert_eq!(commands["readiness_authorizes_export"], false);
+        assert_eq!(commands["release_qualified"], false);
         assert_eq!(result["contract"], discovery["contract"]);
         assert_eq!(result["contract"]["provider"], "renderflow");
         assert_eq!(result["contract"]["required_tool"], "ffmpeg");

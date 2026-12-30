@@ -1,6 +1,46 @@
 version: '3'
 
 tasks:
+  hevc:local:
+    desc: Check and build trusted sibling sources, then rehearse one explicit HEVC route on generated clips
+    silent: true
+    requires:
+      vars: [HEVC_PRESET]
+    env:
+      FLOW_LOCAL_HEVC_ROUTE: '{{.HEVC_PRESET}}'
+    cmds:
+      - |
+        set -eu
+        case "$FLOW_LOCAL_HEVC_ROUTE" in
+          software|macos-nv12|macos-p010le) ;;
+          *) echo 'Select software, macos-nv12 or macos-p010le.' >&2; exit 2 ;;
+        esac
+        if [ ! -f ../renderflow/Cargo.toml ] || [ ! -f ../optiflow/scripts/optiflow-bench.mjs ]; then
+          echo 'Expected trusted sibling checkouts ../renderflow and ../optiflow.' >&2
+          exit 2
+        fi
+        for program in node cargo ffmpeg; do
+          command -v "$program" >/dev/null || { echo "Missing $program on PATH." >&2; exit 2; }
+        done
+        tools=$(dirname "$(command -v ffmpeg)")
+        if [ ! -x "$tools/ffprobe" ]; then
+          echo 'Expected ffprobe beside ffmpeg. Use hevc:rehearse to supply a different tools directory.' >&2
+          exit 2
+        fi
+        node --test tools/test_hevc_rehearsal.mjs >&2
+        cargo test --locked --lib command::ffmpeg_ >&2
+        cargo test --locked --lib runner::parent_pipe_tests >&2
+        cargo build --locked --bin flow --target-dir target >&2
+        (
+          cd ../renderflow
+          cargo test --locked --package renderflow --lib hevc
+          cargo build --locked --package renderflow-cli --bin renderflow --target-dir target
+        ) >&2
+        node tools/rehearse_hevc.mjs --export-synthetic-only --measured \
+          --preset "$FLOW_LOCAL_HEVC_ROUTE" --flow ./target/debug/flow \
+          --renderflow ../renderflow/target/debug/renderflow \
+          --optiflow-bench ../optiflow/scripts/optiflow-bench.mjs --tools-directory "$tools"
+
   hevc:contracts:
     desc: Check the HEVC plan, readiness and receipt contracts without media tools
     cmds:
