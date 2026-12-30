@@ -5,6 +5,20 @@ pub(super) fn execute(
     args: &Arguments,
     token: &dyn CancellationSignal,
 ) -> Result<Option<Envelope>, Error> {
+    if args.command == "studio-report" {
+        let exact = |option: &str| args.options.get(option).and_then(|v| v.to_str())
+            .filter(|s| pin(s)).ok_or_else(|| error(Code::Usage, "exact report input digest required"));
+        let audio = match (args.options.contains_key("--audio-summary"),
+                           args.options.contains_key("--audio-summary-sha256")) {
+            (true, true) => Some((path(args, "--audio-summary")?, exact("--audio-summary-sha256")?)),
+            (false, false) => None,
+            _ => return Err(error(Code::Usage, "select both audio summary and its digest")),
+        };
+        let output = args.options.get("--output").map(|_| path(args, "--output")).transpose()?;
+        let value = project::studio::report(&path(args, "--directory")?, exact("--manifest-sha256")?,
+            audio, output.as_deref(), token)?;
+        return success(&args.command, value, Outcome::Partial).map(Some);
+    }
     if args.command == "studio-hevc" {
         let name = args.options.get("--member").and_then(|s| s.to_str())
             .ok_or_else(|| error(Code::Usage, "select an HEVC member by ID"))?;
@@ -143,4 +157,36 @@ pub(super) fn execute(
         )
         .map(Some)
     }
+}
+
+/// Use JSON quoting for operator text, including any control characters.
+pub(super) fn human_report(value: &serde_json::Value) -> String {
+    use std::fmt::Write;
+    let mut line = String::new();
+    let _ = writeln!(line, "\n{}  ·  {} files  ·  {} bytes",
+        value["work"]["title"], value["file_count"], value["total_bytes"]);
+    let _ = writeln!(line, "Creators  {}\nDescription  {}\nTags  {}",
+        value["creators"], value["description"], value["tags"]);
+    let _ = writeln!(line, "\nVerified package  {}", value["package_manifest_sha256"]);
+    let _ = writeln!(line, "Manual review required. No fresh QC or publishing authorization.");
+    for row in value["destinations"].as_array().into_iter().flatten() {
+        let state = if row["primary_assigned"] == true { "media assigned" } else { "missing primary media" };
+        let _ = writeln!(line, "\n{}  ·  {state}", row["destination"]);
+        if !row["fields"].is_null() { let _ = writeln!(line, "  Copy  {}", row["fields"]); }
+        for file in row["files"].as_array().into_iter().flatten() {
+            let _ = writeln!(line, "  {}  {}  {} bytes", file["id"], file["relative"], file["byte_count"]);
+        }
+        for audio in row["recorded_audio"].as_array().into_iter().flatten() {
+            let _ = writeln!(line, "  Recorded audio  {audio}");
+        }
+        for action in row["actions"].as_array().into_iter().flatten() {
+            let _ = writeln!(line, "  - {}  {}", action["payload_id"], action["reason"]);
+        }
+    }
+    let _ = writeln!(line, "\nPrivate unassigned files  {}", value["unassigned_private_files"]);
+    let _ = writeln!(line, "\nShared decisions and checks");
+    for action in value["actions"].as_array().into_iter().flatten() {
+        let _ = writeln!(line, "  - {}  {}", action["review_scope"], action["reason"]);
+    }
+    line
 }

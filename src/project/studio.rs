@@ -6,6 +6,8 @@ mod jobs;
 mod hevc;
 mod inspection;
 mod handoff;
+mod report;
+pub(crate) use report::report;
 pub(crate) use hevc::export;
 mod finish;
 mod plan;

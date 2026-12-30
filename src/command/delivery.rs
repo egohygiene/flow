@@ -121,6 +121,7 @@ pub const COMMANDS: &[&str] = &[
     "studio-prepare",
     "studio-package",
     "studio-verify",
+    "studio-report",
     "project-resolve",
     "project-source-plan",
     "project-preview",
@@ -406,6 +407,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             "studio-hevc" => &["--preset", "--selection", "--member", "--approve-sha256"],
             "studio-prepare" => &["--preset", "--selection", "--expect-plan-sha256"],
             "studio-package" => &["--preset", "--selection", "--expect-catalog-sha256", "--output-directory"],
+            "studio-report" => &["--directory", "--manifest-sha256", "--audio-summary", "--audio-summary-sha256", "--output"],
             "studio-verify" => &["--directory", "--manifest-sha256"],
             "project-resolve" => &["--preset", "--selection", "--output"],
             "project-source-plan" => &["--project", "--output"],
@@ -641,6 +643,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             "studio-hevc" => &["--preset", "--selection", "--member"],
             "studio-prepare" => &["--preset", "--selection", "--expect-plan-sha256"],
             "studio-package" => &["--preset", "--selection", "--expect-catalog-sha256", "--output-directory"],
+            "studio-report" => &["--directory", "--manifest-sha256"],
             "studio-verify" => &["--directory", "--manifest-sha256"],
             "project-resolve" => &["--preset", "--selection", "--output"],
             "project-source-plan" => &["--project", "--output"],
@@ -1248,6 +1251,8 @@ pub fn render(value: &Envelope, presentation: Presentation) -> Result<Vec<u8>, E
             if let Some(result) = &value.result {
                 if result["schema_version"] == "flow.release-matrix/v1" {
                     text.push_str(&native_delivery::human_matrix(result));
+                } else if result["schema_version"] == "flow.studio-report/v1" {
+                    text.push_str(&project_delivery::human_report(result));
                 } else {
                     text.push_str(
                         &serde_json::to_string_pretty(result)

@@ -336,7 +336,7 @@ fn audio_rows(
     }
     Ok((rows, protected))
 }
-fn observe(
+pub(crate) fn observe(
     request: &Request,
     token: &dyn CancellationSignal,
 ) -> Result<(Report, Vec<PathBuf>), Error> {

@@ -1,10 +1,11 @@
 // Exercise the local source build with fixed, synthetic, read-only commands.
 import {spawnSync} from "node:child_process";
 import {createHash} from "node:crypto";
-import {mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync} from "node:fs";
+import {mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {isAbsolute, join} from "node:path";
 import {document, requireCheck} from "./hevc_contract.mjs";
+import {checkReport, reportFixture} from "./studio_report_contract.mjs";
 import {checkStudio, studioCases} from "./studio_contract.mjs";
 
 const flow = process.argv[2];
@@ -35,7 +36,26 @@ try {
       "Unexpected local changes");
     console.log("PASS  " + test.name);
   }
-  console.log(tests.length + " checks passed. Synthetic preview and refusal checks only.");
+  const folder = join(root, "package");
+  mkdirSync(folder);
+  mkdirSync(join(folder, "archive"));
+  const data = Buffer.from("synthetic bytes for receipt tests only");
+  const fixture = reportFixture(sha(data), data.length);
+  const manifest = JSON.stringify(fixture, null, 2) + "\n";
+  const output = join(folder, fixture.files[0].path);
+  writeFileSync(output, data, {flag: "wx", mode: 0o600});
+  writeFileSync(join(folder, "manifest.json"), manifest, {flag: "wx", mode: 0o600});
+  const runReport = () => spawnSync(flow, ["studio-report", "--directory", folder,
+    "--manifest-sha256", sha(manifest), "--format", "json"],
+    {encoding: "utf8", timeout: 15000, maxBuffer: 1048576, shell: false});
+  const checked = runReport();
+  checkReport(checked.status, document(checked.stdout), sha(manifest), fixture, root);
+  writeFileSync(output, Buffer.alloc(data.length, 42));
+  const refused = runReport();
+  const error = document(refused.stdout);
+  requireCheck(refused.status === 3 && error.command === "studio-report" && error.result === null &&
+    error.diagnostics[0].code === "stale_plan", "Studio accepted tampered bytes or failed unexpectedly");
+  console.log(tests.length + " selection cases and two synthetic report checks passed. No media qualification.");
 } finally {
   rmSync(root, {recursive: true, force: true});
 }

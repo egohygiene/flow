@@ -270,6 +270,29 @@ pub(crate) fn readiness(root: &Path, expected: &str, token: &dyn CancellationSig
     })
 }
 
+/// Read the portable copy and assignments after the readiness owner has
+/// verified the package against the same digest.
+pub(super) fn copy_fields(root: &Path, expected: &str) -> Result<Value, Error> {
+    let raw = command::read_document(&root.join("manifest.json"), MAX_DOCUMENT)?;
+    if command::hash(&raw) != expected { return Err(changed()); }
+    let manifest: Manifest = command::strict_json::decode(&raw, MAX_DOCUMENT as usize)?;
+    if manifest.schema_version != "flow.studio-package/v2" {
+        return Err(invalid("studio-report requires a v2 Studio handoff package"));
+    }
+    let h = manifest.handoff.ok_or_else(changed)?;
+    let mut unassigned = vec![];
+    for f in &manifest.files {
+        if !h.assignments.iter().any(|a| a.stage == f.stage && a.artifact_id == f.artifact_id) {
+            unassigned.push(&f.path);
+        }
+    }
+    Ok(json!({
+        "catalog_sha256":manifest.catalog_sha256, "metadata":manifest.metadata,
+        "operator":h.metadata, "unassigned":unassigned, "file_count":manifest.files.len(),
+        "total_bytes":manifest.total_bytes
+    }))
+}
+
 fn protect(selected: &Selection, preset: &Path, work: &Path, root: &Path) -> Result<(), Error> {
     native::path(&NativePath::from_path(root))?;
     let w = &selected.work;
