@@ -92,7 +92,7 @@ access your files. The process is unconfined.
 
 ~~~sh
 cargo build --locked --bin flow
-cargo build --locked --manifest-path ../renderflow/Cargo.toml -p renderflow --bin renderflow --target-dir ../renderflow/target
+cargo build --locked --manifest-path ../renderflow/Cargo.toml -p renderflow-cli --bin renderflow --target-dir ../renderflow/target
 export_one() {
   ./target/debug/flow ffmpeg-export --request "$(pwd -P)/one.json" \
     --provider-executable "$(cd ../renderflow && pwd -P)/target/debug/renderflow" \
@@ -116,6 +116,22 @@ media checks, frame and stream counts, decoded format and retained output
 bytes. Keep this JSON alongside the file. If the process exits unexpectedly
 or evidence is missing, inspect the file and any staging directory before
 retrying. No automatic removal, resume, chain, remote transfer or fallback.
+
+## Request measured evidence
+
+Set `"receipt_version": 2` alongside `preset` in an individual pipeline
+step, or set the same field inside the Studio `hevc` settings for its
+members. The default is 1. Review the resolved step and new approval
+before running. A Studio v2 member gets a separate output and evidence
+key. Old accepted outputs keep their existing paths.
+
+Use a Renderflow build with `video encode-hevc --receipt-version 2`.
+Flow verifies the ordered tracks, timing bounds, source representation,
+encoder, geometry and color on both first receipt and later reuse. A v1
+response cannot satisfy a v2 job. If the provider cannot emit that version,
+inspect the destination before retrying. Never upgrade evidence by editing
+the version field. The report omits tag values and records their preserved
+count. It conveys no release or publication permission.
 
 ## Execute explicit dependencies
 

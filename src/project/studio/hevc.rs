@@ -9,15 +9,19 @@ pub(super) struct Settings {
     provider: FilePin,
     tools_directory: PathBuf,
     presets: BTreeMap<String, Value>,
+    #[serde(default = "ffmpeg_presets::initial_receipt", skip_serializing_if = "legacy_receipt")]
+    receipt_version: u8,
 }
 
 fn settings(selected: &Selection) -> Result<&Settings, Error> {
     selected.studio.hevc.as_ref().ok_or_else(|| invalid("select HEVC settings in the studio preset"))
 }
 
-fn step(input: &str, output: &str, preset: &Value) -> Result<Value, Error> {
+fn legacy_receipt(version: &u8) -> bool { *version == 1 }
+
+fn step(input: &str, output: &str, preset: &Value, receipt_version: u8) -> Result<Value, Error> {
     let raw = bytes(&json!({"schema_version":"flow.ffmpeg-pipeline/v1","source":input,
-        "steps":[{"input":input,"output":output,"preset":preset}]}))?;
+        "steps":[{"input":input,"output":output,"preset":preset,"receipt_version":receipt_version}]}))?;
     Ok(ffmpeg_presets::plan(&raw)?["steps"][0].clone())
 }
 
@@ -42,16 +46,18 @@ pub(super) fn validate(selected: &Selection) -> Result<(), Error> {
             || !id.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"-_".contains(&b)) {
             return Err(invalid("invalid HEVC member name"));
         }
-        step("/preview/source.mp4", "/preview/copy.mp4", preset)?;
+        step("/preview/source.mp4", "/preview/copy.mp4", preset, config.receipt_version)?;
     }
     Ok(())
 }
 
 pub(super) fn summary(selected: &Selection, id: &str) -> Result<Value, Error> {
-    let preset = &settings(selected)?.presets[id];
+    let config = settings(selected)?;
+    let preset = &config.presets[id];
     let mut row = cascade::row(&format!("hevc:{id}"), "renderflow", &["hevc_preset"],
         &["clean_master"], &["hevc_preview", "final_media"]);
-    row["preset"] = step("/preview/source.mp4", "/preview/copy.mp4", preset)?["preset"].clone();
+    row["preset"] = step("/preview/source.mp4", "/preview/copy.mp4", preset, config.receipt_version)?["preset"].clone();
+    if config.receipt_version == 2 { row["receipt_version"] = json!(2); }
     row["maximum_input_bytes"] = json!(1_073_741_824u64);
     Ok(row)
 }
@@ -81,8 +87,11 @@ fn job(selected: &Selection, source: &native::Plan, receipt: &native::Receipt, m
     let key = hash(&json!({"executables":tools,"id":id, "source_plan":source.plan_sha256,
         "parent_acceptance":parent_digest, "master":master,
         "provider":config.provider, "tools":config.tools_directory, "preset":preset}))?;
+    let key = if config.receipt_version == 2 {
+        hash(&json!({"base":key,"receipt_version":2}))?
+    } else { key };
     let base = selected.work.workspace.join(format!("hevc-{id}-{key}"));
-    let step = step(utf8(&input)?, utf8(&base.with_extension("mp4"))?, preset)?;
+    let step = step(utf8(&input)?, utf8(&base.with_extension("mp4"))?, preset, config.receipt_version)?;
     let bound = ffmpeg_export::bind(&step, &key, &native::path(&config.provider.path)?,
         &config.tools_directory, Some(&base.with_extension("json")), Some(parent_digest), token)?;
     if bound["identities"] != tools || bound["identities"]["source_sha256"] != master.sha256
