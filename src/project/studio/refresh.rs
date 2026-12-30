@@ -7,6 +7,7 @@ use crate::{
 
 mod profiles;
 mod history;
+mod fingerprints;
 mod availability;
 mod budget;
 mod routes;
@@ -25,6 +26,8 @@ struct Packet {
     #[serde(default)]
     original_bytes: std::collections::BTreeMap<String, u64>,
     max_working_bytes: Option<u64>,
+    #[serde(default)]
+    observe_inputs: bool,
     renderflow: Option<routes::Report>,
 }
 
@@ -39,6 +42,8 @@ struct Target {
     source: String,
     media_type: String,
     configuration: Value,
+    #[serde(default)]
+    profile_configuration: std::collections::BTreeMap<String, Value>,
     #[serde(default = "profiles::defaults")]
     profiles: Vec<String>,
     estimate: Option<budget::Estimate>,
@@ -67,7 +72,10 @@ fn parse(raw: &[u8], digest: &str) -> Result<Packet, Error> {
             || !ids.insert(&t.id) || !identifier(&t.source) || !identifier(&t.mode)
             || t.capability.is_empty() || t.capability.len() > 192
             || t.media_type.is_empty() || t.media_type.len() > 192
-            || !t.configuration.is_object() {
+            || !t.configuration.is_object()
+            || t.profile_configuration.iter().any(|(name, config)|
+                !matches!(name.as_str(), "default" | "quality" | "storage" | "compatibility" | "full")
+                    || !config.is_object()) {
             return Err(invalid("unique named targets and explicit configuration objects required"));
         }
     }
@@ -90,7 +98,8 @@ fn resolve(packet: &Packet, token: &dyn CancellationSignal) -> Result<Vec<Value>
             "publisher_id":chosen.publisher_id(), "integrity":chosen.integrity(),
             "capability":chosen.capability(), "mode":chosen.execution_mode().name,
             "limits":chosen.execution_mode().limits, "trust":chosen.trust(),
-            "granted":chosen.granted_permissions()
+            "granted":chosen.granted_permissions(), "requested":chosen.requested_permissions(),
+            "execution_mode":chosen.execution_mode(), "fallback":chosen.fallback_policy()
         }));
         rows.push(json!({"id":t.id, "source":t.source, "media_type":t.media_type,
             "resolution":outcome.evidence(), "binding":binding, "execution_authorized":false}));
@@ -109,18 +118,22 @@ pub(crate) fn preview(preset: &Path, work: &Path, path: &Path, expected: &str,
         return Err(invalid("keep refresh inputs outside generated and inspected directories"));
     }
     let raw = command::read_document(path, MAX_PACKET as u64)?;
-    let packet = parse(&raw, expected)?;
+    let mut packet = parse(&raw, expected)?;
     let baseline = previous.as_ref().map(|(file, pin)|
         history::read(file, pin, &selected)).transpose()?;
     let mut targets = resolve(&packet, token)?;
     let order = profiles::choose(&packet, &mut targets, profile, targets_arg)?;
     availability::annotate(&packet, &selected.work, &order, &mut targets)?;
     let routes = routes::verify(&packet, &mut targets)?;
+    let inputs = fingerprints::observe(&mut packet, &selected, token)?;
     let resources = budget::assess(&packet, &selected, &order, &mut targets)?;
     for row in &mut targets {
         row["explicitly_selected"] = json!(targets_arg.is_some() && row["selection"] == "requested");
     }
-    let changes = history::compare(baseline.as_ref(), &mut targets)?;
+    let mut changes = history::compare(baseline.as_ref(), &mut targets)?;
+    changes["branches"] = fingerprints::compare(
+        &packet, &selected.work, &inputs, profile, &order, baseline.as_ref(), &mut targets,
+    )?;
     let native = if selected.studio.installation.is_some() {
         Some(plan::snapshot(&selected, token)?.report)
     } else { None };
@@ -129,6 +142,7 @@ pub(crate) fn preview(preset: &Path, work: &Path, path: &Path, expected: &str,
         "native_plan":native, "refresh_sha256":expected, "lock_id":packet.lock.lock_id,
         "profile":profile, "requested":targets_arg, "evaluation_order":order,
         "work_id":selected.work.metadata.work_id, "changes":changes,
+        "observed_inputs":inputs,
         "resources":resources, "renderflow":routes,
         "targets":targets, "provider_invoked":false, "approval_created":false,
         "execution_authorized":false, "publication_authorized":false, "release_qualified":false,
@@ -136,6 +150,9 @@ pub(crate) fn preview(preset: &Path, work: &Path, path: &Path, expected: &str,
     let pin = hash(&result)?;
     result["preview_sha256"] = json!(pin);
     cancelled(token)?;
+    for input in inputs.values() {
+        input.current(selected.studio.limits.max_input_bytes, token)?;
+    }
     plan::current(&selected, preset, work)?;
     if let Some((file, pin)) = previous {
         if command::hash(&command::read_document(&file, history::MAX_PREVIOUS)?) != pin {
