@@ -132,6 +132,16 @@ tasks:
     cmds:
       - python3 -B "$REALM_LOCAL_CI_CHECKOUT/tools/realm_local_ci.py" run --repository . --act "$REALM_LOCAL_CI_ACT" --output "$REALM_LOCAL_CI_OUTPUT" --cloud-network
 
+  project:cascade:
+    desc: Inspect selected publishing work and artifact prerequisites without running providers
+    requires:
+      vars: [PRESET, SELECTION]
+    env:
+      FLOW_PROJECT_PRESET: '{{.PRESET}}'
+      FLOW_PROJECT_SELECTION: '{{.SELECTION}}'
+    cmds:
+      - flow project-cascade --preset "$FLOW_PROJECT_PRESET" --selection "$FLOW_PROJECT_SELECTION" --format json
+
   project:resolve:
     desc: Resolve an explicit reusable publishing preset into a new project file
     requires:

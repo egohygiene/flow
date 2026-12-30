@@ -1,5 +1,6 @@
 //! One publishing project over selected installed interfaces and existing native
 //! configuration owners. Preview is read-only; prepare writes a fresh bundle.
+pub mod cascade;
 pub mod preset;
 pub mod journey;
 pub mod upscale;
