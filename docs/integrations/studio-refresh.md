@@ -117,3 +117,25 @@ a custom transform in its configuration. A change propagates through
 descendants without invalidating siblings. `changes.branches` includes
 excluded candidates for comparison. Always check inclusion and budgets.
 A stable digest identifies a candidate, never a completed or reusable file.
+
+## Reconcile retained outputs without replaying effects
+
+With observed inputs and a pinned previous envelope, add a `receipts`
+object keyed by target ID to the new packet. Each entry carries the old
+`preview_sha256`, that row's old `branch_sha256` and an `outcome` object.
+Use `{"status":"interrupted"}` or `{"status":"failed"}` for unfinished
+work. For `completed`, include the canonical absolute output `path` inside
+the work's private workspace, positive `byte_count`, output `sha256` and
+`input_sha256` of the direct input file. Never supply a path to an original.
+
+Read each row's `recovery`. An interrupted or failed branch needs owner
+inspection. A changed branch needs a fresh output. Healthy independent
+branches can remain candidates. A descendant must wait for its verified
+parent. Studio re-reads matching files before returning. Missing, changed,
+unselected and non-cacheable outputs are never hits. The evidence comes
+from the operator and does not prove semantic correctness or provenance.
+
+Replay the same preview to recheck. No refresh invocation auto-resumes,
+writes a replacement, repeats external actions or authorizes cache use.
+Use native Studio's separate recovery and fresh approval procedure when
+repairing real provider work. Preserve incomplete work for inspection.
