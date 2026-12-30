@@ -6,6 +6,7 @@ use crate::{
 };
 
 mod profiles;
+mod availability;
 
 const MAX_PACKET: usize = 1_048_576;
 const MAX_TARGETS: usize = 64;
@@ -102,6 +103,7 @@ pub(crate) fn preview(preset: &Path, work: &Path, path: &Path, expected: &str,
     let packet = parse(&raw, expected)?;
     let mut targets = resolve(&packet, token)?;
     let order = profiles::choose(&packet, &mut targets, profile, targets_arg)?;
+    availability::annotate(&packet, &selected.work, &order, &mut targets)?;
     let native = if selected.studio.installation.is_some() {
         Some(plan::snapshot(&selected, token)?.report)
     } else { None };

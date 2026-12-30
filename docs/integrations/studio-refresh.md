@@ -35,3 +35,19 @@ set. Studio includes required parent targets as dependencies. Roots are
 source names an exact target. The preview rejects cycles, missing parents,
 duplicate selectors and cross-profile requests. Evaluation order includes
 inactive targets so their availability remains explainable.
+
+## Read each row
+
+The example connects timing evidence, a lossless archive, a listening copy,
+manual SRT conversion and a review video. The compact video deliberately has
+no matching processor. These are synthetic capabilities. No file is produced.
+
+Read `selection` for the profile decision and `reason` for reachability,
+including for excluded targets. A missing root, unknown extension, media
+mismatch, denied catalog resolution or blocked parent prevents reaching an
+output. Only exact media types and a family wildcard like `video/*` match.
+Input extensions provide hints only. Provider preconditions and content
+validation remain outstanding. The catalog carries individual denial reasons.
+Observation and content transformation rows are distinct. External actions,
+including network, AI, source mutation, deletion, signing and publication,
+remain blocked even when the catalog resolves them.

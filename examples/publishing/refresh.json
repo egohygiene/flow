@@ -62,6 +62,34 @@
           "org.egohygiene.synthetic-adapters"
         ],
         "fallback": "explicit-resume"
+      },
+      {
+        "capability_id": "renderflow/archive",
+        "ordered_extensions": [
+          "org.egohygiene.synthetic-adapters"
+        ],
+        "fallback": "before-effects"
+      },
+      {
+        "capability_id": "renderflow/listening",
+        "ordered_extensions": [
+          "org.egohygiene.synthetic-adapters"
+        ],
+        "fallback": "before-effects"
+      },
+      {
+        "capability_id": "renderflow/lyrics",
+        "ordered_extensions": [
+          "org.egohygiene.synthetic-adapters"
+        ],
+        "fallback": "before-effects"
+      },
+      {
+        "capability_id": "renderflow/review",
+        "ordered_extensions": [
+          "org.egohygiene.synthetic-adapters"
+        ],
+        "fallback": "before-effects"
       }
     ]
   },
@@ -170,6 +198,110 @@
           "deterministic": true,
           "cacheable": true,
           "loss": "none",
+          "content_changes": true,
+          "effects": [
+            "filesystem-read",
+            "filesystem-write",
+            "subprocess"
+          ]
+        },
+        {
+          "capability_id": "renderflow/archive",
+          "domain": "renderflow",
+          "configuration_schema": "synthetic.renderflow-archive/v1",
+          "accepts": [
+            "audio/wav"
+          ],
+          "produces": [
+            "audio/flac"
+          ],
+          "preconditions": [
+            "synthetic.source-readable/v1"
+          ],
+          "postconditions": [
+            "synthetic.output-valid/v1"
+          ],
+          "deterministic": true,
+          "cacheable": true,
+          "loss": "none",
+          "content_changes": true,
+          "effects": [
+            "filesystem-read",
+            "filesystem-write",
+            "subprocess"
+          ]
+        },
+        {
+          "capability_id": "renderflow/listening",
+          "domain": "renderflow",
+          "configuration_schema": "synthetic.renderflow-listening/v1",
+          "accepts": [
+            "audio/flac"
+          ],
+          "produces": [
+            "audio/mpeg"
+          ],
+          "preconditions": [
+            "synthetic.source-readable/v1"
+          ],
+          "postconditions": [
+            "synthetic.output-valid/v1"
+          ],
+          "deterministic": true,
+          "cacheable": true,
+          "loss": "declared",
+          "content_changes": true,
+          "effects": [
+            "filesystem-read",
+            "filesystem-write",
+            "subprocess"
+          ]
+        },
+        {
+          "capability_id": "renderflow/lyrics",
+          "domain": "renderflow",
+          "configuration_schema": "synthetic.renderflow-lyrics/v1",
+          "accepts": [
+            "application/x-subrip"
+          ],
+          "produces": [
+            "text/vtt"
+          ],
+          "preconditions": [
+            "synthetic.source-readable/v1"
+          ],
+          "postconditions": [
+            "synthetic.output-valid/v1"
+          ],
+          "deterministic": true,
+          "cacheable": true,
+          "loss": "none",
+          "content_changes": true,
+          "effects": [
+            "filesystem-read",
+            "filesystem-write",
+            "subprocess"
+          ]
+        },
+        {
+          "capability_id": "renderflow/review",
+          "domain": "renderflow",
+          "configuration_schema": "synthetic.renderflow-review/v1",
+          "accepts": [
+            "video/mp4"
+          ],
+          "produces": [
+            "video/mp4"
+          ],
+          "preconditions": [
+            "synthetic.source-readable/v1"
+          ],
+          "postconditions": [
+            "synthetic.output-valid/v1"
+          ],
+          "deterministic": true,
+          "cacheable": true,
+          "loss": "declared",
           "content_changes": true,
           "effects": [
             "filesystem-read",
@@ -295,6 +427,75 @@
       "source": "video",
       "media_type": "application/vnd.aniflow.temporal-evidence+json",
       "configuration": {}
+    },
+    {
+      "id": "archive",
+      "capability": "renderflow/archive",
+      "domain": "renderflow",
+      "mode": "synthetic-process",
+      "kind": "process",
+      "source": "audio",
+      "media_type": "audio/flac",
+      "configuration": {},
+      "profiles": [
+        "default",
+        "quality"
+      ]
+    },
+    {
+      "id": "listening",
+      "capability": "renderflow/listening",
+      "domain": "renderflow",
+      "mode": "synthetic-process",
+      "kind": "process",
+      "source": "archive",
+      "media_type": "audio/mpeg",
+      "configuration": {},
+      "profiles": [
+        "compatibility",
+        "storage"
+      ]
+    },
+    {
+      "id": "lyrics",
+      "capability": "renderflow/lyrics",
+      "domain": "renderflow",
+      "mode": "synthetic-process",
+      "kind": "process",
+      "source": "manual_srt",
+      "media_type": "text/vtt",
+      "configuration": {},
+      "profiles": [
+        "default",
+        "compatibility"
+      ]
+    },
+    {
+      "id": "review",
+      "capability": "renderflow/review",
+      "domain": "renderflow",
+      "mode": "synthetic-process",
+      "kind": "process",
+      "source": "video",
+      "media_type": "video/mp4",
+      "configuration": {},
+      "profiles": [
+        "quality"
+      ]
+    },
+    {
+      "id": "compact",
+      "capability": "renderflow/compact",
+      "domain": "renderflow",
+      "mode": "synthetic-process",
+      "kind": "process",
+      "source": "review",
+      "media_type": "video/mp4",
+      "configuration": {},
+      "profiles": [
+        "storage",
+        "compatibility"
+      ]
     }
   ]
 }
