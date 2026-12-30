@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.60.0
+version: 0.61.0
 status: draft
 owners:
   - egohygiene
@@ -1214,6 +1214,23 @@ alone reads the allowlisted environment. Existing complete-profile validation,
 setup/doctor and exact preparation pin checks remain unchanged; configuration
 resolution grants no execution, installation or readiness.
 See [configuration](../../ai/configuration.md) and proposed ADR-0015.
+
+## Guided Studio workflow
+
+The Studio guide reads the selected preset and work document. Without an
+installation, the guide only projects the dependency graph. With a selected
+installation it observes the existing plans, receipts and provider bindings.
+A reviewed plan digest permits preparation. A separate complete catalog
+digest and fresh directory permit private packaging. Each command performs
+one selected operation. Guidance cannot approve a plan, invoke a provider,
+resume a run, install a tool, or submit work to an account.
+
+Starter generation uses explicit media roles and fresh private files.
+A starter without the required installation and tool identities remains a
+preview. Recovery keeps earlier generations and exposes blocked work
+separately from completed siblings. Use the native owner's recovery path.
+Only a verified receipt or verified package can move a stage to completion.
+Synthetic fixtures and native Mac observations remain separate evidence.
 
 ## Publishing integrations
 

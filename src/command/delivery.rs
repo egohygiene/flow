@@ -115,6 +115,7 @@ pub const COMMANDS: &[&str] = &[
     "publication-project-catalog",
     "publication-project-status",
     "project-cascade",
+    "studio",
     "studio-hevc",
     "studio-catalog",
     "studio-plan",
@@ -404,6 +405,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             "png-finalize-authorize" => &["--review", "--approval", "--preview", "--native-authorization", "--approved-by", "--allow-irreversible-finalization", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
             "png-finalize" => &["--review", "--approval", "--authorization", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
             "project-cascade" | "studio-plan" | "studio-catalog" => &["--preset", "--selection"],
+            "studio" => &["--preset", "--work", "--expect-plan-sha256", "--expect-catalog-sha256", "--output-directory"],
             "studio-hevc" => &["--preset", "--selection", "--member", "--approve-sha256"],
             "studio-prepare" => &["--preset", "--selection", "--expect-plan-sha256"],
             "studio-package" => &["--preset", "--selection", "--expect-catalog-sha256", "--output-directory"],
@@ -640,6 +642,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             "png-finalize-authorize" => &["--review", "--approval", "--preview", "--native-authorization", "--approved-by", "--allow-irreversible-finalization", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
             "png-finalize" => &["--review", "--approval", "--authorization", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
             "project-cascade" | "studio-plan" | "studio-catalog" => &["--preset", "--selection"],
+            "studio" => &["--preset", "--work"],
             "studio-hevc" => &["--preset", "--selection", "--member"],
             "studio-prepare" => &["--preset", "--selection", "--expect-plan-sha256"],
             "studio-package" => &["--preset", "--selection", "--expect-catalog-sha256", "--output-directory"],
@@ -1251,6 +1254,8 @@ pub fn render(value: &Envelope, presentation: Presentation) -> Result<Vec<u8>, E
             if let Some(result) = &value.result {
                 if result["schema_version"] == "flow.release-matrix/v1" {
                     text.push_str(&native_delivery::human_matrix(result));
+                } else if result["schema_version"] == "flow.studio-guide/v1" {
+                    text.push_str(&project_delivery::human_guide(result));
                 } else if result["schema_version"] == "flow.studio-report/v1" {
                     text.push_str(&project_delivery::human_report(result));
                 } else {

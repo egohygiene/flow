@@ -5,6 +5,18 @@ pub(super) fn execute(
     args: &Arguments,
     token: &dyn CancellationSignal,
 ) -> Result<Option<Envelope>, Error> {
+    if args.command == "studio" {
+        let optional_pin = |key: &str| args.options.get(key).map(|v| {
+            v.to_str().filter(|s| pin(s)).ok_or_else(|| error(Code::Usage, "exact reviewed SHA-256 required"))
+        }).transpose();
+        let output = args.options.get("--output-directory").map(|_| path(args, "--output-directory")).transpose()?;
+        let value = project::studio::guide(
+            &path(args, "--preset")?, &path(args, "--work")?,
+            optional_pin("--expect-plan-sha256")?, optional_pin("--expect-catalog-sha256")?,
+            output.as_deref(), token,
+        )?;
+        return success(&args.command, value, Outcome::Complete).map(Some);
+    }
     if args.command == "studio-report" {
         let exact = |option: &str| args.options.get(option).and_then(|v| v.to_str())
             .filter(|s| pin(s)).ok_or_else(|| error(Code::Usage, "exact report input digest required"));
@@ -189,4 +201,54 @@ pub(super) fn human_report(value: &serde_json::Value) -> String {
         let _ = writeln!(line, "  - {}  {}", action["review_scope"], action["reason"]);
     }
     line
+}
+
+fn quoted(arg: &str) -> String {
+    if !arg.is_empty() && arg.bytes().all(|b| b.is_ascii_alphanumeric() || b"-_./:".contains(&b)) {
+        arg.to_owned()
+    } else {
+        format!("'{}'", arg.replace('\'', "'\\''"))
+    }
+}
+
+/// Display only. Reject terminal controls and separate operator input from literal arguments.
+pub(super) fn human_guide(value: &serde_json::Value) -> String {
+    use std::fmt::Write;
+    let mut out = String::new();
+    let _ = writeln!(out, "\nWork {}  ·  {}", value["work_id"], value["phase"]);
+    for row in value["stages"].as_array().into_iter().flatten() {
+        let id = row["id"].as_str().unwrap_or("unknown");
+        let state = row["state"].as_str().unwrap_or("unknown");
+        let _ = writeln!(out, "  {id:<28}  {state}");
+    }
+    for row in value["next"].as_array().into_iter().flatten() {
+        let _ = writeln!(out, "\n{}  {}", row["stage"].as_str().unwrap_or("studio"),
+            row["note"].as_str().unwrap_or_default());
+        let Some(argv) = row["argv"].as_array() else { continue; };
+        if argv.is_empty() { continue; }
+        if argv.iter().any(|v| v.as_str().is_none_or(|s| s.chars().any(char::is_control))) {
+            out.push_str("  Inspect the JSON argument array for non-printable characters.\n");
+            continue;
+        }
+        let command = argv.iter().filter_map(|v| v.as_str()).map(quoted).collect::<Vec<_>>().join(" ");
+        let suffix = match row["required_value"].as_str() {
+            Some("REVIEWER") => " \"${REVIEWER:?set a reviewer after inspecting this plan}\"",
+            Some("PACKAGE") => " \"${PACKAGE:?choose a fresh directory}\"",
+            _ => "",
+        };
+        let _ = writeln!(out, "  {command}{suffix}");
+    }
+    out
+}
+
+#[cfg(test)]
+mod guide_tests {
+    use super::*;
+    #[test]
+    fn display_quotes_untrusted_paths_without_running_them() {
+        assert_eq!(quoted("flow"), "flow");
+        assert_eq!(quoted("a b ' 雪 $(touch file)"), "'a b '\\'' 雪 $(touch file)'");
+        let guide = serde_json::json!({"next":[{"argv":["flow","run","\u{001b}[2J"]}]});
+        assert!(!human_guide(&guide).contains('\u{001b}'));
+    }
 }

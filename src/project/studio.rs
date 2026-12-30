@@ -3,6 +3,8 @@ use super::*;
 use std::path::PathBuf;
 
 mod jobs;
+mod guide;
+pub(crate) use guide::guide;
 mod hevc;
 mod inspection;
 mod handoff;
