@@ -183,3 +183,29 @@ This checks integrity against your saved digest. It does not authenticate
 the sender, certify loudness, repeat a visual review or grant upload rights.
 Use the [pilot delivery commands](../delivery-package.md) for existing pilot
 packages. The two manifest formats have independent verification commands.
+
+## Optional HEVC copies
+
+Put the object in [studio-hevc.json](../../examples/publishing/studio-hevc.json)
+under `hevc` in the studio preset. Replace the placeholder provider file pin
+with the exact trusted Renderflow executable, SHA-256 and byte count. Supply
+a private, trusted directory containing ffmpeg and ffprobe. Add
+`"hevc": ["software"]` to the work file, or explicitly choose `mac` for
+hardware-only VideoToolbox. Omission requests no HEVC copies.
+
+After the clean master is accepted, preview the selected member. Inspect
+its provider, tools, input, settings, output and evidence paths before
+supplying the reported `approval_sha256` as `HEVC_PIN`.
+
+~~~sh
+flow studio-hevc --preset "$PRESET" --selection "$WORK" --member software --format json
+flow studio-hevc --preset "$PRESET" --selection "$WORK" --member software \
+  --approve-sha256 "${HEVC_PIN:?review this HEVC job first}" \
+  --acknowledge-trusted-unconfined --acknowledge-unqualified-candidate --format json
+~~~
+
+The [local HEVC contract](hevc-presets.md) requires an eligible MP4 master
+of at most 1 GiB. An unsupported master blocks the selected copy. Remove
+that selection to package other outputs. There is no silent remux, size
+guarantee or hardware fallback. Retain both the output and evidence in the
+workspace. The next catalog checks both before including the copy.

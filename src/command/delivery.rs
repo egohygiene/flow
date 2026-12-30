@@ -115,6 +115,7 @@ pub const COMMANDS: &[&str] = &[
     "publication-project-catalog",
     "publication-project-status",
     "project-cascade",
+    "studio-hevc",
     "studio-catalog",
     "studio-plan",
     "studio-prepare",
@@ -203,6 +204,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
                 || ![
                     "approve",
                     "ffmpeg-export",
+                    "studio-hevc",
                     "managed-approve",
                     "upscale-approve",
                     "upscale-preflight",
@@ -225,7 +227,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
         }
         if key == "--acknowledge-unqualified-candidate" {
             if candidate_ack
-                || !["approve", "ffmpeg-export", "pilot-approve", "suite-install", "managed-approve", "upscale-approve"].contains(&command.as_str())
+                || !["approve", "ffmpeg-export", "studio-hevc", "pilot-approve", "suite-install", "managed-approve", "upscale-approve"].contains(&command.as_str())
             {
                 return Err(error(
                     Code::Usage,
@@ -401,6 +403,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             "png-finalize-authorize" => &["--review", "--approval", "--preview", "--native-authorization", "--approved-by", "--allow-irreversible-finalization", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
             "png-finalize" => &["--review", "--approval", "--authorization", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
             "project-cascade" | "studio-plan" | "studio-catalog" => &["--preset", "--selection"],
+            "studio-hevc" => &["--preset", "--selection", "--member", "--approve-sha256"],
             "studio-prepare" => &["--preset", "--selection", "--expect-plan-sha256"],
             "studio-package" => &["--preset", "--selection", "--expect-catalog-sha256", "--output-directory"],
             "studio-verify" => &["--directory", "--manifest-sha256"],
@@ -635,6 +638,7 @@ pub fn parse(values: Vec<OsString>) -> Result<Arguments, Error> {
             "png-finalize-authorize" => &["--review", "--approval", "--preview", "--native-authorization", "--approved-by", "--allow-irreversible-finalization", "--output", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
             "png-finalize" => &["--review", "--approval", "--authorization", "--evidence-request", "--verification-directory", "--verification-policy", "--policy-sha256", "--verifier-executable", "--verifier-sha256"],
             "project-cascade" | "studio-plan" | "studio-catalog" => &["--preset", "--selection"],
+            "studio-hevc" => &["--preset", "--selection", "--member"],
             "studio-prepare" => &["--preset", "--selection", "--expect-plan-sha256"],
             "studio-package" => &["--preset", "--selection", "--expect-catalog-sha256", "--output-directory"],
             "studio-verify" => &["--directory", "--manifest-sha256"],

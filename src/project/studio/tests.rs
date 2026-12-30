@@ -216,3 +216,33 @@ fn retained_share_must_be_strictly_below_the_selected_limit() {
     assert!(check(105_000_000).is_err());
     assert!(check(105_000_001).is_err());
 }
+
+#[test]
+fn studio_hevc_selects_only_named_presets_from_the_clean_master() {
+    let mut p: Value = serde_json::from_slice(CONFIG).unwrap();
+    p["hevc"] = serde_json::from_slice(include_bytes!("../../../examples/publishing/studio-hevc.json")).unwrap();
+    let mut work = example();
+    let preview = |p: &Value, w: &Value| cascade(&serde_json::to_vec(p).unwrap(), &serde_json::to_vec(w).unwrap());
+    assert_eq!(preview(&p, &work).unwrap()["steps"].as_array().unwrap().len(), 4);
+    work["hevc"] = json!(["software", "mac"]);
+    let report = preview(&p, &work).unwrap();
+    assert_eq!(report["steps"][4]["id"], "hevc:software");
+    assert_eq!(report["steps"][5]["depends_on"], json!(["clean_master"]));
+    assert_eq!(report["steps"][5]["preset"]["pixel_format"], "p010le");
+    assert!(!report.to_string().contains("/synthetic"));
+    for bad in [json!(["mac","mac"]), json!(["typo"])] {
+        work["hevc"] = bad;
+        assert!(preview(&p, &work).is_err());
+    }
+    work["hevc"] = json!(["mac"]);
+    p["hevc"]["presets"]["mac"]["crf"] = json!(21);
+    assert!(preview(&p, &work).is_err());
+}
+
+#[test]
+fn studio_export_requires_an_explicit_selected_member() {
+    let parse = |argv: &[&str]| crate::command::delivery::parse(argv.iter()
+        .map(|v| std::ffi::OsString::from(*v)).collect());
+    assert!(parse(&["studio-hevc","--preset","/p","--selection","/w"]).is_err());
+    assert!(parse(&["studio-hevc","--preset","/p","--selection","/w","--member","mac"]).is_ok());
+}

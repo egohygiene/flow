@@ -5,6 +5,13 @@ pub(super) fn execute(
     args: &Arguments,
     token: &dyn CancellationSignal,
 ) -> Result<Option<Envelope>, Error> {
+    if args.command == "studio-hevc" {
+        let name = args.options.get("--member").and_then(|s| s.to_str())
+            .ok_or_else(|| error(Code::Usage, "select an HEVC member by ID"))?;
+        let value = project::studio::export(&path(args, "--preset")?, &path(args, "--selection")?,
+            name, args, token)?;
+        return success(&args.command, value, Outcome::Complete).map(Some);
+    }
     if matches!(args.command.as_str(), "studio-package" | "studio-verify") {
         let packaging = args.command == "studio-package";
         let option = if packaging { "--expect-catalog-sha256" } else { "--manifest-sha256" };

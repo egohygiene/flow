@@ -95,7 +95,16 @@ struct Observed {
 pub(super) struct Snapshot {
     pub(super) report: Value,
     pub(super) accepted: Vec<(String, native::Receipt)>,
+    pub(super) exports: Vec<catalog::Member>,
     pending: Vec<Job>,
+}
+
+pub(super) fn accepted_source(selected: &Selection, token: &dyn CancellationSignal) -> Result<native::Plan, Error> {
+    let binding = Binding::new(selected, token)?;
+    let job = binding.inputs()?.into_iter().find(|j| j.id == "clean_master")
+        .ok_or_else(|| invalid("select a source video"))?;
+    job.observe(token)?.accepted.map(|(plan, _)| plan)
+        .ok_or_else(|| invalid("accept the clean master before HEVC export"))
 }
 
 pub(super) fn snapshot(selected: &Selection, token: &dyn CancellationSignal) -> Result<Snapshot, Error> {
@@ -117,8 +126,8 @@ pub(super) fn snapshot(selected: &Selection, token: &dyn CancellationSignal) -> 
         if observed.item["state"] == "needs_preparation" { pending.push(job); }
         stages.push(observed.item);
     }
-    if let Some(source) = master {
-        for job in binding.finishes(&source)? {
+    if let Some(source) = &master {
+        for job in binding.finishes(source)? {
             let mut observed = job.observe(token)?;
             if let Some((_, receipt)) = observed.accepted {
                 accepted.push((job.id.clone(), receipt));
@@ -134,6 +143,11 @@ pub(super) fn snapshot(selected: &Selection, token: &dyn CancellationSignal) -> 
                                "depends_on":["clean_master"]}));
         }
     }
+    let mut exports = Vec::new();
+    for target in hevc::targets(selected, master.as_ref(), token)? {
+        stages.push(target.stage);
+        if let Some(member) = target.member { exports.push(member); }
+    }
     let mut report = json!({
         "schema_version":"flow.studio-plan/v1", "selection":selected.summary()?,
         "stages":stages, "preparable":pending.iter().map(|j| &j.id).collect::<Vec<_>>(),
@@ -143,7 +157,7 @@ pub(super) fn snapshot(selected: &Selection, token: &dyn CancellationSignal) -> 
     });
     let pin = hash(&report)?;
     report["plan_sha256"] = json!(pin);
-    Ok(Snapshot { report, pending, accepted })
+    Ok(Snapshot { report, pending, accepted, exports })
 }
 
 pub(super) fn documents(preset: &Path, work: &Path) -> Result<Selection, Error> {

@@ -1,0 +1,24 @@
+{
+  "provider": {
+    "path": {
+      "encoding": "utf8",
+      "value": "/synthetic/bin/renderflow"
+    },
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "byte_count": 2048
+  },
+  "tools_directory": "/synthetic/tools",
+  "presets": {
+    "software": {
+      "id": "hevc-software-quality",
+      "version": 1,
+      "crf": 22
+    },
+    "mac": {
+      "id": "hevc-macos-quality",
+      "version": 1,
+      "pixel_format": "p010le",
+      "quality": 65
+    }
+  }
+}
