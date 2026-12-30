@@ -1,5 +1,40 @@
 # Plan one work with a studio preset
 
+## Create a private starter
+
+Use an existing private parent directory and a new output directory.
+Select only the inputs you have. This example assumes an MP4 with AAC on
+stream 1, manually timed English lyrics and a separate WAV.
+
+~~~sh
+flow studio-init --work-id demo --title "Example song" --creator "Example artist" \
+  --video "$VIDEO" --video-audio aac_stream1 --manual-srt "$SRT" --language en \
+  --audio "$WAV" --output-directory "$NEW_PROJECT" --format json
+export PRESET="$NEW_PROJECT/studio.json" WORK="$NEW_PROJECT/work.json"
+flow studio --preset "$PRESET" --work "$WORK"
+~~~
+
+For a silent video use `--video-audio no_audio`. For a lyrics-only work
+select only `--manual-srt` and `--language` along with the required work ID
+and output directory. If you have a reviewed processing recipe, use
+`--video-configuration "$RECIPE"` in place of the import audio policy.
+Add `--preparation "$MARKER"` only for a matching managed recipe.
+
+The command creates `studio.json` and `work.json` plus a conversion profile
+for selected WAV audio. It reads the generated files back, creates no run,
+and refuses existing directories. Title defaults to the work ID. Language
+defaults to `und` unless manual lyrics require an explicit language.
+The starter selects archive only, with no assignments. Use the catalog to
+assign actual members later.
+
+For live planning, include `--installation-root "$INSTALLATION"` and
+`--receipt-sha256 "$RECEIPT_SHA256"` together. For a live movie import also
+include `--tools-directory "$TOOLS" --tools-version 8.0.1` after independently
+checking both FFmpeg and FFprobe. This records the declared version and
+observed file hashes. It never launches programs to guess a version.
+Without these inputs you can preview a starter, then configure the missing
+installation and tool fields. No example hashes are treated as real.
+
 ## Follow the guide
 
 With the source build on PATH, start here and repeat after each decision.

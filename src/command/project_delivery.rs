@@ -5,6 +5,22 @@ pub(super) fn execute(
     args: &Arguments,
     token: &dyn CancellationSignal,
 ) -> Result<Option<Envelope>, Error> {
+    if args.command == "studio-init" {
+        let text = |k: &str| args.options.get(k).map(|v| v.to_str().map(str::to_owned)
+            .ok_or_else(|| error(Code::Usage, "expected UTF-8 metadata"))).transpose();
+        let selected = |k: &str| args.options.get(k).map(|_| path(args, k)).transpose();
+        let starter = project::studio::Starter {
+            work_id:text("--work-id")?.ok_or_else(|| error(Code::Usage, "work ID required"))?,
+            title:text("--title")?, language:text("--language")?, creator:text("--creator")?,
+            video:selected("--video")?, video_audio:text("--video-audio")?,
+            recipe:selected("--video-configuration")?, preparation:selected("--preparation")?,
+            audio:selected("--audio")?, manual_srt:selected("--manual-srt")?,
+            installation:selected("--installation-root")?, receipt:text("--receipt-sha256")?,
+            tools:selected("--tools-directory")?, tools_version:text("--tools-version")?,
+        };
+        let result = project::studio::initialize(&starter, &path(args, "--output-directory")?, token)?;
+        return success(&args.command, result, Outcome::Complete).map(Some);
+    }
     if args.command == "studio" {
         let optional_pin = |key: &str| args.options.get(key).map(|v| {
             v.to_str().filter(|s| pin(s)).ok_or_else(|| error(Code::Usage, "exact reviewed SHA-256 required"))
