@@ -98,3 +98,22 @@ profile inclusion. A newly discovered output outside the active profile
 stays excluded. Narrowing or widening this preview cannot execute an output.
 Select and review an actual native plan separately. No previous approval
 or prior provider action is imported.
+
+## Identify affected branches
+
+The default only resolves declarations. `branch_sha256` stays null for
+unread originals. To compare local media, review the paths in the work file
+and set `observe_inputs` to true in the new pinned packet. Studio hashes
+each selected video, audio and manual SRT file under native limits, uses
+its measured size instead of any estimate, then checks each pin again.
+Keep the report private because it includes input paths.
+
+A branch depends on its original or parent key, applicable language,
+input/output types, selected producer and permissions, route edge, and
+effective configuration. Optional `profile_configuration` maps a profile
+name to a complete replacement configuration object. Profile membership
+alone does not make unchanged media stale. Declare metadata that affects
+a custom transform in its configuration. A change propagates through
+descendants without invalidating siblings. `changes.branches` includes
+excluded candidates for comparison. Always check inclusion and budgets.
+A stable digest identifies a candidate, never a completed or reusable file.
