@@ -3,7 +3,7 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.65.0
+version: 0.66.0
 status: draft
 owners:
   - egohygiene
@@ -20,6 +20,15 @@ supersedes: []
 ---
 
 # Flow Architecture
+
+## HEVC readiness
+
+The `ffmpeg-probe` preview binds the request digest, selected preset,
+provider and media tool identities separately from export. Only a fresh
+probe approval and both trust acknowledgements permit a call to the
+Renderflow diagnostic with synthetic frames. Flow verifies the result
+against the bound tools. Readiness, export permission and host qualification
+are independent. A failed route has no automatic fallback.
 
 ## Measured HEVC export evidence
 
