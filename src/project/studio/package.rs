@@ -175,6 +175,7 @@ fn protect(selected: &Selection, preset: &Path, work: &Path, root: &Path) -> Res
     if let Some(installation) = &p.installation { separate(&native::path(&installation.root)?)?; }
     for dir in &p.tool_directories { separate(&native::path(dir)?)?; }
     if let Some(audio) = &p.audio { separate(&audio.options)?; }
+    if let Some(scan) = &w.inspection { separate(&scan.directory)?; }
     if let Some(Source::Recipe { configuration, preparation }) = &p.source {
         separate(configuration)?;
         if let Some(pin) = preparation { separate(&native::path(&pin.path)?)?; }

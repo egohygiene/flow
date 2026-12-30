@@ -9,6 +9,7 @@ pub(super) struct Job {
 }
 
 pub(super) enum Input {
+    Inspection(Box<inspection::Binding>),
     Finish(Box<journey::Project>),
     Initial {
         request: Box<native::Request>,
@@ -97,6 +98,9 @@ impl<'a> Binding<'a> {
             jobs.push(self.initial(row, pin, &policy, None, |_, output| {
                 bytes(&audio_configuration(&audio, &options, output)?)
             })?);
+        }
+        if let Some(scope) = &w.inspection {
+            jobs.push(inspection::job(self.selection, scope, self.token)?);
         }
         Ok(jobs)
     }

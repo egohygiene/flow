@@ -18,6 +18,10 @@ impl Job {
     fn materialize(&self, token: &dyn CancellationSignal) -> Result<(), Error> {
         cancelled(token)?;
         match &self.input {
+            Input::Inspection(binding) => {
+                create(&self.root)?;
+                binding.prepare(&self.root, token)?;
+            }
             Input::Finish(project) => {
                 journey::prepare(project, token)?;
             }
@@ -38,6 +42,7 @@ impl Job {
 
     fn load(&self, token: &dyn CancellationSignal) -> Result<(PathBuf, native::Plan), Error> {
         match &self.input {
+            Input::Inspection(_) => Err(invalid("inspection uses a released command plan")),
             Input::Finish(project) => finish::reopen(project, &self.root, token),
             Input::Initial { request, configuration, source, provider, descriptor } => {
                 let file = self.root.join("native-plan.json");
@@ -60,6 +65,10 @@ impl Job {
         let mut item = json!({"id":self.id, "branch_sha256":self.key, "directory":self.root,
             "state":"needs_preparation","provider_invoked":false});
         if !directory_exists(&self.root)? {
+            return Ok(Observed { item, accepted: None });
+        }
+        if let Input::Inspection(binding) = &self.input {
+            binding.observe(&self.root, &mut item, token)?;
             return Ok(Observed { item, accepted: None });
         }
         let (file, plan) = self.load(token)?;
@@ -165,6 +174,11 @@ pub(super) fn documents(preset: &Path, work: &Path) -> Result<Selection, Error> 
                                    &command::read_document(work, 131_072)?)?;
     if [preset, work].iter().any(|p| overlap(&selected.work.workspace, p)) {
         return Err(invalid("keep studio documents outside generated state"));
+    }
+    if let Some(scope) = &selected.work.inspection {
+        if overlap(&scope.directory, preset) || overlap(&scope.directory, work) {
+            return Err(invalid("keep private studio documents outside the inspection directory"));
+        }
     }
     Ok(selected)
 }

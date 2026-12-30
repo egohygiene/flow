@@ -209,3 +209,35 @@ of at most 1 GiB. An unsupported master blocks the selected copy. Remove
 that selection to package other outputs. There is no silent remux, size
 guarantee or hardware fallback. Retain both the output and evidence in the
 workspace. The next catalog checks both before including the copy.
+
+## Optional read-only Optiflow inspection
+
+Set `optiflow_executable` in the preset to the canonical absolute path of
+the [pinned Optiflow release](optiflow-v0.1.1-read-only.md). Select an
+explicit source directory in the work document.
+
+```json
+"inspection": { "directory": "/private/project/media", "generation": 1 }
+```
+
+Optiflow reads **the entire directory**, including unselected files.
+Keep the workspace, studio documents, tools, package and private records
+outside it. The directory must contain a selected input. Omit `inspection`
+to skip this branch. Planning checks release bytes without launching it.
+
+Use `studio-prepare` with the reviewed pin as usual. For the resulting
+`inspection-plan.json`, use the released command approval below. Inspect
+the directory scope before acknowledging trusted local execution.
+
+~~~sh
+flow approve --plan "$PLAN" --approved-by "$REVIEWER" \
+  --acknowledge-trusted-unconfined --output "$APPROVAL" --format json
+flow run --plan "$PLAN" --approval "$APPROVAL" --format json
+~~~
+
+The catalog requires complete inspection evidence if selected. It shows a
+retained duplicate-byte estimate, never a deletion instruction or a claim of
+space saved. Private scan records stay outside the package. A selected input
+change creates a new branch. Increment `generation` for a fresh scan when
+other files in the directory change. Receipt readback cannot certify the
+current contents of unselected files.

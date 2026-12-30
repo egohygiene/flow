@@ -4,6 +4,7 @@ use std::path::PathBuf;
 
 mod jobs;
 mod hevc;
+mod inspection;
 pub(crate) use hevc::export;
 mod finish;
 mod plan;
@@ -44,6 +45,7 @@ struct Studio {
     installation: Option<Installation>,
     source: Option<Source>,
     hevc: Option<hevc::Settings>,
+    optiflow_executable: Option<PathBuf>,
     audio: Option<AudioSettings>,
     #[serde(default)]
     finishes: Vec<journey::Finishing>,
@@ -68,6 +70,7 @@ struct Work {
     variants: Vec<String>,
     #[serde(default)]
     hevc: Vec<String>,
+    inspection: Option<inspection::Scope>,
     destinations: Option<Vec<Destination>>,
 }
 
@@ -93,7 +96,7 @@ fn named(raw: &[u8], limit: usize, keys: &[&str]) -> Result<Value, Error> {
 impl Selection {
     fn read(config: &[u8], work: &[u8]) -> Result<Self, Error> {
         let p = named(config, 262_144, &["installation", "source", "audio", "limits", "rows", "hevc"])?;
-        let w = named(work, 131_072, &["metadata"])?;
+        let w = named(work, 131_072, &["metadata", "inspection"])?;
         if p["finishes"].as_array().is_some_and(|f| !f.iter().all(Value::is_object)) {
             return Err(invalid("named finishing records required"));
         }
@@ -133,6 +136,7 @@ impl Selection {
         }
         p.limits.validate()?;
         hevc::validate(self)?;
+        inspection::validate(self)?;
         native::path(&NativePath::from_path(&w.workspace))?;
         if w.workspace.parent().is_none() || (w.video.is_none() && w.audio.is_none() && w.manual_srt.is_none()) {
             return Err(invalid("select a private workspace and at least one input"));
@@ -221,6 +225,13 @@ impl Selection {
         }
         for name in &self.work.hevc {
             steps.push(hevc::summary(self, name)?);
+        }
+        if self.work.inspection.is_some() {
+            let mut scan = cascade::row("inspection", "optiflow", &["inspection_directory"],
+                &[], &["read_only_scope"]);
+            scan["scope"] = json!("entire_explicit_directory");
+            scan["source_mutation_granted"] = json!(false);
+            steps.push(scan);
         }
         Ok(json!({
             "schema_version":"flow.studio-cascade/v1","preset_id":self.studio.preset_id,
