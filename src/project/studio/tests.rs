@@ -67,3 +67,51 @@ fn distinct_ids_cannot_claim_the_same_portable_filename() {
     work["variants"] = json!(["logo","second"]);
     assert!(cascade(&serde_json::to_vec(&config).unwrap(), &serde_json::to_vec(&work).unwrap()).is_err());
 }
+
+fn synthetic_pin(path: &str, byte: char) -> FilePin {
+    FilePin { path: NativePath::from_path(Path::new(path)), byte_count: 128,
+              sha256: byte.to_string().repeat(64) }
+}
+
+#[test]
+fn branch_identity_uses_exact_files_and_excludes_unrelated_selection_edits() {
+    let selected = Selection::read(CONFIG, WORK).unwrap();
+    let row = SelectedRow { role: "clean_master".into(), row_id: "test".into(), tool: Tool::Aniflow,
+        provider: synthetic_pin("/tools/provider",'a'), descriptor: synthetic_pin("/tools/descriptor",'b') };
+    let cohort = synthetic_pin("/state/cohort",'c');
+    let source = synthetic_pin("/video.mp4",'d');
+    let key = |owner: &Selection, row: &SelectedRow, source: &FilePin, quality| {
+        jobs::branch_key(owner, row, &cohort, source, &json!({"quality":quality})).unwrap()
+    };
+    let initial = key(&selected, &row, &source, 20);
+    let mut other = Selection::read(CONFIG, WORK).unwrap();
+    other.work.metadata.title = "A new title".into();
+    other.work.destinations = Some(vec![Destination::Tiktok]);
+    other.work.manual_srt = None;
+    other.work.variants.clear();
+    assert_eq!(initial, key(&other, &row, &source, 20));
+    assert_ne!(initial, key(&other, &row, &source, 19));
+    assert_ne!(initial, key(&other, &row, &synthetic_pin("/video.mp4",'e'), 20));
+    let mut changed = row.clone();
+    changed.provider.sha256 = "f".repeat(64);
+    assert_ne!(initial, key(&other, &changed, &source, 20));
+    other.work.metadata.work_id = "another-work".into();
+    assert_ne!(initial, key(&other, &row, &source, 20));
+}
+
+#[test]
+fn plan_is_read_only_and_prepare_requires_a_preview_pin() {
+    use crate::command::delivery::parse;
+    let parse_with = |cmd: &str, extra: &[&str]| {
+        let mut argv = vec![cmd, "--preset", "/p", "--selection", "/w"];
+        argv.extend_from_slice(extra);
+        parse(argv.into_iter().map(Into::into).collect())
+    };
+    assert!(parse_with("studio-plan", &[]).is_ok());
+    assert!(parse_with("studio-plan", &["--output","/x"]).is_err());
+    assert!(parse_with("studio-prepare", &[]).is_err());
+    assert!(parse_with("studio-prepare", &["--expect-plan-sha256",&"a".repeat(64)]).is_ok());
+    let selected = Selection::read(CONFIG, WORK).unwrap();
+    assert!(matches!(jobs::Binding::new(&selected, &crate::NeverCancelled),
+                     Err(Error { code: Code::Unavailable, .. })));
+}
