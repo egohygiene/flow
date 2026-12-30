@@ -86,3 +86,35 @@ remotes authoritative and reconcile new work before resuming writes.
 An eventual hosting transfer needs its own permission, tested restoration
 and URL/redirect plan. A public lookup of `incomprisllc/flow` returned
 404. Availability, target permissions and redirect support are unknown.
+
+## Projection evidence
+
+The [layout comparator](../../../../tools/colocation/projection.mjs) takes
+complete recursive Git listings at these four pinned commits. It joins
+each path to its fixed destination and retains the origin, original path,
+mode, type, object ID and size. It refuses file/directory collisions,
+unexpected gitlinks, unsafe paths, symlink additions and common Unicode
+and case collisions. This normalization screen cannot qualify a filesystem.
+
+On December 30 the GitHub trees at all four pins matched the pre-merge
+draft tips or unchanged provider heads. No tree was truncated. An isolated
+V8 exercise adapted the GitHub entries into NUL-separated Git records and
+compared the projection against a separately prefixed reverse-order listing.
+All 4,924 entries matched, totaling 65,831,667 logical blob bytes and 24
+executables. The one gitlink landed at `projects/optiflow/identity`.
+No root submodule registration was added. No source moved. This comparison
+covers path mapping and object identity. It cannot establish that a real
+Git client imported, checked out or built the proposed tree.
+
+Ten boundary and seventeen projection assertions passed with in-memory
+adapters. Run the native Node 18+ versions from the repository root.
+
+```sh
+node tools/colocation/test_boundaries.mjs
+node tools/colocation/test_projection.mjs
+```
+
+The package tests use synthetic metadata. The path tests include a Unicode
+name, a space, a modified mode, dropped content, a moved path, a false
+submodule ID, a Git traversal and a file/directory collision. All source
+paths and object IDs must compare exactly before any separate overlay.
