@@ -1,6 +1,7 @@
 // Opt-in native smoke test. Use disposable toy sources and no network.
 import assert from 'node:assert/strict'
 import {execFileSync, spawnSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
 import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {devNull, tmpdir} from 'node:os'
 import {delimiter, join} from 'node:path'
@@ -76,7 +77,7 @@ function run(args, failure, parent = sources) {
 
 try {
   for (const path of [tools,docs,sources,mirrors,bundles]) mkdirSync(path,{recursive:true})
-  for (const name of ['rehearse','projection','boundaries','candidate','restore','recovery','storage','chain','replay']) {
+  for (const name of ['rehearse','projection','boundaries','candidate','restore','recovery','storage','chain','replay','bundle']) {
     copyFileSync(new URL('./' + name + '.mjs',import.meta.url),join(tools,name + '.mjs'))
   }
   const repositories = ['flow','renderflow','optiflow','aniflow'].map(source)
@@ -186,11 +187,13 @@ try {
   writeFileSync(inventoryFile,JSON.stringify({
     schema_version:'flow.source-preservation/v1',transfer_authorized:false,repositories,projection,
   }))
-  const capture = {schema_version:'flow.public-git-capture/v1',cutover_authorized:false,
+  const capture = {schema_version:'flow.public-git-capture/v2',cutover_authorized:false,
     observations:[...repositories,asset].map(r => {
       const dir = join(mirrors,r.name + '.git')
       const listing = refs(git(dir,'show-ref','--heads','--tags') + '\n')
+      const bytes = readFileSync(join(bundles,r.name + '.bundle'))
       return {name:r.name,main:listing.get('refs/heads/main'),
+        bundle_bytes:String(bytes.length),bundle_sha256:createHash('sha256').update(bytes).digest('hex'),
         heads_and_tags:listing.size,refs_sha256:refDigest(listing)}
     })}
   writeFileSync(join(base,'capture.json'),JSON.stringify(capture))
@@ -202,12 +205,25 @@ try {
     assert.equal(result.status,0,result.stderr)
     const report = JSON.parse(result.stdout)
     assert.equal(report.independent_clone_verified,true)
+    assert.equal(report.captured_bundle_bytes_verified,true)
     assert.equal(report.candidate.tree,tree)
     assert.deepEqual(report.snapshot_drift,['flow','optiflow'])
     assert.equal(git(join(target,'clone'),'remote'),'')
     assert.equal(existsSync(join(target,'sources','identity')),false)
     assert.equal(JSON.parse(readFileSync(join(target,'summary.json'))).cutover_authorized,false)
     assert.notEqual(spawnSync(process.execPath,args,{...exec,cwd:base}).status,0)
+
+    // Same refs, same number of bytes, different expected Identity checksum.
+    capture.observations[4].bundle_sha256 = '0'.repeat(64)
+    writeFileSync(join(base,'capture.json'),JSON.stringify(capture))
+    const rejected = join(runs,'mismatch')
+    const invalid = spawnSync(process.execPath,[...args.slice(0,-1),rejected],
+      {...exec,cwd:base,timeout:120000})
+    assert.equal(invalid.status,1,invalid.stderr)
+    assert.match(invalid.stderr,/bundle differs from capture for identity/)
+    assert.equal(invalid.stdout,'')
+    assert.equal(existsSync(join(rejected,'candidate')),false)
+    assert.equal(existsSync(join(rejected,'summary.json')),false)
   } finally {
     rmSync(runs,{recursive:true,force:true})
   }

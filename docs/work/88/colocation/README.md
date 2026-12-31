@@ -53,6 +53,14 @@ Only a complete run emits the summary. Check `snapshot_drift` for changes
 since the pinned inventory. New review branches are expected. A mismatch
 between the downloaded capture and its local restore stops the run.
 
+For new captures, expect `captured_bundle_bytes_verified: true` in the
+summary. Replay compares the SHA-256 and byte length of each restored
+bundle to the v2 capture before building the candidate, including the
+separate Identity history. Legacy v1 captures still replay with a warning
+and `false` because they only recorded ref identities. Use a new capture
+if you need byte-level evidence. Keep a trusted copy of `capture.json`
+separately. These checks cannot authenticate a replaced receipt.
+
 A completed capture can be reused. Retain any partial results and choose
 a different new run directory for each independent replay.
 
@@ -125,8 +133,10 @@ node tools/colocation/restore.mjs --mirror-parent "$base/mirrors" \
 
 The first step compares advertised branches and tags before and after
 each mirror with the local mirror and bundle. `capture.json` records the
-per-repository observation times and checksums. A change requires a fresh
-capture elsewhere. A capture does not establish successful recovery.
+observation time, ref digest, bundle length and SHA-256 per repository.
+A change requires a fresh capture elsewhere. A capture alone cannot
+establish successful recovery. Direct `restore.mjs` reports bundle hashes
+independently. Use `suite:replay` for comparison against the receipt.
 Protect mirrors as backups. Never push from a mirror.
 
 The second step is offline. In addition to the four suite restores it
@@ -336,8 +346,8 @@ toolchains in a later disposable checkout before adopting the layout.
 
 First verify the backups above and try the native smoke fixture. It makes
 four temporary local histories with a Unicode filename and an uninitialized
-gitlink. It tests backup and restore, drift, a stale bundle, a later
-main tip, checkout creation from the restored pins, independent verification, refusal of an
+gitlink. It tests backup and restore, drift, a stale bundle, a mismatched
+Identity checksum with unchanged refs, a later main tip, checkout creation from the restored pins, independent verification, refusal of an
 existing directory and detection of an edit. It uses no media or network.
 
 ```sh

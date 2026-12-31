@@ -5,6 +5,7 @@ import {mkdirSync, writeFileSync} from 'node:fs'
 import {devNull} from 'node:os'
 import {join} from 'node:path'
 import {parseArgs, TextDecoder} from 'node:util'
+import {bundleIdentity, bundleStat} from './bundle.mjs'
 import {refs, refDigest, sameRefs} from './recovery.mjs'
 import {freshDestination} from './storage.mjs'
 
@@ -46,12 +47,14 @@ for (const name of ['flow','renderflow','optiflow','aniflow','identity']) {
   const local = refs(git(mirror,['show-ref','--heads','--tags']))
   sameRefs(before,local)
   git(mirror,['bundle','create',bundle,'--branches','--tags'])
+  const initial = bundleStat(bundle)
   sameRefs(local,refs(git(mirror,['bundle','list-heads',bundle])))
+  const identity = await bundleIdentity(bundle,initial)
   sameRefs(local,remote())
   observations.push({name,main:local.get('refs/heads/main'),refs_sha256:refDigest(local),
-    heads_and_tags:local.size,observed_at:new Date().toISOString()})
+    heads_and_tags:local.size,...identity,observed_at:new Date().toISOString()})
 }
-const result = JSON.stringify({schema_version:'flow.public-git-capture/v1', observations,
+const result = JSON.stringify({schema_version:'flow.public-git-capture/v2', observations,
   local_restore_verified:false, hosting_metadata_verified:false, cutover_authorized:false},null,2)
 writeFileSync(join(backup,'capture.json'),result + '\n',{flag:'wx',mode:0o600})
 console.log(result)
