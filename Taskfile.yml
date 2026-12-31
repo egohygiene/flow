@@ -270,6 +270,26 @@ tasks:
     cmds:
       - node tools/colocation/capture.mjs --download-public --backup-root "$FLOW_BACKUP_ROOT"
 
+  suite:assets:capture:
+    desc: Download six reviewed public release files to a new directory and verify their bytes
+    silent: true
+    requires:
+      vars: [ASSET_ROOT]
+    env:
+      FLOW_ASSET_ROOT: '{{.ASSET_ROOT}}'
+    cmds:
+      - node tools/colocation/release-files.mjs --download-public --asset-root "$FLOW_ASSET_ROOT"
+
+  suite:assets:verify:
+    desc: Recheck preserved release file sizes and hashes offline
+    silent: true
+    requires:
+      vars: [ASSET_ROOT]
+    env:
+      FLOW_ASSET_ROOT: '{{.ASSET_ROOT}}'
+    cmds:
+      - node tools/colocation/release-files.mjs --asset-root "$FLOW_ASSET_ROOT"
+
   suite:restore:verify:
     desc: Restore four private local Git bundles into disposable repositories and compare their full ref sets
     silent: true
@@ -292,6 +312,7 @@ tasks:
       - node tools/colocation/test_chain.mjs
       - node tools/colocation/test_studio.mjs
       - node tools/colocation/test_workflows.mjs
+      - node tools/colocation/test_assets.mjs
 
   suite:layout:check:
     desc: Rehearse pinned Git trees using local sibling clones

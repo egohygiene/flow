@@ -138,6 +138,33 @@ The branch snapshot comparison still covers just the four source owners.
 Identity is an asset dependency, outside the four-parent merge.
 These commands do not back up external Git LFS objects or GitHub metadata.
 
+### Preserve release files separately
+
+Optiflow v0.1.0 and v0.1.1 each published a binary archive, a checksum
+file and release evidence. The other three sources had no GitHub releases
+at the snapshot. Preserve the six public files separately from Git.
+
+```sh
+assets="${PRIVATE_BACKUP_PARENT:?choose private storage}/flow-releases"
+task suite:assets:capture ASSET_ROOT="$assets"
+task suite:assets:verify ASSET_ROOT="$assets"
+```
+
+The capture command needs network access and a **new** directory.
+It accepts only the reviewed filenames and tags. Each file must match
+the recorded length and SHA-256 before writing and on readback. It
+retains the files under their version tags and writes `verified.json`
+only after all six checks. On failure keep the partial evidence and use
+a separate destination for another attempt. The second command works
+offline and reads the actual files again.
+
+The pinned metadata totals 25,244,051 bytes. Both expected checksum
+lines match the published checksum-file digests. This metadata check
+does not confirm the downloaded bytes. Neither command extracts or
+executes a release, verifies a signer, or grants permission to republish.
+Refresh release listings separately at the write freeze. Preserve release
+notes, approvals and hosting settings outside Git.
+
 ### Verify four self-contained branch and tag bundles
 
 From a trusted Flow checkout with Git 2.39+, Node 20+ and Task v3, select
