@@ -279,6 +279,34 @@ dependency, implicit network setup or change to a lockfile is required.
 A compiler version and frozen metadata alone cannot qualify a build.
 Use a second disposable copy for builds or further overlays.
 
+## Exercise standalone builds
+
+Only for a trusted candidate, after inspection. This executes local build
+scripts and binaries. Install the correct Rust toolchains and prepare
+locked dependency caches first. Use a private system temporary directory
+outside all checkouts with room for four debug builds. Do not set a custom
+Cargo build target. This checks ordinary host binaries.
+
+```sh
+FLOW_RENDERFLOW_TOOLCHAIN=stable task suite:layout:build \
+  SUITE_PARENT="$SUITE_PARENT" CANDIDATE_ROOT="$CANDIDATE_ROOT"
+```
+
+The runner invokes the layout and Cargo verifier before and after the
+builds. It builds each CLI with `cargo build --frozen` in its own project
+and a new temporary target directory. Renderflow's CLI package is
+`renderflow-cli`. Each freshly built binary must print recognizable help
+and retain its SHA-256. Check the `flow.standalone-rehearsal/v1` report
+for source and tool identities, working compiler versions, upstream drift
+and the four help checks. The runner cleans only its temporary targets.
+Failure produces no success report. Inspect stderr and repeat from a clean
+candidate. Missing locked dependencies can block a build. Offline Cargo
+settings do not sandbox arbitrary build scripts.
+
+This check leaves installation, real media, provider compatibility and
+release qualification open. In V8, 21 standalone contract assertions
+passed with synthetic inputs. Native compilation and invocation are pending.
+
 ## Operator entry points
 
 Run at the Flow root. Supply a local parent containing the four clones.
