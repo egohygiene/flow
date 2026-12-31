@@ -1,16 +1,16 @@
 # Flow source preservation
 
 [Flow #88](https://github.com/egohygiene/flow/issues/88#issuecomment-8233848828)
-requests a reviewable route to a single writable home. This is the
-pre-migration inventory on December 30, 2026 after Flow #217–224 and
-Renderflow #550–551 merged, before these planning drafts. Re-query before
-any import. The [machine-readable map](sources.json) fixes the four Git
+tracks the move to a single writable home. See the [current checkpoint](../CHECKPOINT.md).
+This snapshot covers four public main branches after Flow #237 and
+Renderflow #557, before the review branches for this update. Re-query
+before any import. The [machine-readable map](sources.json) fixes the four Git
 commits, root trees, destinations, dependency manifests and launch context.
 
 | Origin | Proposed location | Tracked entries | Minimum Rust | Toolchain file |
 | --- | --- | ---: | --- | --- |
-| [flow @ b316af3b73](https://github.com/egohygiene/flow/tree/b316af3b73f68604ef626249d83b936c182a8723) | `.` | 1024 | 1.85 | 1.85.0 |
-| [renderflow @ 7bc06ed94c](https://github.com/egohygiene/renderflow/tree/7bc06ed94c19052380e2bf5b18e48eba47d3b191) | `projects/renderflow` | 1142 | 1.94 | None |
+| [flow @ d2b1665477](https://github.com/egohygiene/flow/tree/d2b16654777e042c08292124a9642ed7044c9f19) | `.` | 1035 | 1.85 | 1.85.0 |
+| [renderflow @ 9450a0c033](https://github.com/egohygiene/renderflow/tree/9450a0c033228706e90470aaa7586cdc9d1e45c7) | `projects/renderflow` | 1144 | 1.94 | None |
 | [optiflow @ d0cc0b2e9e](https://github.com/egohygiene/optiflow/tree/d0cc0b2e9e0f060ec5f90475d4571290c9fee915) | `projects/optiflow` | 673 | 1.89 | stable |
 | [aniflow @ 7fb0d49716](https://github.com/egohygiene/aniflow/tree/7fb0d49716add7d8ae4d38a930b641377466e64a) | `projects/aniflow` | 2085 | 1.85 | stable |
 
@@ -35,7 +35,7 @@ third-party artwork, weights, fonts or trademarks.
 - The map lists failures from the last ten main-branch workflow runs per
   repository, including older Flow CI and Aniflow corpus runs. Check the
   stored run IDs against their original commits. Skipped or absent runs
-  prove nothing about the pinned revisions. The ten merge commits had
+  prove nothing about the pinned revisions. The fourteen HEVC merge commits had
   zero observed Actions runs. Native tests are pending.
 - Preserve annotated tags and their peeled commits. Renderflow has a
   v0.2.1 tag without a GitHub release. Optiflow has v0.1.0 and v0.1.1
@@ -96,11 +96,11 @@ mode, type, object ID and size. It refuses file/directory collisions,
 unexpected gitlinks, unsafe paths, symlink additions and common Unicode
 and case collisions. This normalization screen cannot qualify a filesystem.
 
-On December 30 the GitHub trees at all four pins matched the pre-merge
-draft tips or unchanged provider heads. No tree was truncated. An isolated
+On December 30 the GitHub trees at all four pins matched fresh recursive
+listings. No tree was truncated. An isolated
 V8 exercise adapted the GitHub entries into NUL-separated Git records and
 compared the projection against a separately prefixed reverse-order listing.
-All 4,924 entries matched, totaling 65,831,667 logical blob bytes and 24
+All 4,937 entries matched, totaling 65,988,947 logical blob bytes and 24
 executables. The one gitlink landed at `projects/optiflow/identity`.
 No root submodule registration was added. No source moved. This comparison
 covers path mapping and object identity. It cannot establish that a real
