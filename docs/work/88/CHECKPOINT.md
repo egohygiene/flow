@@ -66,7 +66,9 @@ annotated tag object itself. The peeled commit is recorded independently.
   and record effective native settings and their origins. Keep private inputs outside the checkout.
 - **F–G · Hosting.** Verify name availability, team and app access, visibility,
   remotes, package URLs, tag namespaces, release assets, workflow permissions,
-  Pages, links and redirects. Prefer transferring the existing Flow repository.
+  Pages, links and redirects. [Review nested workflow routing](colocation/workflows.md)
+  and the four local budget reports before enabling any root jobs.
+  Prefer transferring the existing Flow repository.
   Check a fresh clone and restore before switching writes. Record the exact
   canonical revision and paths here. Only then map outstanding work, post
   migration notices and archive predecessors. Keep their history accessible.
