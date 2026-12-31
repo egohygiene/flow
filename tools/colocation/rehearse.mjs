@@ -8,15 +8,18 @@ import {basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep} 
 import {parseArgs, TextDecoder} from 'node:util'
 import {checkBoundaries, checkCompiler} from './boundaries.mjs'
 import {verifyCandidate} from './candidate.mjs'
-import {parseListing, project, verifyProjection, verifyTrees} from './projection.mjs'
+import {parseListing, project, verifyProjection, verifyTrees, identityOverlay} from './projection.mjs'
 
 const {values:options} = parseArgs({strict:true, allowPositionals:false, options:{
   'create-candidate':{type:'string'},
   'candidate-root':{type:'string'}, 'source-parent':{type:'string'},
-  'file-map':{type:'boolean'}, 'cargo':{type:'boolean'},
+  'review-identity':{type:'boolean'}, 'file-map':{type:'boolean'}, 'cargo':{type:'boolean'},
 }})
 if (!options['source-parent']) throw new Error('--source-parent is required')
 const create = options['create-candidate'] !== undefined
+if (options['review-identity'] && (!options['candidate-root'] || create || options.cargo)) {
+  throw new Error('review the Identity proposal only against an existing mechanical checkout')
+}
 if (create && (!options['create-candidate'] || options['candidate-root'] !== undefined || options.cargo)) {
   throw new Error('supply one new --create-candidate path and verify Cargo separately')
 }
@@ -169,8 +172,21 @@ function rehearse() {
     verifyTrees(inventory.projection,children,candidate)
     const listing = command(scratch,'git',['ls-tree','--full-tree','-r','-l','-z',candidate],env)
     const parity = verifyProjection(mapping, parseListing(listing))
+    let identity_proposal
+    if (options['review-identity']) {
+      const read = path => git(roots.optiflow,'cat-file','blob',sources.optiflow.commit + ':' + path)
+      const lock = JSON.parse(read('.config/identity/consumer-lock.json'))
+      const file = decoder.decode(readFileSync(new URL('../../docs/work/88/colocation/identity.gitmodules',import.meta.url)))
+      const blob = line(command(scratch,'git',['hash-object','-w','--stdin'],env,file))
+      const base = command(scratch,'git',['ls-tree','-z',candidate],env)
+      const overlay = tree(base + '100644 blob ' + blob + '\t.gitmodules\0')
+      const addition = identityOverlay(inventory,lock,read('.gitmodules'),file,blob,overlay)
+      const proposed = command(scratch,'git',['ls-tree','--full-tree','-r','-l','-z',overlay],env)
+      const checked = verifyProjection([...mapping,addition],parseListing(proposed))
+      identity_proposal = {tree:overlay,registration_blob:blob,pin:lock.revision,applied:false,...checked}
+    }
     if (create) createdHead = createCandidate(scratch,env,candidate,candidateRoot)
-    return {temporary_tree:candidate, ...parity}
+    return {temporary_tree:candidate, identity_proposal, ...parity}
   } finally {
     rmSync(scratch, {recursive:true, force:true})
   }

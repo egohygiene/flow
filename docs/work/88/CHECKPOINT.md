@@ -43,7 +43,8 @@ annotated tag object itself. The peeled commit is recorded independently.
   independently of the source mirrors. Download verification remains open.
   A branch count or checksum cannot restore any files.
 - **C · Architecture.** Review [ADR-0022](../../architecture/governance/proposals/ADR-0022-source-colocation.md)
-  and the Identity gitlink exception. ADR-0004 still governs active work.
+  and the [isolated Identity registration](colocation/README.md#review-the-identity-registration).
+  ADR-0004 still governs active work.
   Keep each tool's libraries, CLI, validation and build ownership intact.
 - **D · Import.** Freeze writes briefly, refresh the pins and record any
   intervening changes. On a migration branch, graft each complete project
@@ -87,29 +88,45 @@ annotated tag object itself. The peeled commit is recorded independently.
   authorized catalog. Keep private media, credentials and evidence out of
   public issues. Beacon and the wider business repositories stay separate.
 
+## Review order and resume point
+
+The source pins include the seven merges through #244. Review the next
+stack in order. The first draft deliberately captures a point in time
+before the new review branches existed.
+
+| Drafts | Review focus |
+| --- | --- |
+| #245, #246, #247 | Reviewed tree identities, restoration, separate Identity backup |
+| #248, #249 | Private import, fresh clone, four builds and Studio exercise |
+| #250, #251 | Workflow routing and root Studio preview |
+| #252 and the Identity proposal | Release files and the one-file registration review |
+
+Use the latest control checkout for the tasks. The frozen candidate
+contains Flow through #244. It intentionally excludes later task changes.
+Do not merge a rehearsal copy into main. At the write freeze, include
+reviewed work in a refreshed inventory and reproduce the comparison.
+
 ## Evidence and limits
 
-GitHub reads checked branch heads, issues, PRs, tags, release metadata, recent
-workflow failures and complete recursive trees. The [layout comparator](colocation/README.md)
-ran in isolated V8 on those entries. It matched 4,947 paths, 66,057,646
-logical bytes, 24 executables and one gitlink. The fourteen HEVC merges
-and seven migration merges had zero observed Actions runs. Reconstructing
-all 881 directory trees reproduced the published IDs. The expected
-four-project tree is `b7e7a9f06b36b9bc38f79dc9a27a15af5119381f`. In isolated V8, 32 ref assertions passed
-and the ref comparator reproduced the four digests from 680 heads and
-three tag objects. In-memory checks passed 19 package and compiler,
-17 projection and 18 candidate assertions. A simulated Git adapter exercised
-three success and seven refusal paths for the checkout driver. The cloud
-workspace failed to start. Another 21 in-memory assertions checked the
-standalone build commands, CLI help and detection of source or tool drift.
-The HEVC contract tests passed 326 assertions in V8. Nine simulated
-build-driver scenarios covered the standalone run, software, two hardware
-refusals and five invalid inputs or changed results. These checks used
-simulated processes. The post-merge work adds 21 in-memory assertions
-for the backup, restore and clone checks. Five simulated capture scenarios
-and eleven simulated restore cases passed. The Studio wrapper passed
-16 in-memory assertions and the checked-in Studio fixture rejected nine
-mutations in isolated V8. No local mirror, bundle restore,
-Cargo build, native provider run, hosting
-transfer, publication or release was verified. The destination lookup
-returned 404, which leaves availability and transfer access unresolved.
+The GitHub reads covered links, open work, recent failure metadata,
+complete source listings, branch heads, tags and release metadata.
+The fourteen HEVC and seven migration merges had zero observed Actions
+runs. All 881 directory IDs matched reconstructed Git trees. Isolated V8
+matched 4,947 projected entries, 66,057,646 logical bytes, 24 executables,
+one gitlink and all ref digests from 680 heads and three tag objects.
+The expected four-parent tree is `b7e7a9f06b36b9bc38f79dc9a27a15af5119381f`.
+A separate projection added only the 132-byte registration. The existing
+consumer lock, declaration, gitlink and public Identity commit agree.
+
+In-memory assertions passed for projection (32), boundaries (19),
+standalone commands (21), checkout (18), recovery (32), stage reports
+(21), Studio (16), workflow placement (17) and release files (15).
+The Studio example rejected nine mutations. Five simulated capture and
+eleven simulated restore cases passed. Earlier synthetic HEVC contracts
+passed 326 assertions. Preserve those [prior limits](https://github.com/egohygiene/flow/blob/c686464e0bf0870d712df2e55f5137f992e6a596/docs/work/88/CHECKPOINT.md)
+when interpreting the results.
+
+The selected runtime was unavailable. Native Git, Node, Python, Task,
+Cargo, real providers, downloads, hardware trials and release qualification
+are pending. No canonical source moved. The destination lookup returned
+404, leaving name availability and transfer permissions unresolved.

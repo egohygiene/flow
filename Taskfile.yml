@@ -372,6 +372,17 @@ tasks:
     cmds:
       - node tools/colocation/build.mjs --source-parent "$SOURCE_PARENT" --candidate-root "$FLOW_CANDIDATE_ROOT"
 
+  suite:layout:identity:
+    desc: Review one proposed Identity registration in scratch without altering the candidate
+    silent: true
+    requires:
+      vars: [SUITE_PARENT, CANDIDATE_ROOT]
+    env:
+      SOURCE_PARENT: '{{.SUITE_PARENT}}'
+      FLOW_CANDIDATE_ROOT: '{{.CANDIDATE_ROOT}}'
+    cmds:
+      - node tools/colocation/rehearse.mjs --source-parent "$SOURCE_PARENT" --candidate-root "$FLOW_CANDIDATE_ROOT" --review-identity
+
   suite:layout:workflows:
     desc: Inspect each candidate workflow budget locally and report inactive nested workflows
     silent: true

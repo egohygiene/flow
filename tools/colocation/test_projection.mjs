@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {parseListing, project, verifyProjection, verifyTrees} from './projection.mjs'
+import {parseListing, project, verifyProjection, verifyTrees, identityOverlay} from './projection.mjs'
 
 const inventory = JSON.parse(readFileSync(new URL('../../docs/work/88/colocation/sources.json', import.meta.url)))
 const sha = 'a'.repeat(40)
@@ -44,3 +44,23 @@ for (const [lock,child,tree] of [
   [inventory.projection,sha,root], [inventory.projection,projects,sha],
   [{projects_tree:'bad',root_tree:root},'bad',root],
 ]) assert.throws(() => verifyTrees(lock,child,tree), /assembled Git trees/)
+
+const url = 'https://github.com/egohygiene/identity.git'
+const declaration = '[submodule "identity"]\n\tpath = identity\n\turl = ' + url + '\n'
+const registration = '[submodule "optiflow-identity"]\n\tpath = projects/optiflow/identity\n\turl = ' + url + '\n\tupdate = none\n'
+const lock = {schema:'identity.consumer-lock/v1',consumer:'egohygiene/optiflow',
+  repository:'egohygiene/identity',path:'identity',url,revision_kind:'git-commit',
+  revision:inventory.repositories.find(r => r.name === 'optiflow').gitlinks[0].source_commit}
+const {registration_blob:blob,root_tree:overlay} = inventory.identity_proposal
+const review = (entry = lock, previous = declaration, file = registration, id = blob, tree = overlay) =>
+  identityOverlay(inventory,entry,previous,file,id,tree)
+assert.equal(review().path,'.gitmodules')
+assert.equal(review().size,registration.length)
+assert.throws(() => review({...lock,revision:sha}),/consumer lock/)
+assert.throws(() => review({...lock,url:'https://example.invalid/'}),/consumer lock/)
+assert.throws(() => review({...lock,path:'projects/optiflow/identity'}),/consumer lock/)
+assert.throws(() => review(lock,registration),/registration/)
+assert.throws(() => review(lock,declaration,registration.replace('none','checkout')),/registration/)
+assert.throws(() => review(lock,declaration,registration + '\tbranch = main\n'),/registration/)
+assert.throws(() => review(lock,declaration,registration,sha),/overlay/)
+assert.throws(() => review(lock,declaration,registration,blob,root),/overlay/)
