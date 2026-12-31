@@ -1,8 +1,9 @@
 # Flow migration checkpoint
 
 **Phase B · preserve and rehearse.** The current writable sources are the
-four repositories below. Next, [run the private rehearsal](colocation/README.md#rehearse-in-one-command)
-with `task suite:rehearse`. Reuse an existing capture via `task suite:replay`.
+four repositories below. Start with [the offline smoke test](colocation/mac.md)
+using `task suite:smoke`. Then [run the private rehearsal](colocation/README.md#rehearse-in-one-command)
+or reuse an existing capture via `task suite:replay`.
 Inspect ref changes, the separate Identity backup and fresh clone evidence
 before any cleanup. The December 31 snapshot follows the seven merges through #244.
 Re-query upstream work before choosing final pins. This evidence commit
@@ -28,8 +29,9 @@ all advertised heads and tags, sorted by full ref in byte order. Use the
 annotated tag object itself. The peeled commit is recorded independently.
 
 - **A · Current work.** Flow #225–229, Renderflow #552–557 and Flow #230–237
-  merged. Flow #238–244 also merged in order. Both parents and the tree
-  matched for each merge. All four PR queues were empty at capture. The HEVC checks and
+  merged. Flow #238–244 and #245–253 also merged in order. Both parents
+  and the tree matched for each merge. The four PR queues were empty
+  immediately after #253. The HEVC checks and
   [native trials](../192/README.md) remain open. Keep [Studio refresh](studio-refresh.md),
   temporal continuity, final variant evidence, fault tests, real provider
   installs and release qualification on #88. Carry the [prior requirements](source-reconciliation-20261215/README.md)
@@ -90,23 +92,29 @@ annotated tag object itself. The peeled commit is recorded independently.
 
 ## Review order and resume point
 
-The source pins include the seven merges through #244. Review the next
-stack in order. The first draft deliberately captures a point in time
-before the new review branches existed.
+Flow [through #253](https://github.com/egohygiene/flow/commit/90357168f55755f6627f6ef0320227490c6ea031)
+contains the recovery, layout, Studio preview, workflow, release file
+and Identity registration review tools. The nine merge commits had
+zero observed Actions runs at the check. The three component tips and
+their full branch/tag digests matched the inventory. Replacing Flow main
+with the frozen pin and excluding exactly the nine review branches
+reproduced the earlier Flow digest. The 689 suite heads at that point
+include 643 non-default tips reachable from main and [42 separate
+histories](colocation/history.md). No branches were deleted.
 
-| Drafts | Review focus |
-| --- | --- |
-| #245, #246, #247 | Reviewed tree identities, restoration, separate Identity backup |
-| #248, #249 | Private import, fresh clone, four builds and Studio exercise |
-| #250, #251 | Workflow routing and root Studio preview |
-| #252 and the Identity proposal | Release files and the one-file registration review |
+Review the capture-byte comparison first, retained history checks second,
+then the combined smoke task. In isolated V8, 213 assertions across the
+nine layout suites passed using adapters for Node APIs. The Studio fixture
+rejected nine mutations. Native Node, Git and Task execution remains open.
+Start with [the Mac walkthrough](colocation/mac.md) and record the revision
+you actually run. Use the fresh clone and its reports for the next review.
 
 Use the latest control checkout for the tasks. The frozen candidate
 contains Flow through #244. It intentionally excludes later task changes.
 Do not merge a rehearsal copy into main. At the write freeze, include
 reviewed work in a refreshed inventory and reproduce the comparison.
 
-## Evidence and limits
+## Earlier evidence and limits at the #244 pins
 
 The GitHub reads covered links, open work, recent failure metadata,
 complete source listings, branch heads, tags and release metadata.
