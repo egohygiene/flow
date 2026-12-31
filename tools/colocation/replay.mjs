@@ -43,7 +43,10 @@ console.error('Restoring four pinned checkouts and checking Identity')
 const restored = run(process.execPath,[script('restore'),'--mirror-parent',join(backup,'mirrors'),
   '--bundle-parent',join(backup,'bundles'),'--with-identity','--restore-sources',sources],[0,3])
 const recovery = JSON.parse(restored.stdout)
-const drift = checkRestore(inventory,capture,recovery,restored.status)
+const {drift,captured_bundle_bytes_verified} = checkRestore(inventory,capture,recovery,restored.status)
+if (!captured_bundle_bytes_verified) {
+  console.error('Legacy capture verified by refs only. Original bundle checksums unavailable.')
+}
 record('restore',recovery)
 if (drift.length) console.error('Dated ref changes require review for ' + drift.join(', ') +
   '. Continuing only with the pinned local rehearsal.')
@@ -62,7 +65,7 @@ const fresh = layout(['--candidate-root',clone])
 checkCheckout(inventory,fresh,imported)
 record('clone',fresh)
 const report = {schema_version:'flow.local-replay/v1',candidate:fresh.candidate,
-  host:fresh.host, snapshot_drift:drift, pinned_restores_verified:true,
+  host:fresh.host, snapshot_drift:drift, captured_bundle_bytes_verified, pinned_restores_verified:true,
   identity_backup_verified:true, independent_clone_verified:true, submodules_initialized:false,
   builds_verified:false, release_qualified:false, cutover_authorized:false, cleanup_authorized:false}
 record('summary',report)

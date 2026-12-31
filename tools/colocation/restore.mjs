@@ -1,8 +1,8 @@
 // Restore local bundles into empty object databases. Only --restore-sources
 // opts in to retaining pinned checkouts. Never fetch or initialize submodules.
 import {spawnSync} from 'node:child_process'
-import {createHash} from 'node:crypto'
-import {createReadStream, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync} from 'node:fs'
+import {bundleIdentity, bundleStat} from './bundle.mjs'
+import {lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync} from 'node:fs'
 import {devNull, tmpdir} from 'node:os'
 import {join, resolve, sep} from 'node:path'
 import {parseArgs, TextDecoder} from 'node:util'
@@ -56,9 +56,8 @@ async function restore(name, repo, output = destination) {
   assertPin(repo.source_tree)
   const mirror = join(mirrors, name + '.git')
   const file = join(bundles, name + '.bundle')
-  const initial = lstatSync(file, {bigint:true})
-  if (!initial.isFile() || initial.size === 0n || realpathSync(file) !== file ||
-      !lstatSync(mirror).isDirectory() || realpathSync(mirror) !== mirror ||
+  const initial = bundleStat(file)
+  if (!lstatSync(mirror).isDirectory() || realpathSync(mirror) !== mirror ||
       temp === mirror || temp.startsWith(mirror + sep) ||
       git(mirror, ['rev-parse','--is-bare-repository']).trim() !== 'true' ||
       realpathSync(git(mirror, ['rev-parse','--absolute-git-dir']).trimEnd()) !== mirror) {
@@ -108,15 +107,9 @@ async function restore(name, repo, output = destination) {
       }
       sameRefs(live,list(scratch))
     }
-    const hash = createHash('sha256')
-    for await (const chunk of createReadStream(file)) hash.update(chunk)
-    const final = lstatSync(file, {bigint:true})
-    if (!['dev','ino','size','mtimeNs','ctimeNs'].every(key => final[key] === initial[key])) {
-      throw new Error('bundle changed while reading')
-    }
+    const identity = await bundleIdentity(file,initial)
     sameRefs(live, list(mirror))
-    return {...summary, pinned_tree:tree, bundle_sha256:hash.digest('hex'),
-      bundle_bytes:initial.size.toString(), local_restore_verified:true,
+    return {...summary, pinned_tree:tree, ...identity, local_restore_verified:true,
       pinned_checkout:output ? repo.source_commit : undefined}
   } finally {
     if (!output) rmSync(scratch, {recursive:true, force:true})

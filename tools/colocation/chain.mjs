@@ -4,7 +4,8 @@ const names = ['flow','renderflow','optiflow','aniflow']
 
 export function checkRestore(inventory, capture, restore, status) {
   const observed = capture.observations
-  if (capture.schema_version !== 'flow.public-git-capture/v1' ||
+  const withBytes = capture.schema_version === 'flow.public-git-capture/v2'
+  if ((!withBytes && capture.schema_version !== 'flow.public-git-capture/v1') ||
       capture.cutover_authorized !== false || !Array.isArray(observed) || observed.length !== 5 ||
       restore.schema_version !== 'flow.local-restore/v1' || restore.retained_pinned_sources !== true ||
       restore.cutover_authorized !== false || restore.cleanup_authorized !== false ||
@@ -23,10 +24,17 @@ export function checkRestore(inventory, capture, restore, status) {
         !hash(row.refs_sha256) || !hash(row.bundle_sha256) || row.local_restore_verified !== true ||
         row.refs_sha256 !== atCapture.refs_sha256 || row.main !== atCapture.main ||
         row.pinned !== repo.source_commit || row.pinned_tree !== repo.source_tree ||
-        !/^[1-9]\d*$/.test(row.bundle_bytes) ||
+        typeof row.bundle_bytes !== 'string' || !/^[1-9]\d*$/.test(row.bundle_bytes) ||
         (asset ? row.pinned_checkout !== undefined :
           row.pinned_checkout !== row.pinned || row.branch_count + row.tag_count !== atCapture.heads_and_tags)) {
       throw new Error('capture or pin differs from restore for ' + name)
+    }
+    // A legacy capture attests only to refs. Never silently downgrade a
+    // partially populated receipt or skip the separate Identity bundle.
+    if (withBytes ? (atCapture.bundle_bytes !== row.bundle_bytes ||
+                     atCapture.bundle_sha256 !== row.bundle_sha256) :
+        ('bundle_bytes' in atCapture || 'bundle_sha256' in atCapture)) {
+      throw new Error('bundle differs from capture for ' + name)
     }
     if (asset) continue
     const current = row.main === row.pinned && row.refs_sha256 === repo.recovery.refs_sha256 &&
@@ -39,7 +47,7 @@ export function checkRestore(inventory, capture, restore, status) {
   if (restore.snapshot_matches !== !drift.length || status !== (drift.length ? 3 : 0)) {
     throw new Error('restore status disagrees with snapshot')
   }
-  return drift
+  return {drift, captured_bundle_bytes_verified:withBytes}
 }
 
 export function checkCheckout(inventory, report, previous) {
