@@ -1,6 +1,6 @@
 {
   "schema_version": "flow.source-preservation/v1",
-  "observed_at": "2026-12-30T23:56:53Z",
+  "observed_at": "2026-12-31T02:19:58Z",
   "owner": "https://github.com/egohygiene/flow/issues/88",
   "direction": "https://github.com/egohygiene/flow/issues/88#issuecomment-8233848828",
   "destination_candidate": "incomprisllc/flow",
@@ -10,13 +10,13 @@
       "name": "flow",
       "repository": "egohygiene/flow",
       "branch": "main",
-      "source_commit": "d2b16654777e042c08292124a9642ed7044c9f19",
-      "source_tree": "23105a4c854ad157c6e00fbc64f2787287de9230",
+      "source_commit": "c686464e0bf0870d712df2e55f5137f992e6a596",
+      "source_tree": "54066ecd593efcfb9c01e4536c4a8b438ba82360",
       "destination": ".",
       "visibility": "public",
       "counts": {
-        "entries": 1035,
-        "bytes": 10149937,
+        "entries": 1045,
+        "bytes": 10218636,
         "executable": 7,
         "links": 0,
         "gitlinks": 0
@@ -71,11 +71,11 @@
       "gitlinks": [],
       "repository_id": 1333207724,
       "recovery": {
-        "branch_count": 157,
+        "branch_count": 164,
         "tag_count": 0,
-        "refs_sha256": "49f4a5d8a60f5ed2c332920292d618b2bf90ec7e87cfeb69053e672b59e65970",
+        "refs_sha256": "42fb968eed39aed8699c90cca0e25ebdf62e6c1fc84e868f34dec978e4265ea1",
         "non_default_disposition": {
-          "in_main_history": 155,
+          "in_main_history": 162,
           "merged_pr_with_matching_head": 0,
           "other_matching_tree": 0,
           "distinct_tree": 1
@@ -404,5 +404,9 @@
         "bundle_verified": false
       }
     }
-  ]
+  ],
+  "projection": {
+    "projects_tree": "03cd54f557b3a0e837995d2fbcd049f4a420b562",
+    "root_tree": "b7e7a9f06b36b9bc38f79dc9a27a15af5119381f"
+  }
 }

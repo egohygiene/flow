@@ -3,9 +3,9 @@
 **Phase B · preserve and rehearse.** The current writable sources are the
 four repositories below. Next, take fresh private mirrors, compare all branch
 and tag tips, and [verify independent restores](colocation/README.md#verify-four-self-contained-branch-and-tag-bundles)
-with `task suite:restore:verify` before any cleanup. Re-query
-open work and reconcile this review stack before choosing final import pins.
-The December 30, 2026 snapshot deliberately predates its own commit.
+with `task suite:restore:verify` before any cleanup. The December 31 snapshot follows the seven merges through #244.
+Re-query upstream work before choosing final pins. This evidence commit
+and any subsequent review branches will cause expected inventory drift.
 
 [Suite owner #88](https://github.com/egohygiene/flow/issues/88) ·
 [ordered migration checklist](https://github.com/egohygiene/flow/issues/88#issuecomment-8233848828) ·
@@ -15,7 +15,7 @@ The December 30, 2026 snapshot deliberately predates its own commit.
 
 | Writable source at capture | Proposed location within `incomprisllc/flow` | Branches including main | Tags | Releases |
 | --- | --- | ---: | ---: | ---: |
-| [Flow](https://github.com/egohygiene/flow/tree/d2b16654777e042c08292124a9642ed7044c9f19) | `.` | 157 | 0 | 0 |
+| [Flow](https://github.com/egohygiene/flow/tree/c686464e0bf0870d712df2e55f5137f992e6a596) | `.` | 164 | 0 | 0 |
 | [Renderflow](https://github.com/egohygiene/renderflow/tree/9450a0c033228706e90470aaa7586cdc9d1e45c7) | `projects/renderflow` | 117 | 1 | 0 |
 | [Optiflow](https://github.com/egohygiene/optiflow/tree/d0cc0b2e9e0f060ec5f90475d4571290c9fee915) | `projects/optiflow` | 162 | 2 | 2 |
 | [Aniflow](https://github.com/egohygiene/aniflow/tree/7fb0d49716add7d8ae4d38a930b641377466e64a) | `projects/aniflow` | 237 | 0 | 0 |
@@ -27,12 +27,13 @@ all advertised heads and tags, sorted by full ref in byte order. Use the
 annotated tag object itself. The peeled commit is recorded independently.
 
 - **A · Current work.** Flow #225–229, Renderflow #552–557 and Flow #230–237
-  merged. All four PR queues were empty at capture. The HEVC checks and
+  merged. Flow #238–244 also merged in order. Both parents and the tree
+  matched for each merge. All four PR queues were empty at capture. The HEVC checks and
   [native trials](../192/README.md) remain open. Keep [Studio refresh](studio-refresh.md),
   temporal continuity, final variant evidence, fault tests, real provider
   installs and release qualification on #88. Carry the [prior requirements](source-reconciliation-20261215/README.md)
   and their evidence forward, including administratively closed items.
-- **B · Recovery.** Of 669 non-default branches, 627 tips were in main history
+- **B · Recovery.** Of 676 non-default branches, 634 tips were in main history
   and 11 more matched merged PR heads. Recheck these before cleanup. Keep
   25 other history tips with equivalent trees and six distinct trees for
   separate review. Preserve Identity's pinned commit separately. Back up
@@ -59,8 +60,7 @@ annotated tag object itself. The peeled commit is recorded independently.
   and one root selection. Use [the standalone build task](colocation/README.md#exercise-standalone-builds)
   for trusted code and cached dependencies. Rehearse [one HEVC route](../192/README.md#rehearse-a-single-checkout-candidate)
   with the checked-out tools on generated clips. Extend typed profiles
-  and record effective native
-  settings and their origins. Keep private inputs outside the checkout.
+  and record effective native settings and their origins. Keep private inputs outside the checkout.
 - **F–G · Hosting.** Verify name availability, team and app access, visibility,
   remotes, package URLs, tag namespaces, release assets, workflow permissions,
   Pages, links and redirects. Prefer transferring the existing Flow repository.
@@ -82,10 +82,12 @@ annotated tag object itself. The peeled commit is recorded independently.
 
 GitHub reads checked branch heads, issues, PRs, tags, release metadata, recent
 workflow failures and complete recursive trees. The [layout comparator](colocation/README.md)
-ran in isolated V8 on those entries. It matched 4,937 paths, 65,988,947
+ran in isolated V8 on those entries. It matched 4,947 paths, 66,057,646
 logical bytes, 24 executables and one gitlink. The fourteen HEVC merges
-had zero observed Actions runs. In isolated V8, 32 ref assertions passed
-and the ref comparator reproduced the four digests from 673 heads and
+and seven migration merges had zero observed Actions runs. Reconstructing
+all 881 directory trees reproduced the published IDs. The expected
+four-project tree is `b7e7a9f06b36b9bc38f79dc9a27a15af5119381f`. In isolated V8, 32 ref assertions passed
+and the ref comparator reproduced the four digests from 680 heads and
 three tag objects. In-memory checks passed 19 package and compiler,
 17 projection and 18 candidate assertions. A simulated Git adapter exercised
 three success and seven refusal paths for the checkout driver. The cloud

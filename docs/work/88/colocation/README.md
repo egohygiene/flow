@@ -2,14 +2,14 @@
 
 [Flow #88](https://github.com/egohygiene/flow/issues/88#issuecomment-8233848828)
 tracks the move to a single writable home. See the [current checkpoint](../CHECKPOINT.md).
-This snapshot covers four public main branches after Flow #237 and
+This snapshot covers four public main branches after Flow #244 and
 Renderflow #557, before the review branches for this update. Re-query
 before any import. The [machine-readable map](sources.json) fixes the four Git
 commits, root trees, destinations, dependency manifests and launch context.
 
 | Origin | Proposed location | Tracked entries | Minimum Rust | Toolchain file |
 | --- | --- | ---: | --- | --- |
-| [flow @ d2b1665477](https://github.com/egohygiene/flow/tree/d2b16654777e042c08292124a9642ed7044c9f19) | `.` | 1035 | 1.85 | 1.85.0 |
+| [flow @ c686464e0b](https://github.com/egohygiene/flow/tree/c686464e0bf0870d712df2e55f5137f992e6a596) | `.` | 1045 | 1.85 | 1.85.0 |
 | [renderflow @ 9450a0c033](https://github.com/egohygiene/renderflow/tree/9450a0c033228706e90470aaa7586cdc9d1e45c7) | `projects/renderflow` | 1144 | 1.94 | None |
 | [optiflow @ d0cc0b2e9e](https://github.com/egohygiene/optiflow/tree/d0cc0b2e9e0f060ec5f90475d4571290c9fee915) | `projects/optiflow` | 673 | 1.89 | stable |
 | [aniflow @ 7fb0d49716](https://github.com/egohygiene/aniflow/tree/7fb0d49716add7d8ae4d38a930b641377466e64a) | `projects/aniflow` | 2085 | 1.85 | stable |
@@ -35,8 +35,8 @@ third-party artwork, weights, fonts or trademarks.
 - The map lists failures from the last ten main-branch workflow runs per
   repository, including older Flow CI and Aniflow corpus runs. Check the
   stored run IDs against their original commits. Skipped or absent runs
-  prove nothing about the pinned revisions. The fourteen HEVC merge commits had
-  zero observed Actions runs. Native tests are pending.
+  prove nothing about the pinned revisions. The fourteen HEVC and seven migration merges
+  had zero observed Actions runs. Native tests are pending.
 - Preserve annotated tags and their peeled commits. Renderflow has a
   v0.2.1 tag without a GitHub release. Optiflow has v0.1.0 and v0.1.1
   releases. Recorded asset IDs, lengths and digests are GitHub metadata.
@@ -134,17 +134,29 @@ mode, type, object ID and size. It refuses file/directory collisions,
 unexpected gitlinks, unsafe paths, symlink additions and common Unicode
 and case collisions. This normalization screen cannot qualify a filesystem.
 
-On December 30 the GitHub trees at all four pins matched fresh recursive
+On December 31 the GitHub trees at all four pins matched fresh recursive
 listings. No tree was truncated. An isolated
 V8 exercise adapted the GitHub entries into NUL-separated Git records and
 compared the projection against a separately prefixed reverse-order listing.
-All 4,937 entries matched, totaling 65,988,947 logical blob bytes and 24
+All 4,947 entries matched, totaling 66,057,646 logical blob bytes and 24
 executables. The one gitlink landed at `projects/optiflow/identity`.
+The Git tree objects were reconstructed from direct child names, modes and
+object IDs in Git sort order. All 881 existing directory IDs matched.
+Adding the three intact component trees gives the following independent
+expectations for the mechanical import.
+
+| Git tree | Expected ID |
+| --- | --- |
+| `projects/` | `03cd54f557b3a0e837995d2fbcd049f4a420b562` |
+| Root | `b7e7a9f06b36b9bc38f79dc9a27a15af5119381f` |
+
+The driver compares both IDs before materializing a checkout. A changed
+source tip requires a new inventory, fresh review and regenerated tree IDs.
 No root submodule registration was added. No source moved. This comparison
 covers path mapping and object identity. It cannot establish that a real
 Git client imported, checked out or built the proposed tree.
 
-In isolated V8, 19 boundary, 17 projection and 18 candidate assertions
+In isolated V8, 19 boundary, 22 projection and 18 candidate assertions
 passed with in-memory adapters. Run the native Node 20+ versions from the
 repository root.
 
@@ -237,7 +249,7 @@ Keep it private. It omits branch and tag namespaces, release assets, GitHub
 records and submodule contents. Never push this dated rehearsal as a final
 migration. Repeat from refreshed pins and a new location after reconciliation.
 Use the driver in the reviewed source checkout, since the dated Flow pin
-predates this driver. On failure, scratch is removed and any partial
+can carry an earlier inventory. On failure, scratch is removed and any partial
 destination is retained for inspection. Select another new directory to
 retry. No automatic cleanup targets the source clones or the destination.
 

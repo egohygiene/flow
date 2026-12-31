@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {parseListing, project, verifyProjection} from './projection.mjs'
+import {parseListing, project, verifyProjection, verifyTrees} from './projection.mjs'
 
 const inventory = JSON.parse(readFileSync(new URL('../../docs/work/88/colocation/sources.json', import.meta.url)))
 const sha = 'a'.repeat(40)
@@ -36,3 +36,11 @@ refuse(s => { s.renderflow.entries[0].mode = '120000' }, /mode/)
 refuse(s => { s.aniflow.entries[0].path = '../input' }, /unsafe/)
 refuse(s => { s.flow.entries.push({...s.flow.entries[0], path:'CAFE\u0301 NAME'}) }, /collision/)
 refuse(s => { s.optiflow.entries.push({...s.optiflow.entries[0], path:'identity/nested'}) }, /collision/)
+
+const {projects_tree:projects, root_tree:root} = inventory.projection
+verifyTrees(inventory.projection,projects,root)
+for (const [lock,child,tree] of [
+  [null,projects,root], [inventory.projection,root,projects],
+  [inventory.projection,sha,root], [inventory.projection,projects,sha],
+  [{projects_tree:'bad',root_tree:root},'bad',root],
+]) assert.throws(() => verifyTrees(lock,child,tree), /assembled Git trees/)

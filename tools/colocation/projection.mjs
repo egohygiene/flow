@@ -105,3 +105,12 @@ export function verifyProjection(entries, candidate) {
     gitlinks:entries.filter(e => e.mode === '160000').map(e => e.path),
     submodules_initialized:false, adoption_authorized:false}
 }
+
+// A recursive leaf listing alone cannot distinguish every tree structure.
+// Pin both assembled Git trees independently of the source checkout.
+export function verifyTrees(projection, projects, root) {
+  if (!oid(projects) || !oid(root) || projects === root ||
+      projection?.projects_tree !== projects || projection?.root_tree !== root) {
+    throw new Error('assembled Git trees differ from the reviewed layout')
+  }
+}
