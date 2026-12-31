@@ -2,9 +2,10 @@
 
 Use [Flow #88](https://github.com/egohygiene/flow/issues/88) for the suite
 and [Flow #192](https://github.com/egohygiene/flow/issues/192) for FFmpeg
-presets. [Studio refresh](../88/studio-refresh.md) records the two draft
-stacks, runnable checks and gaps. Re-query open PRs and the two issues
-before resuming. Earlier entries preserve their original observation date.
+presets. Start with the [current migration checkpoint](../88/CHECKPOINT.md).
+[Studio refresh](../88/studio-refresh.md) retains earlier source evidence
+and pending checks. Re-query the four PR queues and both issues before
+resuming. Earlier entries preserve their original observation date.
 
 ## Source-gap reconciliation drafts — December15,2026
 

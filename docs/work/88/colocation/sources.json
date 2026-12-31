@@ -1,6 +1,6 @@
 {
   "schema_version": "flow.source-preservation/v1",
-  "observed_at": "2026-12-30T23:02:21Z",
+  "observed_at": "2026-12-30T23:56:53Z",
   "owner": "https://github.com/egohygiene/flow/issues/88",
   "direction": "https://github.com/egohygiene/flow/issues/88#issuecomment-8233848828",
   "destination_candidate": "incomprisllc/flow",
@@ -10,13 +10,13 @@
       "name": "flow",
       "repository": "egohygiene/flow",
       "branch": "main",
-      "source_commit": "b316af3b73f68604ef626249d83b936c182a8723",
-      "source_tree": "c69a6be8ed2ba9eb9b05dd26178a0a13e1135a9d",
+      "source_commit": "d2b16654777e042c08292124a9642ed7044c9f19",
+      "source_tree": "23105a4c854ad157c6e00fbc64f2787287de9230",
       "destination": ".",
       "visibility": "public",
       "counts": {
-        "entries": 1024,
-        "bytes": 10032818,
+        "entries": 1035,
+        "bytes": 10149937,
         "executable": 7,
         "links": 0,
         "gitlinks": 0
@@ -68,19 +68,32 @@
           "commit": "4621df7437e0fdb278f025c75e9feb7298eb7bd9"
         }
       ],
-      "gitlinks": []
+      "gitlinks": [],
+      "repository_id": 1333207724,
+      "recovery": {
+        "branch_count": 157,
+        "tag_count": 0,
+        "refs_sha256": "49f4a5d8a60f5ed2c332920292d618b2bf90ec7e87cfeb69053e672b59e65970",
+        "non_default_disposition": {
+          "in_main_history": 155,
+          "merged_pr_with_matching_head": 0,
+          "other_matching_tree": 0,
+          "distinct_tree": 1
+        },
+        "bundle_verified": false
+      }
     },
     {
       "name": "renderflow",
       "repository": "egohygiene/renderflow",
       "branch": "main",
-      "source_commit": "7bc06ed94c19052380e2bf5b18e48eba47d3b191",
-      "source_tree": "20eba0316c843c5dcf2ca5e28657cceb3646c1fe",
+      "source_commit": "9450a0c033228706e90470aaa7586cdc9d1e45c7",
+      "source_tree": "126516cf5ae2bccdca922ccbcc2e9a49f5994748",
       "destination": "projects/renderflow",
       "visibility": "public",
       "counts": {
-        "entries": 1142,
-        "bytes": 22649176,
+        "entries": 1144,
+        "bytes": 22689337,
         "executable": 4,
         "links": 0,
         "gitlinks": 0
@@ -150,7 +163,20 @@
       ],
       "releases": [],
       "failures_in_last_ten_main_runs": [],
-      "gitlinks": []
+      "gitlinks": [],
+      "repository_id": 1187580231,
+      "recovery": {
+        "branch_count": 117,
+        "tag_count": 1,
+        "refs_sha256": "2b680e8cd94b67ed8b76b371725da98b735f18e0cc04cc8fcbac306b2da87b48",
+        "non_default_disposition": {
+          "in_main_history": 111,
+          "merged_pr_with_matching_head": 0,
+          "other_matching_tree": 2,
+          "distinct_tree": 3
+        },
+        "bundle_verified": false
+      }
     },
     {
       "name": "optiflow",
@@ -282,7 +308,20 @@
           "source_tree": "d292bee82868be587405d263ba4f4522e242f25f",
           "url": "https://github.com/egohygiene/identity.git"
         }
-      ]
+      ],
+      "repository_id": 1324450169,
+      "recovery": {
+        "branch_count": 162,
+        "tag_count": 2,
+        "refs_sha256": "92bebd3767a38c4402c94698212313f9d79f344b9cfe1a0d6c6703ec4230f7c6",
+        "non_default_disposition": {
+          "in_main_history": 128,
+          "merged_pr_with_matching_head": 9,
+          "other_matching_tree": 23,
+          "distinct_tree": 1
+        },
+        "bundle_verified": false
+      }
     },
     {
       "name": "aniflow",
@@ -350,7 +389,20 @@
           "commit": "fc1cbc0cc02b4b416de4c088bf59fa562f05779b"
         }
       ],
-      "gitlinks": []
+      "gitlinks": [],
+      "repository_id": 1315637894,
+      "recovery": {
+        "branch_count": 237,
+        "tag_count": 0,
+        "refs_sha256": "1758c6b354edd40a3f85c452e6da66c07600c497f225fa66ca91f680f48f9a47",
+        "non_default_disposition": {
+          "in_main_history": 233,
+          "merged_pr_with_matching_head": 2,
+          "other_matching_tree": 0,
+          "distinct_tree": 1
+        },
+        "bundle_verified": false
+      }
     }
   ]
 }
