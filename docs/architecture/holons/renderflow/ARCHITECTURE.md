@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: renderflow-architecture
 title: Renderflow Architecture
 kind: architecture-document
-version: 0.2.1
+version: 0.3.0
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-11-11
+updated: 2026-12-31
 governed_by:
   - architecture-architecture
 depends_on:
@@ -62,6 +62,16 @@ Optimization objectives are explicit inputs. Executors do not mutate the graph.
 Plugins cannot access private core types. External commands use argv or typed
 stdin/stdout modes with declared outputs. AI secrets are resolved from approved
 secret sources and never serialized into effective specifications or caches.
+
+### Proposed source placement
+
+Keep the Renderflow workspace, CLI, API, SDK and core together under
+`projects/renderflow/` during the proposed import. CLI, API and SDK can
+continue referencing their own core. Preserve route and intermediate
+validation for documents, images, audio and whole-file video. Temporal
+reconstruction stays with Aniflow.
+The [suite proposal](../../governance/proposals/ADR-0022-source-colocation.md)
+preserves independent builds and forbids direct imports from sibling tools.
 
 ## Dependency direction
 

@@ -52,6 +52,34 @@ for that external asset dependency and its proposed root registration.
 Until decided, block adoption. A project-to-project submodule is still
 forbidden. Keep Beacon, catalog consumers and private data outside scope.
 
+## Transition rule for review
+
+The maintainer selected one checkout and one operator entry point as the
+preferred destination. This proposal would replace the separate-repository
+requirement in ADR-0004. It keeps that decision's versioned integration
+contracts and the ban on sibling engine dependencies. ADR-0001 stays
+historical. A shared Git root does not imply a shared Cargo resolver.
+
+| Phase | Writable owner | Allowed verification |
+| --- | --- | --- |
+| Preparation | Current four repositories | Frozen projections, local restores and isolated layout checks |
+| Reviewed import | Current owners under a short write freeze | Mechanical import on a migration branch, then separately reviewed overlays |
+| Verified cutover | One canonical path per tool in Flow | Fresh clone, standalone builds, root selection, recovery and consumer replay |
+
+Select the transition when active changes have a coherent checkpoint and
+the new baseline is recoverable. Unfinished optional features, native
+hardware tests and release gates remain explicit work under #88 and #192.
+Only claim the transitions actually verified. Never promote an imported
+package, an inferred version or a preserved workflow into a release claim.
+
+Use the [checkpoint](../../../work/88/CHECKPOINT.md) to reconcile both
+source and GitHub history. Keep the three component histories and attribution
+intact through explicit tree imports with source parents. If a hosting
+constraint prevents this, record the missing lineage and the verifiable
+snapshot and private restore location identifier in the appropriate
+private record. Do not publish private locators. Require independent
+metadata and restore checks before selecting a fallback method.
+
 ## Alternatives and costs
 
 - Independent repositories retain release isolation and avoid history

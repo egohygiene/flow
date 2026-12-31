@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: aniflow-architecture
 title: Aniflow Architecture
 kind: architecture-document
-version: 0.1.9
+version: 0.2.0
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-13
+updated: 2026-12-31
 governed_by:
   - architecture-architecture
 depends_on:
@@ -131,6 +131,15 @@ Application code invokes typed ports. External commands use direct argv and
 declare their inputs/outputs. Pipeline configuration maps into validated domain
 intent before execution. The CLI delegates all meaningful behavior to the
 library.
+
+### Proposed source placement
+
+Keep the Aniflow library, CLI, profiles and timing fixtures together
+under `projects/aniflow/` during the proposed import. Frame processing,
+continuity, reconstruction, masters, finishing and temporal recovery remain
+local. Whole-file transformation requests go through the Flow coordinator.
+The [suite proposal](../../governance/proposals/ADR-0022-source-colocation.md)
+preserves independent builds and forbids direct imports from sibling tools.
 
 ## Dependency direction
 

@@ -14,8 +14,11 @@ Before changing architecture or source boundaries, read:
 Use the repository-local specifications and skills in `.agents/`. Their
 supported validation commands are documented in `.agents/README.md`.
 
-For current work, begin with `docs/work/11/HANDOFF.md` and re-query its linked
-issue before choosing a checkpoint. Dated roadmap snapshots remain history.
+For current work, read `docs/work/88/CHECKPOINT.md`. Re-query #88, the
+focused FFmpeg issue #192 and current branches and PRs across the four
+projects before choosing a checkpoint. Preserve the #11 handoff as history.
+Review ADR-0022 before moving sources. Current writable owners remain in
+force until the verified cutover is recorded.
 
 ## Architectural rules
 
