@@ -41,8 +41,18 @@ function source(name) {
   const mirror = join(mirrors,name + '.git')
   execFileSync('git',['clone','--quiet','--mirror','--no-hardlinks','--template=',root,mirror],
     {...exec,cwd:base,env:{...env,GIT_ALLOW_PROTOCOL:'file'}})
+  const history = []
+  if (name === 'flow') {
+    const archived = git(mirror,'commit-tree',git(mirror,'rev-parse','HEAD^{tree}'),'-m','archived history')
+    git(mirror,'update-ref','refs/heads/archive',archived)
+    history.push(archived)
+  }
   git(mirror,'bundle','create',join(bundles,name + '.bundle'),'--branches','--tags')
-  const recovery = {branch_count:1,tag_count:0,refs_sha256:refDigest(refs(
+  const recovery = {branch_count:1 + history.length,tag_count:0,
+    non_default_disposition:{in_main_history:0,merged_pr_with_matching_head:0,
+      other_matching_tree:history.length,distinct_tree:0},
+    retained_tips:{merged_pr_with_matching_head:[],other_matching_tree:history,distinct_tree:[]},
+    refs_sha256:refDigest(refs(
     git(mirror,'show-ref','--heads','--tags') + '\n'))}
   return {name,repository:'egohygiene/' + name,branch:'main',tags:[],recovery,destination:name === 'flow' ? '.' : 'projects/' + name,
     source_commit:git(root,'rev-parse','HEAD'),source_tree:git(root,'rev-parse','HEAD^{tree}'),
@@ -89,6 +99,7 @@ try {
   const ordinary = restore([])
   assert.equal(ordinary.snapshot_matches,true)
   assert.equal(ordinary.reports.length,4)
+  assert.deepEqual(ordinary.reports[0].retained_history,{expected:1,reachable:1,missing:[]})
   assert.equal(ordinary.retained_pinned_sources,undefined)
   restore(['--restore-sources',join(mirrors,'new')],1)
   restore(['--restore-sources',sources],1)
@@ -97,9 +108,14 @@ try {
   const next = git(mirror,'commit-tree',pin.source_tree,'-p',pin.source_commit,'-m','later tip')
   git(mirror,'update-ref','refs/heads/main',next,pin.source_commit)
   restore([],1) // Bundle is now stale.
+  // Move only the synthetic archive ref. Its old tree still exists on
+  // main, but the archived commit will be absent from the new bundle.
+  const archived = pin.recovery.retained_tips.other_matching_tree[0]
+  git(mirror,'update-ref','refs/heads/archive',pin.source_commit,archived)
   git(mirror,'bundle','create',join(bundles,'flow.bundle'),'--branches','--tags')
   const retained = restore(['--restore-sources',recovered],3)
   assert.equal(retained.snapshot_matches,false)
+  assert.deepEqual(retained.reports[0].retained_history,{expected:1,reachable:0,missing:[archived]})
   assert.equal(retained.retained_pinned_sources,true)
   assert.equal(retained.cleanup_authorized,false)
   for (const repo of repositories) {

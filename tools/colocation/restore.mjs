@@ -6,7 +6,7 @@ import {lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync} f
 import {devNull, tmpdir} from 'node:os'
 import {join, resolve, sep} from 'node:path'
 import {parseArgs, TextDecoder} from 'node:util'
-import {evaluate, refs, refDigest, sameRefs} from './recovery.mjs'
+import {evaluate, refs, refDigest, reviewHistory, sameRefs} from './recovery.mjs'
 import {freshDestination} from './storage.mjs'
 
 const {values,tokens} = parseArgs({tokens:true, allowPositionals:false, strict:true, options:{
@@ -84,6 +84,14 @@ async function restore(name, repo, output = destination) {
       ? {name, main:actual.get('refs/heads/main'), pinned:repo.source_commit, refs_sha256:refDigest(actual)}
       : evaluate(repo,live,advertised,actual)
     assertPin(summary.main)
+    if (name !== 'identity') {
+      const history = reviewHistory(repo.recovery,git(scratch,['rev-list','--branches','--tags']))
+      if (history.missing.length) {
+        if (summary.snapshot_matches) throw new Error('missing history despite matching refs')
+        console.error(name + ' has missing historical tips. Keep earlier backups and review the restore report.')
+      }
+      summary.retained_history = history
+    }
     const tree = git(scratch, ['rev-parse','--verify',repo.source_commit + '^{tree}']).trim()
     if (tree !== repo.source_tree) throw new Error('pinned source tree differs')
     git(scratch, ['merge-base','--is-ancestor',repo.source_commit,summary.main])
