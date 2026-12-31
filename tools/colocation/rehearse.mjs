@@ -8,7 +8,7 @@ import {basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep} 
 import {parseArgs, TextDecoder} from 'node:util'
 import {checkBoundaries, checkCompiler} from './boundaries.mjs'
 import {verifyCandidate} from './candidate.mjs'
-import {parseListing, project, verifyProjection} from './projection.mjs'
+import {parseListing, project, verifyProjection, verifyTrees} from './projection.mjs'
 
 const {values:options} = parseArgs({strict:true, allowPositionals:false, options:{
   'create-candidate':{type:'string'},
@@ -166,6 +166,7 @@ function rehearse() {
     const children = tree(branch.join(''))
     const original = git(roots.flow, 'ls-tree','-z',sources.flow.tree)
     const candidate = tree(original + '040000 tree ' + children + '\tprojects\0')
+    verifyTrees(inventory.projection,children,candidate)
     const listing = command(scratch,'git',['ls-tree','--full-tree','-r','-l','-z',candidate],env)
     const parity = verifyProjection(mapping, parseListing(listing))
     if (create) createdHead = createCandidate(scratch,env,candidate,candidateRoot)

@@ -60,6 +60,8 @@ try {
   const repositories = ['flow','renderflow','optiflow','aniflow'].map(source)
   writeFileSync(join(docs,'sources.json'),JSON.stringify({
     schema_version:'flow.source-preservation/v1', transfer_authorized:false, repositories,
+    // Four UTF-8 sample filenames, ASCII owner bytes and the uninitialized link.
+    projection:{projects_tree:'ae0be2a1ff23e42951873d4ca6f8c59c369a3344',root_tree:'3e81a65c4dbac7439a804673e737bcb31787ee96'},
   }))
   const create = ['--create-candidate',candidate]
   const verify = ['--candidate-root',candidate]
