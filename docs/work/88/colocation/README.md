@@ -199,6 +199,53 @@ A nested checkout can inherit Flow's 1.85.0 override instead of meeting
 Renderflow's 1.94 minimum. Repeat independent builds with explicit
 toolchains in a later disposable checkout before adopting the layout.
 
+## Create an isolated checkout
+
+First verify the backups above and try the native smoke fixture. It makes
+four temporary local histories with a Unicode filename and an uninitialized
+gitlink. It tests creation, independent re-verification, refusal of an
+existing directory and detection of an edit. It uses no media or network.
+
+```sh
+task suite:layout:test
+task suite:layout:smoke
+```
+
+For the real rehearsal, select trusted, complete local source clones with
+the four pinned commits and their history. Use a private temporary directory
+and an existing private parent outside any Git repository. Allow space for
+a bundle of all reachable history plus a full checkout. The destination
+itself must be new. The published blob-byte count excludes history, pack
+construction, submodule objects and build space.
+
+```sh
+export CANDIDATE_ROOT="${PRIVATE_BACKUP_PARENT:?select private storage}/flow-rehearsal"
+task suite:layout:create SUITE_PARENT="$SUITE_PARENT" CANDIDATE_ROOT="$CANDIDATE_ROOT"
+```
+
+Only `--create-candidate` opts in to writing a checkout. The driver compares
+the projected tree first, then creates one local commit with the four
+source parents in scratch. It bundles that branch, restores it into a
+new repository with no remotes or shared object stores, checks files out
+without forcing replacements and runs the verification below. The branch
+is `migration/rehearsal`. Commit identity is synthetic and its timestamp
+can vary. Compare the tree and the parent IDs across runs.
+
+Only a successful v2 report with `local_rehearsal_only=true` and a verified
+candidate records a local import. This is a disposable review branch.
+Keep it private. It omits branch and tag namespaces, release assets, GitHub
+records and submodule contents. Never push this dated rehearsal as a final
+migration. Repeat from refreshed pins and a new location after reconciliation.
+Use the driver in the reviewed source checkout, since the dated Flow pin
+predates this driver. On failure, scratch is removed and any partial
+destination is retained for inspection. Select another new directory to
+retry. No automatic cleanup targets the source clones or the destination.
+
+An isolated V8 simulation using all four GitHub listings passed creation,
+verification and projection. It rejected existing or nested destinations,
+shallow history, changed parents, a dirty checkout, a dropped path and a
+bundle failure. Native execution of the smoke fixture is pending.
+
 ## Check a mechanical import
 
 Run from the reviewed Flow branch containing this verifier. Use a trusted,

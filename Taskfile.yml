@@ -248,6 +248,22 @@ tasks:
       - task: suite:layout:test
       - node tools/colocation/rehearse.mjs --source-parent "$SOURCE_PARENT" --cargo
 
+  suite:layout:smoke:
+    desc: Exercise the local Git checkout path with four temporary toy repositories
+    cmds:
+      - node tools/colocation/test_checkout.mjs
+
+  suite:layout:create:
+    desc: Create and verify an isolated local four-parent checkout with no remotes
+    silent: true
+    requires:
+      vars: [SUITE_PARENT, CANDIDATE_ROOT]
+    env:
+      SOURCE_PARENT: '{{.SUITE_PARENT}}'
+      FLOW_CANDIDATE_ROOT: '{{.CANDIDATE_ROOT}}'
+    cmds:
+      - node tools/colocation/rehearse.mjs --source-parent "$SOURCE_PARENT" --create-candidate "$FLOW_CANDIDATE_ROOT"
+
   suite:layout:verify:
     desc: Compare a clean four-parent candidate to the selected sources before overlays
     silent: true
