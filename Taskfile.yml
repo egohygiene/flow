@@ -374,16 +374,50 @@ tasks:
       - node tools/colocation/build.mjs --source-parent "$SOURCE_PARENT" --candidate-root "$FLOW_CANDIDATE_ROOT" --studio-refresh
 
   suite:preview:
-    desc: Preview a reviewed Studio configuration using the installed Flow CLI
+    desc: Preview Studio inputs from a private directory or explicit paths with the reviewed Flow CLI
+    silent: true
     requires:
-      vars: [STUDIO_PRESET, STUDIO_WORK, STUDIO_REFRESH, STUDIO_REFRESH_SHA256]
+      vars: [STUDIO_REFRESH_SHA256]
     env:
-      SUITE_PRESET: '{{.STUDIO_PRESET}}'
-      SUITE_WORK: '{{.STUDIO_WORK}}'
-      SUITE_REFRESH: '{{.STUDIO_REFRESH}}'
+      SUITE_FLOW: '{{default "flow" .FLOW_BIN}}'
+      SUITE_DIR: '{{default "" .STUDIO_DIR}}'
+      SUITE_PRESET: '{{default "" .STUDIO_PRESET}}'
+      SUITE_WORK: '{{default "" .STUDIO_WORK}}'
+      SUITE_REFRESH: '{{default "" .STUDIO_REFRESH}}'
       SUITE_REFRESH_PIN: '{{.STUDIO_REFRESH_SHA256}}'
+      SUITE_PROFILE: '{{default "" .STUDIO_PROFILE}}'
+      SUITE_TARGETS: '{{default "" .STUDIO_TARGETS}}'
+      SUITE_PREVIOUS: '{{default "" .STUDIO_PREVIOUS}}'
+      SUITE_PREVIOUS_PIN: '{{default "" .STUDIO_PREVIOUS_SHA256}}'
     cmds:
-      - flow studio --preset "$SUITE_PRESET" --work "$SUITE_WORK" --refresh "$SUITE_REFRESH" --expect-refresh-sha256 "$SUITE_REFRESH_PIN" --format json
+      - |
+        set -eu
+        if [ -n "$SUITE_DIR" ]; then
+          if [ -z "$SUITE_PRESET" ]; then SUITE_PRESET="$SUITE_DIR/studio.json"; fi
+          if [ -z "$SUITE_WORK" ]; then SUITE_WORK="$SUITE_DIR/work.json"; fi
+          if [ -z "$SUITE_REFRESH" ]; then SUITE_REFRESH="$SUITE_DIR/refresh.json"; fi
+        fi
+        if [ -z "$SUITE_PRESET" ] || [ -z "$SUITE_WORK" ] || [ -z "$SUITE_REFRESH" ] || [ -z "$SUITE_REFRESH_PIN" ]; then
+          echo 'Supply STUDIO_DIR or all three paths, plus the reviewed STUDIO_REFRESH_SHA256.' >&2
+          exit 2
+        fi
+        set -- studio --preset "$SUITE_PRESET" --work "$SUITE_WORK" --refresh "$SUITE_REFRESH" \
+          --expect-refresh-sha256 "$SUITE_REFRESH_PIN"
+        if [ -n "$SUITE_PROFILE" ]; then set -- "$@" --profile "$SUITE_PROFILE"; fi
+        if [ -n "$SUITE_TARGETS" ]; then set -- "$@" --targets "$SUITE_TARGETS"; fi
+        if [ -n "$SUITE_PREVIOUS" ] || [ -n "$SUITE_PREVIOUS_PIN" ]; then
+          if [ -z "$SUITE_PREVIOUS" ] || [ -z "$SUITE_PREVIOUS_PIN" ]; then
+            echo 'Supply STUDIO_PREVIOUS and STUDIO_PREVIOUS_SHA256 together.' >&2
+            exit 2
+          fi
+          set -- "$@" --previous-refresh "$SUITE_PREVIOUS" --expect-previous-sha256 "$SUITE_PREVIOUS_PIN"
+        fi
+        "$SUITE_FLOW" "$@" --format json
+
+  suite:preview:test:
+    desc: Check preview argument forwarding with a disposable CLI stub on a POSIX host
+    cmds:
+      - node tools/test_suite_preview.mjs
 
   studio:refresh:fixture:
     desc: Check the synthetic refresh fixture only with Node 18 or newer

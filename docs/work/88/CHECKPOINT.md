@@ -63,7 +63,9 @@ annotated tag object itself. The peeled commit is recorded independently.
   to check profile selection, invalidation and recovery with synthetic inputs.
   Rehearse [one HEVC route](../192/README.md#rehearse-a-single-checkout-candidate)
   with the checked-out tools on generated clips. Extend typed profiles
-  and record effective native settings and their origins. Keep private inputs outside the checkout.
+  and record effective native settings and their origins. The
+  [root preview](../../integrations/studio-refresh.md#save-a-selection-for-the-suite)
+  accepts one private folder, explicit paths and a prior result with its hash. Keep private inputs outside the checkout.
 - **F–G · Hosting.** Verify name availability, team and app access, visibility,
   remotes, package URLs, tag namespaces, release assets, workflow permissions,
   Pages, links and redirects. [Review nested workflow routing](colocation/workflows.md)
