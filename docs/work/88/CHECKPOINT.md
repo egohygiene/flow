@@ -46,6 +46,9 @@ annotated tag object itself. The peeled commit is recorded independently.
   tree under its prefix. Keep original commits reachable as merge parents
   where supported. Compare every path, mode, type and object before separate
   commits for root submodule registration, path fixes or packaging.
+  Run `task suite:layout:smoke` on synthetic repositories first. Use
+  [the isolated checkout task](colocation/README.md#create-an-isolated-checkout)
+  for a private rehearsal after backup verification. Never publish that copy.
   [Check the four-parent import](colocation/README.md#check-a-mechanical-import)
   with `task suite:layout:verify` and run frozen Cargo metadata in that
   candidate. Check Renderflow's compiler separately from Flow's root pin.
@@ -81,7 +84,9 @@ logical bytes, 24 executables and one gitlink. The fourteen HEVC merges
 had zero observed Actions runs. In isolated V8, 32 ref assertions passed
 and the ref comparator reproduced the four digests from 673 heads and
 three tag objects. In-memory checks passed 19 package and compiler,
-17 projection and 18 candidate assertions. The cloud workspace failed to start.
+17 projection and 18 candidate assertions. A simulated Git adapter exercised
+three success and seven refusal paths for the checkout driver. The cloud
+workspace failed to start.
 No local mirror, bundle restore, Cargo build, native provider run, hosting
 transfer, publication or release was verified. The destination lookup
 returned 404, which leaves availability and transfer access unresolved.

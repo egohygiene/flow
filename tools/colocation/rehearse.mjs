@@ -1,19 +1,25 @@
 // Rehearse pinned Git objects in a disposable bare object store.
-// No checkout, ref update, commit, network fetch or submodule initialization.
+// Only --create-candidate creates a local checkout. Never fetch, modify
+// source refs or initialize submodules.
 import {spawnSync} from 'node:child_process'
-import {existsSync, mkdtempSync, readFileSync, realpathSync, rmSync} from 'node:fs'
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync} from 'node:fs'
 import {devNull, tmpdir} from 'node:os'
-import {delimiter, dirname, isAbsolute, join, relative, resolve, sep} from 'node:path'
+import {basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep} from 'node:path'
 import {parseArgs, TextDecoder} from 'node:util'
 import {checkBoundaries, checkCompiler} from './boundaries.mjs'
 import {verifyCandidate} from './candidate.mjs'
 import {parseListing, project, verifyProjection} from './projection.mjs'
 
 const {values:options} = parseArgs({strict:true, allowPositionals:false, options:{
+  'create-candidate':{type:'string'},
   'candidate-root':{type:'string'}, 'source-parent':{type:'string'},
   'file-map':{type:'boolean'}, 'cargo':{type:'boolean'},
 }})
 if (!options['source-parent']) throw new Error('--source-parent is required')
+const create = options['create-candidate'] !== undefined
+if (create && (!options['create-candidate'] || options['candidate-root'] !== undefined || options.cargo)) {
+  throw new Error('supply one new --create-candidate path and verify Cargo separately')
+}
 const parent = realpathSync(resolve(options['source-parent']))
 const inventory = JSON.parse(readFileSync(new URL('../../docs/work/88/colocation/sources.json', import.meta.url)))
 const names = ['flow','renderflow','optiflow','aniflow']
@@ -26,7 +32,7 @@ Object.assign(gitEnv, {GIT_CONFIG_NOSYSTEM:'1', GIT_CONFIG_GLOBAL:devNull,
 
 function command(cwd, program, args, env, input) {
   const p = spawnSync(program, args, {cwd, env, input, shell:false,
-    timeout:60000, maxBuffer:32 * 1024 * 1024})
+    timeout:args.includes('bundle') || args.includes('fsck') ? 600000 : 60000, maxBuffer:32 * 1024 * 1024})
   if (p.error) throw p.error
   if (p.status !== 0) throw new Error(program + ' failed in ' + cwd + ' (check pins and complete local clones)')
   return decoder.decode(p.stdout)
@@ -91,6 +97,59 @@ function candidateLocation(path) {
   return root
 }
 
+function newDestination(path) {
+  const target = resolve(path)
+  const parent = realpathSync(dirname(target))
+  const root = join(parent,basename(target))
+  if (existsSync(root)) throw new Error('candidate destination must not exist')
+  for (let dir = parent; ; dir = dirname(dir)) {
+    if (existsSync(join(dir,'.git')) ||
+        (existsSync(join(dir,'HEAD')) && existsSync(join(dir,'objects')))) {
+      throw new Error('create a candidate outside all Git repositories')
+    }
+    if (dir === dirname(dir)) break
+  }
+  for (const source of Object.values(roots)) {
+    if (contains(source, root) || line(git(source,'rev-parse','--is-shallow-repository')) !== 'false') {
+      throw new Error('creation requires four separate full source clones')
+    }
+  }
+  return root
+}
+
+// Write a four-parent commit only in scratch, then export the reachable
+// history through a local bundle. No alternates or remotes in the result.
+function createCandidate(scratch, env, tree, root) {
+  const identity = {GIT_AUTHOR_NAME:'Flow layout rehearsal', GIT_COMMITTER_NAME:'Flow layout rehearsal',
+    GIT_AUTHOR_EMAIL:'rehearsal@example.invalid', GIT_COMMITTER_EMAIL:'rehearsal@example.invalid'}
+  const write = (...args) => command(scratch,'git',args,{...env,...identity})
+  const branch = 'migration/rehearsal'
+  const ref = 'refs/heads/' + branch
+  const empty = '0'.repeat(40)
+  const bundle = join(scratch,'candidate.bundle')
+  const parents = names.flatMap(name => ['-p',sources[name].commit])
+  const head = line(write('commit-tree',tree,...parents,'-m','Local Flow mechanical import rehearsal [skip ci]'))
+  if (!/^[a-f0-9]{40}$/.test(head)) throw new Error('unexpected candidate ID')
+  write('update-ref',ref,head,empty)
+  write('bundle','create',bundle,ref)
+
+  // Exclusive creation, no recursive mkdir and no cleanup of caller paths.
+  mkdirSync(root,{mode:0o700})
+  const local = (...args) => git(root,...args)
+  local('init','--quiet','--template=','--object-format=sha1','--initial-branch=' + branch,'.')
+  if (candidateLocation(root) !== root || line(local('symbolic-ref','HEAD')) !== ref) {
+    throw new Error('unexpected candidate repository')
+  }
+  local('bundle','verify',bundle)
+  local('bundle','unbundle',bundle)
+  if (line(local('rev-parse','--verify',head + '^{tree}')) !== tree) throw new Error('restore mismatch')
+  local('update-ref',ref,head,empty)
+  local('read-tree',head)
+  local('checkout-index','--all')
+  if (local('remote') !== '') throw new Error('unexpected candidate remote')
+  return head
+}
+
 function rehearse() {
   const temp = realpathSync(tmpdir())
   for (const root of [...Object.values(roots), ...(candidateRoot ? [candidateRoot] : [])]) {
@@ -109,6 +168,7 @@ function rehearse() {
     const candidate = tree(original + '040000 tree ' + children + '\tprojects\0')
     const listing = command(scratch,'git',['ls-tree','--full-tree','-r','-l','-z',candidate],env)
     const parity = verifyProjection(mapping, parseListing(listing))
+    if (create) createdHead = createCandidate(scratch,env,candidate,candidateRoot)
     return {temporary_tree:candidate, ...parity}
   } finally {
     rmSync(scratch, {recursive:true, force:true})
@@ -164,7 +224,9 @@ function inspectCargo(candidate) {
   return {versions, compilers, ...checkBoundaries(inventory,packages)}
 }
 
-const candidateRoot = options['candidate-root'] === undefined ? null : candidateLocation(options['candidate-root'])
+let createdHead
+const candidateRoot = create ? newDestination(options['create-candidate']) :
+  options['candidate-root'] === undefined ? null : candidateLocation(options['candidate-root'])
 const parity = rehearse()
 function verify(priorHead) {
   return verifyCandidate({git:(...args) => git(candidateRoot,...args), mapping, priorHead,
@@ -172,7 +234,7 @@ function verify(priorHead) {
 }
 let candidate
 if (candidateRoot) {
-  candidate = verify()
+  candidate = verify(createdHead)
   git(candidateRoot,'fsck','--connectivity-only','--no-dangling','--no-reflogs',candidate.head)
 }
 const cargo = options.cargo ? inspectCargo(candidateRoot) : null
@@ -186,6 +248,7 @@ const report = {
   files:options['file-map'] ? mapping : undefined,
   checks_omitted:[...(options.cargo ? [] : ['Cargo metadata']), 'upstream working tree review',
     'builds', 'submodule registration', 'media processing', 'release and hosting qualification'],
-  commits_created:0, source_imported:false, transfer_authorized:false,
+  commits_created:create ? 1 : 0, source_imported:create, transfer_authorized:false,
+  local_rehearsal_only:candidate ? true : undefined,
 }
 console.log(JSON.stringify(report,null,2))
