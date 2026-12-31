@@ -1,9 +1,10 @@
 # Flow migration checkpoint
 
 **Phase B · preserve and rehearse.** The current writable sources are the
-four repositories below. Next, take fresh private mirrors, compare all branch
-and tag tips, and [verify independent restores](colocation/README.md#verify-four-self-contained-branch-and-tag-bundles)
-with `task suite:restore:verify` before any cleanup. The December 31 snapshot follows the seven merges through #244.
+four repositories below. Next, [run the private rehearsal](colocation/README.md#rehearse-in-one-command)
+with `task suite:rehearse`. Reuse an existing capture via `task suite:replay`.
+Inspect ref changes, the separate Identity backup and fresh clone evidence
+before any cleanup. The December 31 snapshot follows the seven merges through #244.
 Re-query upstream work before choosing final pins. This evidence commit
 and any subsequent review branches will cause expected inventory drift.
 
@@ -96,6 +97,9 @@ standalone build commands, CLI help and detection of source or tool drift.
 The HEVC contract tests passed 326 assertions in V8. Nine simulated
 build-driver scenarios covered the standalone run, software, two hardware
 refusals and five invalid inputs or changed results. These checks used
-simulated processes. No local mirror, bundle restore, Cargo build, native provider run, hosting
+simulated processes. The post-merge work adds 21 in-memory assertions
+for the backup, restore and clone checks. Five simulated capture scenarios
+and eleven simulated restore cases passed. No local mirror, bundle restore,
+Cargo build, native provider run, hosting
 transfer, publication or release was verified. The destination lookup
 returned 404, which leaves availability and transfer access unresolved.

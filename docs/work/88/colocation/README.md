@@ -25,6 +25,49 @@ Keep each license, attribution, bundled third-party notice, branding and
 fixture-specific license in place. An MIT root is insufficient to clear
 third-party artwork, weights, fonts or trademarks.
 
+## Rehearse in one command
+
+From the reviewed Flow control checkout use Node 20+, Git 2.39+ and
+Task v3. Run the small offline fixture first. For the full rehearsal use
+an existing private parent directory outside any repository and an
+external private temporary directory. Use two new child paths. Allow
+room for five mirrors and bundles, four restored working copies, the
+import, a temporary pack and a second full clone. No media is needed.
+
+```sh
+task suite:layout:test
+task suite:layout:smoke
+backup="${PRIVATE_BACKUP_PARENT:?choose private storage}/flow-backup"
+run="$PRIVATE_BACKUP_PARENT/flow-run-1"
+task suite:rehearse BACKUP_ROOT="$backup" RUN_ROOT="$run"
+```
+
+The first stage downloads the five public Git histories. The rest runs
+offline and does not build or execute imported programs. Preserve
+`capture.json`, the mirrors and bundles together. Under the run directory,
+`sources/` holds four restored checkouts, `candidate/` holds the four-parent
+merge and `clone/` is a fresh local clone using Git transport without
+alternates, hard links or a retained remote. Identity stays uninitialized.
+Inspect `restore.json`, `import.json`, `clone.json` and finally `summary.json`.
+Only a complete run emits the summary. Check `snapshot_drift` for changes
+since the pinned inventory. New review branches are expected. A mismatch
+between the downloaded capture and its local restore stops the run.
+
+A completed capture can be reused. Retain any partial results and choose
+a different new run directory for each independent replay.
+
+```sh
+run="$PRIVATE_BACKUP_PARENT/flow-run-2"
+task suite:replay BACKUP_ROOT="$backup" RUN_ROOT="$run"
+export SUITE_PARENT="$run/sources" CANDIDATE_ROOT="$run/clone"
+```
+
+For a successful first run, export those two variables with `run` still
+pointing at the first directory. Proceed to [standalone builds](#exercise-standalone-builds)
+only after inspecting the checkout. The snapshot proves the selected
+revision only. Final upstream reconciliation, assets, access and cutover
+remain separate. Do not publish a rehearsal checkout.
+
 ## Scope to carry forward
 
 - At observation all four PR queues were empty. [#88](https://github.com/egohygiene/flow/issues/88)

@@ -235,6 +235,31 @@ tasks:
     cmds:
       - cargo run --locked --bin flow -- project-cascade --preset "$PWD/examples/publishing/studio.json" --selection "$PWD/examples/publishing/work.json" --format json
 
+  suite:rehearse:
+    desc: Capture the public sources and run a private offline import and fresh-clone check
+    silent: true
+    requires:
+      vars: [BACKUP_ROOT, RUN_ROOT]
+    cmds:
+      - task: suite:capture
+        vars:
+          BACKUP_ROOT: '{{.BACKUP_ROOT}}'
+      - task: suite:replay
+        vars:
+          BACKUP_ROOT: '{{.BACKUP_ROOT}}'
+          RUN_ROOT: '{{.RUN_ROOT}}'
+
+  suite:replay:
+    desc: Restore pinned sources and verify a fresh clone from an existing private backup
+    silent: true
+    requires:
+      vars: [BACKUP_ROOT, RUN_ROOT]
+    env:
+      FLOW_BACKUP_ROOT: '{{.BACKUP_ROOT}}'
+      FLOW_RUN_ROOT: '{{.RUN_ROOT}}'
+    cmds:
+      - node tools/colocation/replay.mjs --backup-root "$FLOW_BACKUP_ROOT" --run-root "$FLOW_RUN_ROOT"
+
   suite:capture:
     desc: Download public source mirrors and branch/tag bundles into a new private backup directory
     silent: true
@@ -264,6 +289,7 @@ tasks:
       - node tools/colocation/test_candidate.mjs
       - node tools/colocation/test_standalone.mjs
       - node tools/colocation/test_recovery.mjs
+      - node tools/colocation/test_chain.mjs
 
   suite:layout:check:
     desc: Rehearse pinned Git trees using local sibling clones

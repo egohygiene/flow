@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {execFileSync, spawnSync} from 'node:child_process'
 import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {devNull, tmpdir} from 'node:os'
-import {join} from 'node:path'
+import {delimiter, join} from 'node:path'
 import {refs, refDigest} from './recovery.mjs'
 
 const base = mkdtempSync(join(tmpdir(),'flow checkout '))
@@ -76,7 +76,7 @@ function run(args, failure, parent = sources) {
 
 try {
   for (const path of [tools,docs,sources,mirrors,bundles]) mkdirSync(path,{recursive:true})
-  for (const name of ['rehearse','projection','boundaries','candidate','restore','recovery','storage']) {
+  for (const name of ['rehearse','projection','boundaries','candidate','restore','recovery','storage','chain','replay']) {
     copyFileSync(new URL('./' + name + '.mjs',import.meta.url),join(tools,name + '.mjs'))
   }
   const repositories = ['flow','renderflow','optiflow','aniflow'].map(source)
@@ -167,6 +167,50 @@ try {
   assert.equal(withAsset.gitlink_contents_verified,true)
   assert.equal(withAsset.identity_backup.pinned,asset.source_commit)
   assert.equal(withAsset.submodules_initialized,false)
+  // Assemble a second expectation independently via a Git index. The
+  // driver under test creates its trees with mktree in another repository.
+  opti.counts.entries++
+  opti.counts.bytes += Buffer.byteLength(config)
+  const independent = join(base,'index.git')
+  mkdirSync(independent)
+  git(independent,'init','--template=','--object-format=sha1','--bare','--quiet','.')
+  const stores = repositories.map(r => join(sources,r.name,'.git','objects')).join(delimiter)
+  const index = (...args) => execFileSync('git',args,{...exec,cwd:independent,
+    env:{...env,GIT_ALTERNATE_OBJECT_DIRECTORIES:stores}}).trimEnd()
+  index('read-tree',pin.source_tree)
+  for (const repo of repositories.slice(1)) {
+    index('read-tree','--prefix=' + repo.destination + '/',repo.source_tree)
+  }
+  const tree = index('write-tree')
+  const projection = {root_tree:tree,projects_tree:index('rev-parse',tree + ':projects')}
+  writeFileSync(inventoryFile,JSON.stringify({
+    schema_version:'flow.source-preservation/v1',transfer_authorized:false,repositories,projection,
+  }))
+  const capture = {schema_version:'flow.public-git-capture/v1',cutover_authorized:false,
+    observations:[...repositories,asset].map(r => {
+      const dir = join(mirrors,r.name + '.git')
+      const listing = refs(git(dir,'show-ref','--heads','--tags') + '\n')
+      return {name:r.name,main:listing.get('refs/heads/main'),
+        heads_and_tags:listing.size,refs_sha256:refDigest(listing)}
+    })}
+  writeFileSync(join(base,'capture.json'),JSON.stringify(capture))
+  const runs = mkdtempSync(join(tmpdir(),'flow replay '))
+  try {
+    const target = join(runs,'first run')
+    const args = [join(tools,'replay.mjs'),'--backup-root',base,'--run-root',target]
+    const result = spawnSync(process.execPath,args,{...exec,cwd:base,timeout:120000})
+    assert.equal(result.status,0,result.stderr)
+    const report = JSON.parse(result.stdout)
+    assert.equal(report.independent_clone_verified,true)
+    assert.equal(report.candidate.tree,tree)
+    assert.deepEqual(report.snapshot_drift,['flow','optiflow'])
+    assert.equal(git(join(target,'clone'),'remote'),'')
+    assert.equal(existsSync(join(target,'sources','identity')),false)
+    assert.equal(JSON.parse(readFileSync(join(target,'summary.json'))).cutover_authorized,false)
+    assert.notEqual(spawnSync(process.execPath,args,{...exec,cwd:base}).status,0)
+  } finally {
+    rmSync(runs,{recursive:true,force:true})
+  }
   declaration.url = 'https://example.invalid/identity.git'
   update()
   restore(['--with-identity'],1)
