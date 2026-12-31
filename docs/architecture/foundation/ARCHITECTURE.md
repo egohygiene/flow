@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-architecture
 title: Flow Architecture
 kind: architecture-document
-version: 0.66.0
+version: 0.67.0
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-30
+updated: 2026-12-31
 governed_by:
   - architecture-architecture
 depends_on:
@@ -1104,6 +1104,32 @@ lockfiles and show every exception. In particular the pinned Identity
 gitlink needs a root registration decision. No recursive checkout, source
 import into the working repository or change to the active dependency
 policy follows from a successful comparison.
+
+### Proposed common operator configuration
+
+Use the existing typed Studio profiles, locked provider contracts and
+native configuration loaders. Resolve a component default, suite default,
+selected profile, project setting and explicit invocation override in
+that order for supported fields. Validate both saved choices and the
+effective selection. Reject unknown keys, incompatible units and scope
+expansion. Keep tool-specific keys namespaced. An override cannot grant
+authority, expand a reviewed target set or discard a source. Direct
+component use keeps the component's native behavior.
+
+A plan exposes the selected version and origin of each effective setting,
+the native mapping, input identities, provider versions and applicable
+budgets. Keep secrets and machine bindings external. Bind receipts to the
+same selection. A changed producer or input invalidates affected paths.
+Recheck retained bytes and validation evidence before reuse. Preserve
+unaffected outputs and report newly reachable or excluded targets.
+Separate read-only observations, transformations and external actions.
+
+The full profile selects a finite reviewed catalog. A graph may contain
+round trips. A selected executable plan must terminate without dependency
+cycles, redundant conversions or hidden loss. Prefer suitable originals
+and share only compatible intermediates. Count preserved originals and
+retained derivatives in total storage. Include active output and scratch
+in peak estimates. Report unknown estimates explicitly.
 
 ## Communication patterns
 

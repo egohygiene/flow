@@ -56,6 +56,20 @@ were not run. #54/#71/#72 remain open. Flow #88 stays last with its original led
 unchanged; known alignment cancellation/start-marker failure remains unresolved,
 cause unproven. ADRs remain proposed.
 
+## Release controls during source migration
+
+Keep package names, versions, lockfiles, release notes, original attribution
+and existing tag targets with their owning project. Review proposed future
+tag namespaces per tool before enabling root release triggers. Do not rewrite
+released tags to mask a collision. Map existing asset IDs and checksums to
+their original releases. Verify downloaded bytes independently before reuse.
+
+Treat nested workflows as preserved source. Review root triggers, job
+directories, caches, permissions, package URLs, signing boundaries and Pages
+separately. Preserve the existing explicit approval for publication. A
+successful source projection does not enable a workflow or qualify a package.
+See the [migration checkpoint](work/88/CHECKPOINT.md).
+
 ## Source Homebrew adapter and registration
 
 A repository-owned adapter now derives formula archives from exact verified

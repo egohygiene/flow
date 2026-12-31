@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: optiflow-architecture
 title: Optiflow Architecture
 kind: architecture-document
-version: 0.1.0
+version: 0.2.0
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-08-13
+updated: 2026-12-31
 governed_by:
   - architecture-architecture
 depends_on:
@@ -43,6 +43,15 @@ Discovery cannot mutate. Analysis cannot emit actions. Planning cannot execute.
 Application cannot proceed on stale or uncontained targets. Persistence models
 do not leak as public types. A transformation adapter returns new artifacts; a
 separate policy decides what collection action may follow.
+
+### Proposed source placement
+
+Keep collection observation, relationship evidence, planning and explicit
+optimization policy under `projects/optiflow/` during the proposed import.
+Preserve the separate fuzz workspace and its parent package reference.
+The external Identity gitlink requires its own registration review.
+The [suite proposal](../../governance/proposals/ADR-0022-source-colocation.md)
+preserves independent builds and forbids direct imports from sibling tools.
 
 ## Dependency direction
 

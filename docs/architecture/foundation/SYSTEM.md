@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-system
 title: Flow System
 kind: architecture-document
-version: 0.3.0
+version: 0.4.0
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-30
+updated: 2026-12-31
 governed_by:
   - architecture-system
 depends_on:
@@ -70,10 +70,18 @@ explores a single Git repository with four independently useful tools.
 still governs. A source inventory and disposable layout rehearsal may
 inform review. They leave the authoritative checkouts unchanged.
 
-The proposal changes placement only. Aniflow still validates video,
-Optiflow still owns collection safety and Renderflow still chooses routes.
-Flow still coordinates execution and accepted evidence through adapters.
-Neither a directory name nor a successful build establishes provider trust.
+Flow coordinates capability and profile selection, typed settings, progress,
+cancellation, recovery and suite evidence. Renderflow owns transformations,
+route selection, shared intermediates and whole-file conversion checks.
+Optiflow owns collection evidence, policy and safe optimization plans.
+Aniflow owns temporal sequencing, continuity, reconstruction and finishing.
+Each component keeps its own public library and CLI.
+
+The external operator Desk selects a project and consumes approved results.
+The catalog owns creative identity, approved metadata and observed publication
+history. Audio analysis, reusable context and publication scaffolding stay
+with their respective owners. Private records stay outside Flow. Preparing
+a package does not advance a publication state.
 
 ## Major interactions and runtime flows
 
@@ -106,7 +114,7 @@ above or a supported product CLI.
 Released Aniflow/Renderflow adapters, installed-suite workflows and a Flow
 release remain separate work. Provider source and package versions do not
 establish released compatibility. The [capability matrix](../../integrations/capability-matrix.md)
-owns the dated provider evidence; the [current handoff](../../work/11/HANDOFF.md)
+owns the dated provider evidence; the [current handoff](../../work/88/CHECKPOINT.md)
 owns continuation. Integration must preserve those distinctions.
 
 ## Open questions

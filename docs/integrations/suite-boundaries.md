@@ -31,6 +31,17 @@ particular:
 - provider-native contracts remain provider-owned and are translated by
   Flow-owned adapters.
 
+## Proposed colocated builds
+
+[ADR-0022](../architecture/governance/proposals/ADR-0022-source-colocation.md)
+retains these dependencies in one Git checkout. The permitted local paths
+are the Renderflow CLI, API and SDK to their own core and Optiflow fuzz to
+its own parent package. The coordinator selects versioned interfaces.
+A shared filesystem never authorizes a path into another engine, a renamed
+sibling dependency or a mutable Git source. Run `task suite:layout:test`
+and the [frozen metadata checks](../work/88/colocation/README.md) for the
+selected build roots.
+
 ## Contract ownership
 
 Flow owns the suite-level artifact, capability, and compatibility schemas.

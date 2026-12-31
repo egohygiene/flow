@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-roadmap
 title: Flow Roadmap
 kind: architecture-document
-version: 1.4.0
+version: 1.5.0
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-29
+updated: 2026-12-31
 governed_by:
   - architecture-roadmap
 depends_on:
@@ -22,6 +22,15 @@ supersedes: []
 ---
 
 # Flow Roadmap
+
+## Current continuation
+
+Follow [Flow #88](https://github.com/egohygiene/flow/issues/88) and the
+[resumable source checkpoint](docs/work/88/CHECKPOINT.md). Continue useful
+provider work while preparing a recoverable four-project import. Rehearse
+the shared entry point and independent tools before moving writes.
+Keep [#192](https://github.com/egohygiene/flow/issues/192) as the focused
+encoder track. Historical entries below retain their original scope.
 
 ## Current direction · From a work selection to a reviewed package
 

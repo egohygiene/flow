@@ -7,7 +7,7 @@ boundaries.
 
 ## Current implementation and continuation
 
-Use the [current handoff](../work/11/HANDOFF.md) to resume work. The durable
+Use the [current checkpoint](../work/88/CHECKPOINT.md) to resume work. The durable
 library kernel and native read-only Optiflow v0.1.1 adapter are merged; the
 supported Flow CLI, remaining released-provider adapters and Flow release have
 separate gates. The [capability matrix](../integrations/capability-matrix.md)

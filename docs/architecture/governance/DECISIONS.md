@@ -3,12 +3,12 @@ schema: aether.architecture-document/v1
 id: flow-decisions
 title: Flow Decisions
 kind: architecture-document
-version: 0.22.0
+version: 0.23.0
 status: draft
 owners:
   - egohygiene
 created: 2026-08-13
-updated: 2026-12-30
+updated: 2026-12-31
 governed_by:
   - architecture-decisions
 depends_on:
@@ -152,6 +152,10 @@ recovery remain governing constraints.
 and conditions for changing the placement portion of ADR-0004. ADR-0004
 remains accepted. The draft has no acceptance date or supersession effect.
 It preserves ADR-0005 extension authority and all provider acceptance gates.
+The proposed successor applies only to physical placement and the reviewed
+asset registration exception. Record approval, effective revision and
+the superseded clauses together. Until then use the [phase record](../../work/88/CHECKPOINT.md)
+to distinguish rehearsal from adoption.
 
 ## Historical decisions
 
