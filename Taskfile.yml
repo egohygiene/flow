@@ -235,6 +235,16 @@ tasks:
     cmds:
       - cargo run --locked --bin flow -- project-cascade --preset "$PWD/examples/publishing/studio.json" --selection "$PWD/examples/publishing/work.json" --format json
 
+  suite:capture:
+    desc: Download public source mirrors and branch/tag bundles into a new private backup directory
+    silent: true
+    requires:
+      vars: [BACKUP_ROOT]
+    env:
+      FLOW_BACKUP_ROOT: '{{.BACKUP_ROOT}}'
+    cmds:
+      - node tools/colocation/capture.mjs --download-public --backup-root "$FLOW_BACKUP_ROOT"
+
   suite:restore:verify:
     desc: Restore four private local Git bundles into disposable repositories and compare their full ref sets
     silent: true
