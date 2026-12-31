@@ -144,12 +144,14 @@ No root submodule registration was added. No source moved. This comparison
 covers path mapping and object identity. It cannot establish that a real
 Git client imported, checked out or built the proposed tree.
 
-Ten boundary and seventeen projection assertions passed with in-memory
-adapters. Run the native Node 18+ versions from the repository root.
+In isolated V8, 19 boundary, 17 projection and 18 candidate assertions
+passed with in-memory adapters. Run the native Node 20+ versions from the
+repository root.
 
 ```sh
 node tools/colocation/test_boundaries.mjs
 node tools/colocation/test_projection.mjs
+node tools/colocation/test_candidate.mjs
 ```
 
 The package tests use synthetic metadata. The path tests include a Unicode
@@ -196,6 +198,39 @@ offline metadata check does not run a build or establish compatibility.
 A nested checkout can inherit Flow's 1.85.0 override instead of meeting
 Renderflow's 1.94 minimum. Repeat independent builds with explicit
 toolchains in a later disposable checkout before adopting the layout.
+
+## Check a mechanical import
+
+Run from the reviewed Flow branch containing this verifier. Use a trusted,
+dedicated local checkout at `CANDIDATE_ROOT`, outside all four source clones.
+Compare the mechanical import before any builds, path edits or registration
+of the nested gitlink. The checkout must have no pending, ignored or
+untracked files. Keep reports outside the trees.
+
+```sh
+task suite:layout:verify SUITE_PARENT="$SUITE_PARENT" CANDIDATE_ROOT="$CANDIDATE_ROOT"
+FLOW_RENDERFLOW_TOOLCHAIN=stable node tools/colocation/rehearse.mjs \
+  --source-parent "$SUITE_PARENT" --candidate-root "$CANDIDATE_ROOT" --cargo
+```
+
+The selected method uses a single local merge commit whose parents are
+the exact Flow, Renderflow, Optiflow and Aniflow pins, in that order.
+The first command checks a full checkout, immediate parents, object
+connectivity, the assembled tree ID and every entry. It rejects a shallow
+clone, shared object alternates, hidden index entries, a dirty worktree
+and a changed HEAD. It repeats the checkout checks before reporting
+`flow.layout-rehearsal/v2`. The old projection-only invocation keeps v1.
+Use a real local clone with trusted Git settings. This check cannot detect
+every Git configuration trick or replace private backup verification.
+
+The second command also reads all five workspace roots **inside the
+candidate**. Each must use a preinstalled stable compiler meeting its
+own minimum. The optional `FLOW_RENDERFLOW_TOOLCHAIN` selects an installed
+rustup toolchain only for Renderflow. Choose an exact installed version for
+repeatability. Check `cargo.compilers` for each lockfile. No sibling
+dependency, implicit network setup or change to a lockfile is required.
+A compiler version and frozen metadata alone cannot qualify a build.
+Use a second disposable copy for builds or further overlays.
 
 ## Operator entry points
 

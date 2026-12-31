@@ -1,15 +1,17 @@
 // Rehearse pinned Git objects in a disposable bare object store.
 // No checkout, ref update, commit, network fetch or submodule initialization.
 import {spawnSync} from 'node:child_process'
-import {mkdtempSync, readFileSync, realpathSync, rmSync} from 'node:fs'
+import {existsSync, mkdtempSync, readFileSync, realpathSync, rmSync} from 'node:fs'
 import {devNull, tmpdir} from 'node:os'
 import {delimiter, dirname, isAbsolute, join, relative, resolve, sep} from 'node:path'
 import {parseArgs, TextDecoder} from 'node:util'
-import {checkBoundaries} from './boundaries.mjs'
+import {checkBoundaries, checkCompiler} from './boundaries.mjs'
+import {verifyCandidate} from './candidate.mjs'
 import {parseListing, project, verifyProjection} from './projection.mjs'
 
 const {values:options} = parseArgs({strict:true, allowPositionals:false, options:{
-  'source-parent':{type:'string'}, 'file-map':{type:'boolean'}, 'cargo':{type:'boolean'},
+  'candidate-root':{type:'string'}, 'source-parent':{type:'string'},
+  'file-map':{type:'boolean'}, 'cargo':{type:'boolean'},
 }})
 if (!options['source-parent']) throw new Error('--source-parent is required')
 const parent = realpathSync(resolve(options['source-parent']))
@@ -69,11 +71,30 @@ for (const name of names) {
 }
 const mapping = project(inventory, sources)
 
+function contains(root, path) {
+  const rel = relative(root, path)
+  return !isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + sep)
+}
+
+function candidateLocation(path) {
+  if (!path) throw new Error('supply a candidate checkout path')
+  const root = realpathSync(resolve(path))
+  if (Object.values(roots).some(src => contains(src, root) || contains(root, src)) ||
+      realpathSync(line(git(root,'rev-parse','--show-toplevel'))) !== root ||
+      realpathSync(line(git(root,'rev-parse','--absolute-git-dir'))) !== join(root,'.git')) {
+    throw new Error('expected a separate candidate clone outside the sources')
+  }
+  if (existsSync(join(root,'.git','objects','info','alternates')) ||
+      existsSync(join(root,'projects','optiflow','identity','.git'))) {
+    throw new Error('use a self-contained candidate without initialized submodules')
+  }
+  return root
+}
+
 function rehearse() {
   const temp = realpathSync(tmpdir())
-  for (const root of Object.values(roots)) {
-    const rel = relative(root, temp)
-    if (!isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + sep)) {
+  for (const root of [...Object.values(roots), ...(candidateRoot ? [candidateRoot] : [])]) {
+    if (contains(root, temp)) {
       throw new Error('temporary directory must be outside the source clones')
     }
   }
@@ -96,12 +117,16 @@ function rehearse() {
 
 // Explicitly opt in only for trusted clones. Cargo reads the caller's local
 // configuration. Compare every owner manifest and lock before requesting metadata.
-function inspectCargo() {
+function inspectCargo(candidate) {
   const packages = []
   const versions = {}
+  const compilers = {}
   for (const name of names) {
-    const root = roots[name]
     const repo = inventory.repositories.find(r => r.name === name)
+    const root = candidate ? realpathSync(join(candidate, repo.destination)) : roots[name]
+    if (candidate && name !== 'flow' && inside(candidate,root) !== repo.destination) {
+      throw new Error('candidate component moved outside its assigned path')
+    }
     const validateFiles = () => {
       for (const path of [...repo.cargo.manifests.map(m => m.path), ...repo.cargo.locks]) {
         const file = join(root, path)
@@ -114,10 +139,14 @@ function inspectCargo() {
     }
     validateFiles()
     const env = {...process.env, CARGO_NET_OFFLINE:'true', RUSTUP_AUTO_INSTALL:'0'}
+    if (name === 'renderflow' && env.FLOW_RENDERFLOW_TOOLCHAIN) {
+      env.RUSTUP_TOOLCHAIN = env.FLOW_RENDERFLOW_TOOLCHAIN
+    }
     const cargo = (cwd,args) => command(cwd,'cargo',args,env)
-    versions[name] = cargo(root,['--version']).trim()
     for (const lock of repo.cargo.locks) {
       const cwd = dirname(join(root,lock))
+      compilers[name + '/' + lock] = checkCompiler(repo, command(cwd,'rustc',['--version'],env))
+      if (cwd === root) versions[name] = cargo(root,['--version']).trim()
       const metadata = JSON.parse(cargo(cwd,
         ['metadata','--format-version','1','--frozen','--no-deps','--manifest-path',join(cwd,'Cargo.toml')]))
       if (metadata.version !== 1 || realpathSync(metadata.workspace_root) !== cwd) {
@@ -132,18 +161,30 @@ function inspectCargo() {
     }
     validateFiles()
   }
-  return {versions, ...checkBoundaries(inventory,packages)}
+  return {versions, compilers, ...checkBoundaries(inventory,packages)}
 }
 
+const candidateRoot = options['candidate-root'] === undefined ? null : candidateLocation(options['candidate-root'])
 const parity = rehearse()
-const cargo = options.cargo ? inspectCargo() : null
+function verify(priorHead) {
+  return verifyCandidate({git:(...args) => git(candidateRoot,...args), mapping, priorHead,
+    expectedTree:parity.temporary_tree, parents:names.map(name => sources[name].commit)})
+}
+let candidate
+if (candidateRoot) {
+  candidate = verify()
+  git(candidateRoot,'fsck','--connectivity-only','--no-dangling','--no-reflogs',candidate.head)
+}
+const cargo = options.cargo ? inspectCargo(candidateRoot) : null
+if (candidateRoot) candidate = verify(candidate.head)
 const report = {
-  schema_version:'flow.layout-rehearsal/v1', revisions, parity, cargo,
+  schema_version:candidate ? 'flow.layout-rehearsal/v2' : 'flow.layout-rehearsal/v1',
+  revisions, parity, candidate, cargo,
   host:{platform:process.platform, arch:process.arch, node:process.version,
     git:line(git(roots.flow,'--version'))},
   head_drift:names.filter(name => !revisions[name].head_matches),
   files:options['file-map'] ? mapping : undefined,
-  checks_omitted:[...(options.cargo ? [] : ['Cargo metadata']), 'dirty working tree review',
+  checks_omitted:[...(options.cargo ? [] : ['Cargo metadata']), 'upstream working tree review',
     'builds', 'submodule registration', 'media processing', 'release and hosting qualification'],
   commits_created:0, source_imported:false, transfer_authorized:false,
 }

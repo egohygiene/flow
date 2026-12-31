@@ -37,6 +37,8 @@ export function checkBoundaries(inventory, packages) {
         }
         linked = true
         edges.push(pkg.name + ' -> ' + dep.name)
+      } else if (typeof dep.source !== 'string' || !/^(?:registry|sparse)\+.+/.test(dep.source)) {
+        throw new Error('missing or unsupported dependency source')
       } else if (dest) {
         // A future released adapter requires a deliberate baseline update.
         throw new Error('unexpected suite package dependency ' + dep.name)
@@ -46,4 +48,15 @@ export function checkBoundaries(inventory, packages) {
   }
   if (seen.size !== owners.size) throw new Error('incomplete Cargo package inventory')
   return {packages:[...seen].sort(), owner_paths:[...new Set(edges)].sort()}
+}
+
+export function checkCompiler(repo, output) {
+  const found = /^rustc (\d+)\.(\d+)\.(\d+)(?:\s|$)/.exec(output)
+  const min = /^(\d+)\.(\d+)$/.exec(repo.cargo.rust_minimum)
+  if (!found || !min || Number(found[1]) !== Number(min[1]) ||
+      Number(found[2]) < Number(min[2])) {
+    throw new Error(repo.name + ' needs a reviewed stable Rust ' + repo.cargo.rust_minimum +
+      ' or newer in the same major series. Check inherited toolchain overrides.')
+  }
+  return output.trim()
 }
