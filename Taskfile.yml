@@ -50,6 +50,32 @@ tasks:
           --renderflow ../renderflow/target/debug/renderflow \
           --optiflow-bench ../optiflow/scripts/optiflow-bench.mjs --tools-directory "$tools" "$@"
 
+  hevc:candidate:
+    desc: Check one synthetic HEVC route using only verified candidate sources and explicit media tools
+    silent: true
+    requires:
+      vars: [SUITE_PARENT, CANDIDATE_ROOT, HEVC_PRESET, TOOLS_DIRECTORY]
+    env:
+      SOURCE_PARENT: '{{.SUITE_PARENT}}'
+      FLOW_CANDIDATE_ROOT: '{{.CANDIDATE_ROOT}}'
+      FLOW_CHECK_MEDIA_TOOLS: '{{.TOOLS_DIRECTORY}}'
+      FLOW_LOCAL_HEVC_ROUTE: '{{.HEVC_PRESET}}'
+      FLOW_LOCAL_HEVC_CRF: '{{default "" .HEVC_CRF}}'
+      FLOW_LOCAL_HEVC_QUALITY: '{{default "" .HEVC_QUALITY}}'
+    cmds:
+      - |
+        set -eu
+        set --
+        if [ -n "$FLOW_LOCAL_HEVC_CRF" ]; then
+          set -- "$@" --crf "$FLOW_LOCAL_HEVC_CRF"
+        fi
+        if [ -n "$FLOW_LOCAL_HEVC_QUALITY" ]; then
+          set -- "$@" --quality "$FLOW_LOCAL_HEVC_QUALITY"
+        fi
+        node tools/colocation/build.mjs --source-parent "$SOURCE_PARENT" \
+          --candidate-root "$FLOW_CANDIDATE_ROOT" --export-synthetic-only \
+          --preset "$FLOW_LOCAL_HEVC_ROUTE" --tools-directory "$FLOW_CHECK_MEDIA_TOOLS" "$@"
+
   hevc:contracts:
     desc: Check the HEVC plan, readiness and receipt contracts without media tools
     cmds:

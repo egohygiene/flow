@@ -51,6 +51,41 @@ selected route. Do not substitute another route. A failed command with no
 valid report is unresolved. Inspect the first failing stage before retrying.
 Every report must keep `release_qualified=false`.
 
+## Rehearse a single-checkout candidate
+
+Use [the private four-parent checkout](../88/colocation/README.md#create-an-isolated-checkout)
+only after reviewing the pinned source, build scripts, local Cargo settings
+and tools. Run from the updated Flow control checkout. Set `SUITE_PARENT`
+to the directory of four original clones and `CANDIDATE_ROOT` to the clean
+local import. Point `TOOLS_DIRECTORY` at a trusted directory containing
+both ffmpeg and ffprobe. Use preinstalled compilers and dependency caches.
+
+```sh
+FLOW_RENDERFLOW_TOOLCHAIN=stable task hevc:candidate \
+  SUITE_PARENT="$SUITE_PARENT" CANDIDATE_ROOT="$CANDIDATE_ROOT" \
+  TOOLS_DIRECTORY="$TOOLS_DIRECTORY" HEVC_PRESET=software
+```
+
+This is an explicit opt-in to the probe and two temporary synthetic
+exports. It takes no original media. The driver verifies the candidate
+and frozen metadata, builds Flow and Renderflow into new temporary
+directories and checks both CLIs. It runs the candidate's own measured
+driver and Optiflow quick-pack generator. It never uses a sibling provider
+or a preexisting debug binary. Change `HEVC_PRESET` to `macos-nv12` or
+`macos-p010le` to check one hardware route on a Mac. The same optional
+`HEVC_CRF` and `HEVC_QUALITY` controls apply.
+
+Read `flow.candidate-hevc/v1` on stdout. The outer report binds the source
+parents, candidate, toolchains and temporary binaries to the nested
+`hevc` report. The wrapper compares program and generator digests, selected
+preset, explicit fallback refusal and both fixture identities. It repeats
+checkout verification before emitting evidence. An unavailable route
+retains the reason and zero exports. The direct Node command returns 4
+for this state. Task can wrap nonzero exit codes. A build or validation
+failure produces no success report. Keep reports in private storage outside
+the checkout. Clean builds can take time and need extra disk space.
+This run leaves the separate native tests and operator review below open.
+
 ## Compare settings on the same route
 
 Each measured case includes `source_bytes`, `output_bytes`, signed

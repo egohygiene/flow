@@ -78,6 +78,10 @@ function exactPreset(actual, expected) {
     Object.entries(expected).every(([k, v]) => actual[k] === v);
 }
 
+function effectivePreset(preset) {
+  return {...(preset.id === "hevc-software-quality" ? {crf:22} : {quality:65}), ...preset};
+}
+
 export function resolvePlan(envelope, query) {
   const plan = envelope?.result, contract = plan?.contract;
   requireCheck(envelope?.schema_version === "flow.command-result/v1" &&
@@ -94,7 +98,7 @@ export function resolvePlan(envelope, query) {
     contract.output.publication === "validated_temporary_candidate_no_replace", "Provider contract changed");
   const [step] = plan.steps, expected = query.steps[0];
   const software = expected.preset.id === "hevc-software-quality";
-  const preset = {...(software ? {crf:22} : {quality:65}), ...expected.preset};
+  const preset = effectivePreset(expected.preset);
   requireCheck([1, 2].includes(expected.receipt_version ?? 1) &&
     step.receipt_version === (expected.receipt_version === 2 ? 2 : undefined) &&
     (software ? !Object.hasOwn(preset,"quality") : !Object.hasOwn(preset,"crf")) &&
@@ -271,4 +275,30 @@ export function checkProbe(envelope, preview, host) {
     }
   }
   return r;
+}
+
+// Bind the measured child report back to the checkout and explicit route.
+export function checkRehearsal(report, exit, route, control, pins) {
+  const expected = effectivePreset({...request(route, "in", "out").steps[0].preset, ...control});
+  const probe = report?.probe?.report;
+  requireCheck(report?.schema_version === "flow.hevc-export-rehearsal/v2" &&
+    report.uploaded === false && report.release_qualified === false && report.inputs_unchanged === true &&
+    exactPreset(report.preset, expected) && exactPreset(probe?.preset, expected) &&
+    report.probe.provider_sha256 === pins.renderflow && probe.fallback === "none" &&
+    digest(report.manifest_sha256) && Array.isArray(report.cases) &&
+    ["flow","renderflow","optiflow-bench"].every(k => digest(pins[k]) &&
+      report.program_sha256?.[k] === pins[k]), "Rehearsal differs from selected tools or preset");
+  if (report.status === "unavailable") {
+    requireCheck(exit === 4 && probe.status === "unavailable" && typeof probe.reason === "string" &&
+      probe.reason.trim() && report.temporary_exports === 0 && report.cases.length === 0,
+      "Invalid unavailable rehearsal");
+  } else {
+    requireCheck(exit === 0 && report.status === "complete" && probe.status === "ready" &&
+      report.probe_approval_refused_for_export === true && report.temporary_exports === 2 &&
+      report.cases.length === 2 && ["inputs/landscape-motion.mp4","negatives/video-only.mp4"]
+        .every((name,i) => report.cases[i]?.fixture === name &&
+          report.cases[i].stale_approval_refused === true && report.cases[i].existing_output_preserved === true),
+      "Incomplete two-case rehearsal");
+  }
+  return report;
 }
