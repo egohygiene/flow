@@ -291,6 +291,7 @@ tasks:
       - node tools/colocation/test_recovery.mjs
       - node tools/colocation/test_chain.mjs
       - node tools/colocation/test_studio.mjs
+      - node tools/colocation/test_workflows.mjs
 
   suite:layout:check:
     desc: Rehearse pinned Git trees using local sibling clones
@@ -349,6 +350,17 @@ tasks:
       FLOW_CANDIDATE_ROOT: '{{.CANDIDATE_ROOT}}'
     cmds:
       - node tools/colocation/build.mjs --source-parent "$SOURCE_PARENT" --candidate-root "$FLOW_CANDIDATE_ROOT"
+
+  suite:layout:workflows:
+    desc: Inspect each candidate workflow budget locally and report inactive nested workflows
+    silent: true
+    requires:
+      vars: [SUITE_PARENT, CANDIDATE_ROOT]
+    env:
+      SOURCE_PARENT: '{{.SUITE_PARENT}}'
+      FLOW_CANDIDATE_ROOT: '{{.CANDIDATE_ROOT}}'
+    cmds:
+      - node tools/colocation/workflows.mjs --source-parent "$SOURCE_PARENT" --candidate-root "$FLOW_CANDIDATE_ROOT"
 
   suite:layout:studio:
     desc: Validate all four CLIs and the synthetic Studio profile and recovery path in a trusted clone
