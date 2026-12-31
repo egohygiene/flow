@@ -235,15 +235,26 @@ tasks:
     cmds:
       - cargo run --locked --bin flow -- project-cascade --preset "$PWD/examples/publishing/studio.json" --selection "$PWD/examples/publishing/work.json" --format json
 
+  suite:smoke:
+    desc: Exercise the layout, local Git recovery and Studio fixtures offline on a POSIX host
+    cmds:
+      - git --version
+      - node --version
+      - task: suite:layout:test
+      - task: suite:layout:smoke
+      - task: studio:refresh:fixture
+      - task: suite:preview:test
+      - echo 'Offline suite fixtures passed. Real source recovery and builds remain separate.'
+
   suite:rehearse:
     desc: Capture the public sources and run a private offline import and fresh-clone check
     silent: true
     requires:
       vars: [BACKUP_ROOT, RUN_ROOT]
+    env:
+      FLOW_BACKUP_ROOT: '{{.BACKUP_ROOT}}'
     cmds:
-      - task: suite:capture
-        vars:
-          BACKUP_ROOT: '{{.BACKUP_ROOT}}'
+      - node tools/colocation/capture.mjs --download-public --backup-root "$FLOW_BACKUP_ROOT" --receipt-only
       - task: suite:replay
         vars:
           BACKUP_ROOT: '{{.BACKUP_ROOT}}'

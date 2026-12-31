@@ -10,9 +10,9 @@ import {refs, refDigest, sameRefs} from './recovery.mjs'
 import {freshDestination} from './storage.mjs'
 
 const {values,tokens} = parseArgs({tokens:true,allowPositionals:false,strict:true,options:{
-  'backup-root':{type:'string'}, 'download-public':{type:'boolean'},
+  'backup-root':{type:'string'}, 'download-public':{type:'boolean'}, 'receipt-only':{type:'boolean'},
 }})
-if (tokens.length !== 2 || !values['download-public'] || !values['backup-root']) {
+if (tokens.length !== Object.keys(values).length || !values['download-public'] || !values['backup-root']) {
   throw new Error('use --download-public and a new --backup-root on private storage')
 }
 const backup = freshDestination(values['backup-root'])
@@ -57,4 +57,5 @@ for (const name of ['flow','renderflow','optiflow','aniflow','identity']) {
 const result = JSON.stringify({schema_version:'flow.public-git-capture/v2', observations,
   local_restore_verified:false, hosting_metadata_verified:false, cutover_authorized:false},null,2)
 writeFileSync(join(backup,'capture.json'),result + '\n',{flag:'wx',mode:0o600})
-console.log(result)
+// A combined rehearsal reserves stdout for the final replay document.
+if (!values['receipt-only']) console.log(result)

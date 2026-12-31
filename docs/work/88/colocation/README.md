@@ -28,20 +28,22 @@ third-party artwork, weights, fonts or trademarks.
 ## Rehearse in one command
 
 From the reviewed Flow control checkout use Node 20+, Git 2.39+ and
-Task v3. Run the small offline fixture first. For the full rehearsal use
+Task v3. Run [the offline checks](mac.md) first. For the full rehearsal use
 an existing private parent directory outside any repository and an
 external private temporary directory. Use two new child paths. Allow
 room for five mirrors and bundles, four restored working copies, the
 import, a temporary pack and a second full clone. No media is needed.
 
 ```sh
-task suite:layout:test
-task suite:layout:smoke
+task suite:smoke
 backup="${PRIVATE_BACKUP_PARENT:?choose private storage}/flow-backup"
 run="$PRIVATE_BACKUP_PARENT/flow-run-1"
 task suite:rehearse BACKUP_ROOT="$backup" RUN_ROOT="$run"
 ```
 
+The combined task prints only the final replay JSON on stdout. Its
+capture receipt stays in the backup directory. The standalone
+`suite:capture` task also prints that receipt when run separately.
 The first stage downloads the five public Git histories. The rest runs
 offline and does not build or execute imported programs. Preserve
 `capture.json`, the mirrors and bundles together. Under the run directory,
