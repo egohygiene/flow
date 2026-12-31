@@ -1,17 +1,18 @@
-// Restore reviewed local bundles into new, empty object databases. Never
-// initialize submodules, contact remotes, update a mirror or check out files.
+// Restore local bundles into empty object databases. Only --restore-sources
+// opts in to retaining pinned checkouts. Never fetch or initialize submodules.
 import {spawnSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
-import {createReadStream, lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync} from 'node:fs'
+import {createReadStream, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync} from 'node:fs'
 import {devNull, tmpdir} from 'node:os'
-import {join, resolve, sep} from 'node:path'
+import {basename, dirname, join, resolve, sep} from 'node:path'
 import {parseArgs, TextDecoder} from 'node:util'
 import {evaluate, refs, sameRefs} from './recovery.mjs'
 
-const {values} = parseArgs({allowPositionals:false, strict:true, options:{
-  'mirror-parent':{type:'string'}, 'bundle-parent':{type:'string'},
+const {values,tokens} = parseArgs({tokens:true, allowPositionals:false, strict:true, options:{
+  'restore-sources':{type:'string'}, 'mirror-parent':{type:'string'}, 'bundle-parent':{type:'string'},
 }})
-if (!values['mirror-parent'] || !values['bundle-parent']) {
+if (tokens.length !== Object.keys(values).length ||
+    !values['mirror-parent'] || !values['bundle-parent']) {
   throw new Error('supply --mirror-parent and --bundle-parent')
 }
 const mirrors = realpathSync(resolve(values['mirror-parent']))
@@ -24,6 +25,26 @@ if (inventory.schema_version !== 'flow.source-preservation/v1' ||
   throw new Error('unexpected preservation contract')
 }
 
+function freshDestination(path) {
+  if (!path) throw new Error('supply a new directory for --restore-sources')
+  const target = resolve(path)
+  const parent = realpathSync(dirname(target))
+  const root = join(parent,basename(target))
+  if (existsSync(root) || [mirrors,bundles].some(dir => root.startsWith(dir + sep))) {
+    throw new Error('restore destination must be new and outside backup trees')
+  }
+  for (let dir = parent; ; dir = dirname(dir)) {
+    if (existsSync(join(dir,'.git')) ||
+        (existsSync(join(dir,'HEAD')) && existsSync(join(dir,'objects')))) {
+      throw new Error('choose private storage outside a Git repository')
+    }
+    if (dir === dirname(dir)) break
+  }
+  mkdirSync(root,{mode:0o700})
+  return root
+}
+
+const destination = values['restore-sources'] === undefined ? null : freshDestination(values['restore-sources'])
 const decoder = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true})
 const env = Object.fromEntries(Object.entries(process.env)
   .filter(([key]) => ['PATH','SystemRoot','TMP','TEMP','HOME','USERPROFILE'].includes(key)))
@@ -61,9 +82,10 @@ async function restore(name, repo) {
     throw new Error('expected independent local bare mirror and ordinary bundle')
   }
   const live = list(mirror)
-  const scratch = mkdtempSync(join(temp, 'flow-restore-'))
+  const scratch = destination ? join(destination,name) : mkdtempSync(join(temp,'flow-restore-'))
+  if (destination) mkdirSync(scratch,{mode:0o700})
   try {
-    git(scratch, ['init','--quiet','--bare','--template=','--object-format=sha1','--initial-branch=main','.'])
+    git(scratch, ['init','--quiet',...(destination ? [] : ['--bare']),'--template=','--object-format=sha1','--initial-branch=main','.'])
     // Empty scratch has no alternates or local prerequisites. Incremental
     // bundles must fail here even when their base is present in the mirror.
     git(scratch, ['bundle','verify',file])
@@ -85,6 +107,19 @@ async function restore(name, repo) {
         throw new Error('peeled tag target differs')
       }
     }
+    if (destination) {
+      // Detach at the reviewed commit even if main has since moved forward.
+      // Keep all restored branch and tag refs available for the final comparison.
+      git(scratch,['update-ref','--no-deref','HEAD',repo.source_commit])
+      git(scratch,['read-tree',repo.source_commit])
+      git(scratch,['checkout-index','--all'])
+      if (git(scratch,['rev-parse','HEAD']).trim() !== repo.source_commit ||
+          git(scratch,['remote']) !== '' ||
+          git(scratch,['status','--porcelain=v1','-z','--untracked-files=all','--ignore-submodules=none']) !== '') {
+        throw new Error('restored checkout must match its pin with no remote')
+      }
+      sameRefs(live,list(scratch))
+    }
     const hash = createHash('sha256')
     for await (const chunk of createReadStream(file)) hash.update(chunk)
     const final = lstatSync(file, {bigint:true})
@@ -93,9 +128,10 @@ async function restore(name, repo) {
     }
     sameRefs(live, list(mirror))
     return {...summary, pinned_tree:tree, bundle_sha256:hash.digest('hex'),
-      bundle_bytes:initial.size.toString(), local_restore_verified:true}
+      bundle_bytes:initial.size.toString(), local_restore_verified:true,
+      pinned_checkout:destination ? repo.source_commit : undefined}
   } finally {
-    rmSync(scratch, {recursive:true, force:true})
+    if (!destination) rmSync(scratch, {recursive:true, force:true})
   }
 }
 
@@ -112,6 +148,7 @@ for (const name of cohort) {
 if (reports.length === cohort.length) {
   const drift = reports.some(r => r.ref_review_required)
   console.log(JSON.stringify({schema_version:'flow.local-restore/v1', reports,
+    retained_pinned_sources:destination ? true : undefined,
     snapshot_matches:!drift, remote_completeness_verified:false, gitlink_contents_verified:false,
     hosting_metadata_verified:false, cleanup_authorized:false, cutover_authorized:false}, null, 2))
   if (drift) process.exitCode = 3
