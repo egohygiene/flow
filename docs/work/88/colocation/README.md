@@ -414,6 +414,35 @@ This check leaves installation, real media, provider compatibility and
 release qualification open. In V8, 21 standalone contract assertions
 passed with synthetic inputs. Native compilation and invocation are pending.
 
+## Exercise Studio in the import
+
+After inspecting the trusted clone, opt in to four frozen standalone
+builds, the Renderflow route example and Flow's existing synthetic Studio
+rehearsal. Use the same preinstalled toolchains and private temporary
+storage as for the standalone task.
+
+```sh
+FLOW_RENDERFLOW_TOOLCHAIN=stable task suite:layout:studio \
+  SUITE_PARENT="$SUITE_PARENT" CANDIDATE_ROOT="$CANDIDATE_ROOT"
+```
+
+Keep the `flow.candidate-studio/v1` JSON outside the trees. Under
+`studio.evidence`, check the five profile observations, saved selection
+and explicit override, new processor reachability, resource refusals
+and affected branches. The route example runs from `projects/renderflow`.
+Both source observations must name the same merge commit. Use the four
+parents for the original project revisions. Check the binary, example,
+route report and input fixture digests before comparing different runs.
+
+The synthetic pair shares one archive. Its estimates count 248,128
+original bytes, 296,628 total retained bytes and 344,128 peak bytes.
+These numbers describe the example only. On interruption the preview
+recognizes three retained candidates. With a supplied completion it
+recognizes four. Missing or modified archive bytes also invalidate the
+listening derivative. The independent lyrics and video remain candidates.
+A second preview must agree. The exercise never authorizes reuse, runs
+a real media provider, interrupts hardware or publishes an artifact.
+
 ## Operator entry points
 
 Run at the Flow root. Supply a local parent containing the four clones.

@@ -1,23 +1,26 @@
 // Explicit opt-in. Only run against trusted source, Cargo settings and tools.
 import {spawnSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
-import {createReadStream, lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync} from 'node:fs'
+import {createReadStream, lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join, resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {parseArgs} from 'node:util'
 import {buildArgs, checkHelp, components, inspectLayout} from './standalone.mjs'
+import {checkStudio} from './studio.mjs'
+import {checkFixture} from '../studio_refresh_fixture.mjs'
 import {checkRehearsal, document, selectedControl} from '../hevc_contract.mjs'
 
 const {values, tokens} = parseArgs({strict:true, allowPositionals:false, tokens:true, options:{
   'candidate-root':{type:'string'}, 'source-parent':{type:'string'},
-  'export-synthetic-only':{type:'boolean'}, preset:{type:'string'}, 'tools-directory':{type:'string'},
+  'studio-refresh':{type:'boolean'}, 'export-synthetic-only':{type:'boolean'}, preset:{type:'string'}, 'tools-directory':{type:'string'},
   crf:{type:'string'}, quality:{type:'string'},
 }})
 const exporting = values['export-synthetic-only'] === true
+const studio = values['studio-refresh'] === true
 if (!values['candidate-root'] || !values['source-parent'] || tokens.length !== Object.keys(values).length ||
-    (exporting ? !values.preset || !values['tools-directory'] : tokens.length !== 2)) {
-  throw new Error('supply both roots once and explicitly opt in to a synthetic preset and tools directory')
+    (exporting ? studio || !values.preset || !values['tools-directory'] : tokens.length !== (studio ? 3 : 2))) {
+  throw new Error('supply both roots once and select only one rehearsal mode')
 }
 const control = exporting ? selectedControl(values.preset,values) : {}
 const directory = exporting ? realpathSync(resolve(values['tools-directory'])) : undefined
@@ -88,6 +91,35 @@ async function measure(temp, tools) {
   return checkRehearsal(document(p.stdout),p.status,values.preset,control,pins)
 }
 
+async function refresh(temp, initial, tools) {
+  const owner = join(candidate,'projects','renderflow')
+  const local = {...env}
+  if (env.FLOW_RENDERFLOW_TOOLCHAIN) local.RUSTUP_TOOLCHAIN = env.FLOW_RENDERFLOW_TOOLCHAIN
+  const target = join(temp,'renderflow')
+  run('Renderflow route example',owner,'cargo',['build','--frozen','--package','renderflow',
+    '--example','studio_routes','--target-dir',target],local,1800000)
+  const example = join(target,'debug','examples','studio_routes' + (process.platform === 'win32' ? '.exe' : ''))
+  const exampleHash = await sha256(example)
+  const routes = join(temp,'routes.json')
+  const bytes = run('finite route preview',owner,example,[],local,30000)
+  document(bytes)
+  writeFileSync(routes,bytes,{flag:'wx',mode:0o600})
+  const packet = join(candidate,'examples','publishing','refresh.json')
+  const driver = join(candidate,'tools','rehearse_studio_refresh.mjs')
+  const pins = {head:initial.candidate.head, binary:tools.find(t => t.name === 'flow').sha256,
+    fixture:await sha256(packet), routes:await sha256(routes),
+    expectations:checkFixture(document(readFileSync(packet,'utf8')))}
+  const flow = executable(temp,'flow')
+  const output = run('Studio refresh',candidate,process.execPath,[driver,flow,routes],
+    {...env,REFRESH_RENDERFLOW:owner,GIT_OPTIONAL_LOCKS:'0',GIT_ALLOW_PROTOCOL:''},900000)
+  const evidence = checkStudio(document(output),pins)
+  if (await sha256(flow) !== pins.binary || await sha256(example) !== exampleHash ||
+      await sha256(packet) !== pins.fixture || await sha256(routes) !== pins.routes) {
+    throw new Error('Studio inputs changed during rehearsal')
+  }
+  return {example_sha256:exampleHash,evidence}
+}
+
 const initial = verify()
 const temp = mkdtempSync(join(realpathSync(tmpdir()),'flow-standalone-'))
 try {
@@ -95,11 +127,13 @@ try {
   for (const component of components) {
     if (!exporting || ['flow','renderflow'].includes(component.name)) tools.push(await build(temp,component))
   }
+  const preview = studio ? await refresh(temp,initial,tools) : undefined
   const hevc = exporting ? await measure(temp,tools) : undefined
   verify(initial)
   if (hevc?.status === 'unavailable') process.exitCode = 4
-  const schema = exporting ? 'flow.candidate-hevc/v1' : 'flow.standalone-rehearsal/v1'
-  console.log(JSON.stringify({schema_version:schema,hevc,
+  const schema = exporting ? 'flow.candidate-hevc/v1' :
+    studio ? 'flow.candidate-studio/v1' : 'flow.standalone-rehearsal/v1'
+  console.log(JSON.stringify({schema_version:schema,hevc,studio:preview,
     candidate:initial.candidate, revisions:initial.revisions, host:initial.host,
     head_drift:initial.head_drift, cargo:initial.cargo, tools,
     inputs_rechecked:true, installed:false, release_qualified:false, transfer_authorized:false},null,2))

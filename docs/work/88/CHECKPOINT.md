@@ -59,7 +59,9 @@ annotated tag object itself. The peeled commit is recorded independently.
   machine-specific state. Stop for review if any appear in tracked sources.
 - **E · Entry point.** Prove all four independent builds, standalone CLIs
   and one root selection. Use [the standalone build task](colocation/README.md#exercise-standalone-builds)
-  for trusted code and cached dependencies. Rehearse [one HEVC route](../192/README.md#rehearse-a-single-checkout-candidate)
+  for trusted code and cached dependencies. Run [Studio in the clone](colocation/README.md#exercise-studio-in-the-import)
+  to check profile selection, invalidation and recovery with synthetic inputs.
+  Rehearse [one HEVC route](../192/README.md#rehearse-a-single-checkout-candidate)
   with the checked-out tools on generated clips. Extend typed profiles
   and record effective native settings and their origins. Keep private inputs outside the checkout.
 - **F–G · Hosting.** Verify name availability, team and app access, visibility,
@@ -99,7 +101,9 @@ build-driver scenarios covered the standalone run, software, two hardware
 refusals and five invalid inputs or changed results. These checks used
 simulated processes. The post-merge work adds 21 in-memory assertions
 for the backup, restore and clone checks. Five simulated capture scenarios
-and eleven simulated restore cases passed. No local mirror, bundle restore,
+and eleven simulated restore cases passed. The Studio wrapper passed
+16 in-memory assertions and the checked-in Studio fixture rejected nine
+mutations in isolated V8. No local mirror, bundle restore,
 Cargo build, native provider run, hosting
 transfer, publication or release was verified. The destination lookup
 returned 404, which leaves availability and transfer access unresolved.
