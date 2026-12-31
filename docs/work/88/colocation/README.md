@@ -64,6 +64,37 @@ Pages settings, rules and integration configuration separately. Git does
 not retain those records. Keep permission-bearing credentials outside any
 inventory. Also preserve the exact Identity commit in a separate mirror.
 
+### Capture the public histories
+
+Use a trusted local checkout of this driver. Select an existing private
+parent outside all repositories, with enough space for five full mirrors,
+bundles, temporary restores and working copies. Choose a new child path.
+This task contacts GitHub over HTTPS. It reads only the four public source
+repositories and the separate public Identity asset history. It never
+fetches a URL from a submodule declaration or pushes to any remote.
+
+```sh
+base="${PRIVATE_BACKUP_PARENT:?choose private storage}/flow-backup"
+task suite:capture BACKUP_ROOT="$base"
+node tools/colocation/restore.mjs --mirror-parent "$base/mirrors" \
+  --bundle-parent "$base/bundles" --with-identity
+```
+
+The first step compares advertised branches and tags before and after
+each mirror with the local mirror and bundle. `capture.json` records the
+per-repository observation times and checksums. A change requires a fresh
+capture elsewhere. A capture does not establish successful recovery.
+Protect mirrors as backups. Never push from a mirror.
+
+The second step is offline. In addition to the four suite restores it
+checks the exact Optiflow gitlink and declaration against the inventory,
+unpacks a separate Identity bundle in a new bare repository, verifies the
+pinned commit and tree and checks ancestry. It leaves the submodule
+uninitialized. A later Identity main never changes the selection.
+The branch snapshot comparison still covers just the four source owners.
+Identity is an asset dependency, outside the four-parent merge.
+These commands do not back up external Git LFS objects or GitHub metadata.
+
 ### Verify four self-contained branch and tag bundles
 
 From a trusted Flow checkout with Git 2.39+, Node 20+ and Task v3, select

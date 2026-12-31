@@ -2,14 +2,16 @@
 // opts in to retaining pinned checkouts. Never fetch or initialize submodules.
 import {spawnSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
-import {createReadStream, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync} from 'node:fs'
+import {createReadStream, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync} from 'node:fs'
 import {devNull, tmpdir} from 'node:os'
-import {basename, dirname, join, resolve, sep} from 'node:path'
+import {join, resolve, sep} from 'node:path'
 import {parseArgs, TextDecoder} from 'node:util'
-import {evaluate, refs, sameRefs} from './recovery.mjs'
+import {evaluate, refs, refDigest, sameRefs} from './recovery.mjs'
+import {freshDestination} from './storage.mjs'
 
 const {values,tokens} = parseArgs({tokens:true, allowPositionals:false, strict:true, options:{
-  'restore-sources':{type:'string'}, 'mirror-parent':{type:'string'}, 'bundle-parent':{type:'string'},
+  'with-identity':{type:'boolean'}, 'restore-sources':{type:'string'},
+  'mirror-parent':{type:'string'}, 'bundle-parent':{type:'string'},
 }})
 if (tokens.length !== Object.keys(values).length ||
     !values['mirror-parent'] || !values['bundle-parent']) {
@@ -25,26 +27,7 @@ if (inventory.schema_version !== 'flow.source-preservation/v1' ||
   throw new Error('unexpected preservation contract')
 }
 
-function freshDestination(path) {
-  if (!path) throw new Error('supply a new directory for --restore-sources')
-  const target = resolve(path)
-  const parent = realpathSync(dirname(target))
-  const root = join(parent,basename(target))
-  if (existsSync(root) || [mirrors,bundles].some(dir => root.startsWith(dir + sep))) {
-    throw new Error('restore destination must be new and outside backup trees')
-  }
-  for (let dir = parent; ; dir = dirname(dir)) {
-    if (existsSync(join(dir,'.git')) ||
-        (existsSync(join(dir,'HEAD')) && existsSync(join(dir,'objects')))) {
-      throw new Error('choose private storage outside a Git repository')
-    }
-    if (dir === dirname(dir)) break
-  }
-  mkdirSync(root,{mode:0o700})
-  return root
-}
-
-const destination = values['restore-sources'] === undefined ? null : freshDestination(values['restore-sources'])
+const destination = values['restore-sources'] === undefined ? null : freshDestination(values['restore-sources'],[mirrors,bundles])
 const decoder = new TextDecoder('utf-8', {fatal:true, ignoreBOM:true})
 const env = Object.fromEntries(Object.entries(process.env)
   .filter(([key]) => ['PATH','SystemRoot','TMP','TEMP','HOME','USERPROFILE'].includes(key)))
@@ -67,7 +50,7 @@ function assertPin(value) {
   if (typeof value !== 'string' || !/^[a-f0-9]{40}$/.test(value)) throw new Error('invalid pin')
 }
 
-async function restore(name, repo) {
+async function restore(name, repo, output = destination) {
   if (repo?.repository !== 'egohygiene/' + name || repo.branch !== 'main') throw new Error('unexpected owner')
   assertPin(repo.source_commit)
   assertPin(repo.source_tree)
@@ -82,10 +65,10 @@ async function restore(name, repo) {
     throw new Error('expected independent local bare mirror and ordinary bundle')
   }
   const live = list(mirror)
-  const scratch = destination ? join(destination,name) : mkdtempSync(join(temp,'flow-restore-'))
-  if (destination) mkdirSync(scratch,{mode:0o700})
+  const scratch = output ? join(output,name) : mkdtempSync(join(temp,'flow-restore-'))
+  if (output) mkdirSync(scratch,{mode:0o700})
   try {
-    git(scratch, ['init','--quiet',...(destination ? [] : ['--bare']),'--template=','--object-format=sha1','--initial-branch=main','.'])
+    git(scratch, ['init','--quiet',...(output ? [] : ['--bare']),'--template=','--object-format=sha1','--initial-branch=main','.'])
     // Empty scratch has no alternates or local prerequisites. Incremental
     // bundles must fail here even when their base is present in the mirror.
     git(scratch, ['bundle','verify',file])
@@ -96,7 +79,12 @@ async function restore(name, repo) {
     const batch = [...unpacked].map(([ref, oid]) => 'create ' + ref + '\0' + oid + '\0').join('')
     git(scratch, ['update-ref','--stdin','-z'], batch)
     git(scratch, ['fsck','--full','--no-dangling','--no-reflogs'])
-    const summary = evaluate(repo, live, advertised, list(scratch))
+    const actual = list(scratch)
+    sameRefs(live,actual)
+    const summary = name === 'identity'
+      ? {name, main:actual.get('refs/heads/main'), pinned:repo.source_commit, refs_sha256:refDigest(actual)}
+      : evaluate(repo,live,advertised,actual)
+    assertPin(summary.main)
     const tree = git(scratch, ['rev-parse','--verify',repo.source_commit + '^{tree}']).trim()
     if (tree !== repo.source_tree) throw new Error('pinned source tree differs')
     git(scratch, ['merge-base','--is-ancestor',repo.source_commit,summary.main])
@@ -107,7 +95,7 @@ async function restore(name, repo) {
         throw new Error('peeled tag target differs')
       }
     }
-    if (destination) {
+    if (output) {
       // Detach at the reviewed commit even if main has since moved forward.
       // Keep all restored branch and tag refs available for the final comparison.
       git(scratch,['update-ref','--no-deref','HEAD',repo.source_commit])
@@ -129,10 +117,29 @@ async function restore(name, repo) {
     sameRefs(live, list(mirror))
     return {...summary, pinned_tree:tree, bundle_sha256:hash.digest('hex'),
       bundle_bytes:initial.size.toString(), local_restore_verified:true,
-      pinned_checkout:destination ? repo.source_commit : undefined}
+      pinned_checkout:output ? repo.source_commit : undefined}
   } finally {
-    if (!destination) rmSync(scratch, {recursive:true, force:true})
+    if (!output) rmSync(scratch, {recursive:true, force:true})
   }
+}
+
+async function identityBackup() {
+  const opti = inventory.repositories.find(r => r.name === 'optiflow')
+  const link = opti.gitlinks[0]
+  if (opti.gitlinks.length !== 1 || link.path !== 'identity' ||
+      link.url !== 'https://github.com/egohygiene/identity.git') throw new Error('unexpected asset source')
+  assertPin(link.source_commit)
+  const root = join(mirrors,'optiflow.git')
+  const get = key => git(root,['config','--no-includes','--blob',opti.source_commit + ':.gitmodules',
+    '--get-all','submodule.identity.' + key])
+  if (git(root,['ls-tree',opti.source_commit,'--','identity']) !==
+      '160000 commit ' + link.source_commit + '\tidentity\n' ||
+      get('path') !== 'identity\n' || get('url') !== link.url + '\n') {
+    throw new Error('Identity declaration differs from the pinned gitlink')
+  }
+  // Verify the asset separately. Never check it out or add a suite parent.
+  return restore('identity',{repository:'egohygiene/identity',branch:'main',
+    source_commit:link.source_commit, source_tree:link.source_tree, tags:[]},null)
 }
 
 const reports = []
@@ -146,10 +153,13 @@ for (const name of cohort) {
   }
 }
 if (reports.length === cohort.length) {
+  const identity = values['with-identity'] ? await identityBackup() : undefined
   const drift = reports.some(r => r.ref_review_required)
   console.log(JSON.stringify({schema_version:'flow.local-restore/v1', reports,
     retained_pinned_sources:destination ? true : undefined,
-    snapshot_matches:!drift, remote_completeness_verified:false, gitlink_contents_verified:false,
+    snapshot_matches:!drift, remote_completeness_verified:false,
+    identity_backup:identity, gitlink_contents_verified:identity?.local_restore_verified === true,
+    submodules_initialized:false,
     hosting_metadata_verified:false, cleanup_authorized:false, cutover_authorized:false}, null, 2))
   if (drift) process.exitCode = 3
 }

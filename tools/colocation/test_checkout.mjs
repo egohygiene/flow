@@ -76,7 +76,7 @@ function run(args, failure, parent = sources) {
 
 try {
   for (const path of [tools,docs,sources,mirrors,bundles]) mkdirSync(path,{recursive:true})
-  for (const name of ['rehearse','projection','boundaries','candidate','restore','recovery']) {
+  for (const name of ['rehearse','projection','boundaries','candidate','restore','recovery','storage']) {
     copyFileSync(new URL('./' + name + '.mjs',import.meta.url),join(tools,name + '.mjs'))
   }
   const repositories = ['flow','renderflow','optiflow','aniflow'].map(source)
@@ -137,6 +137,39 @@ try {
   writeFileSync(join(candidate,file),'edited')
   run(verify,/clean checkout/)
   assert.equal(readFileSync(join(candidate,file),'utf8'),'edited')
+
+  // Exercise the additional asset restore independently of the pinned
+  // mechanical fixture above. The Flow mirror still contains its later tip.
+  const asset = source('identity')
+  const root = join(sources,'optiflow')
+  const opti = repositories.find(r => r.name === 'optiflow')
+  const declaration = opti.gitlinks[0]
+  const config = '[submodule "identity"]\n\tpath = identity\n\turl = ' + declaration.url + '\n'
+  writeFileSync(join(root,'.gitmodules'),config)
+  git(root,'add','--','.gitmodules')
+  git(root,'update-index','--add','--cacheinfo','160000,' + asset.source_commit + ',identity')
+  git(root,'commit','--quiet','-m','asset declaration')
+  const bare = join(mirrors,'optiflow.git')
+  execFileSync('git',['fetch','--quiet','--no-tags',root,'refs/heads/main:refs/heads/main'],
+    {...exec,cwd:bare,env:{...env,GIT_ALLOW_PROTOCOL:'file'}})
+  git(bare,'bundle','create',join(bundles,'optiflow.bundle'),'--branches','--tags')
+  opti.source_commit = git(root,'rev-parse','HEAD')
+  opti.source_tree = git(root,'rev-parse','HEAD^{tree}')
+  declaration.source_commit = asset.source_commit
+  declaration.source_tree = asset.source_tree
+  const inventoryFile = join(docs,'sources.json')
+  const update = () => writeFileSync(inventoryFile,JSON.stringify({
+    schema_version:'flow.source-preservation/v1',transfer_authorized:false,repositories,
+  }))
+  update()
+  const withAsset = restore(['--with-identity'],3)
+  assert.equal(withAsset.reports.length,4)
+  assert.equal(withAsset.gitlink_contents_verified,true)
+  assert.equal(withAsset.identity_backup.pinned,asset.source_commit)
+  assert.equal(withAsset.submodules_initialized,false)
+  declaration.url = 'https://example.invalid/identity.git'
+  update()
+  restore(['--with-identity'],1)
 } finally {
   rmSync(base,{recursive:true,force:true})
 }
