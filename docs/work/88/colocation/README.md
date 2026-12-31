@@ -117,6 +117,26 @@ The report omits local paths and ref names. It cannot prove upstream
 completeness, recover submodule contents or recover GitHub metadata.
 Preserve those separately and verify visibility and access independently.
 
+### Retain the verified source histories
+
+Add `--restore-sources` with a **new** path to restore local working
+clones from the same bundles. Only use trusted backups on private storage.
+The default verifier still discards its own bare scratch repositories.
+
+```sh
+node tools/colocation/restore.mjs --mirror-parent "$base/mirrors" \
+  --bundle-parent "$base/bundles" --restore-sources "$base/sources"
+```
+
+On success check `retained_pinned_sources` and each `pinned_checkout`.
+Set `SUITE_PARENT` to the new source directory. Each working copy has
+detached HEAD at its reviewed pin, the original branch and tag set and no
+remote. If main advanced, its restored ref retains the later tip and
+exit 3 still signals drift. A missing bundle tip or a non-ancestor pin
+is a failure. Never reuse a partial destination. Keep failed restores
+for diagnosis and retry in another new location. No original clone is
+rewritten and the Identity gitlink remains uninitialized.
+
 A working clone can omit upstream refs. Compare with the full mirror before
 relying on a bundle. If a source differs, stop and retain both histories.
 If a later pilot fails, discard only its disposable rehearsal, keep original
@@ -215,7 +235,8 @@ toolchains in a later disposable checkout before adopting the layout.
 
 First verify the backups above and try the native smoke fixture. It makes
 four temporary local histories with a Unicode filename and an uninitialized
-gitlink. It tests creation, independent re-verification, refusal of an
+gitlink. It tests backup and restore, drift, a stale bundle, a later
+main tip, checkout creation from the restored pins, independent verification, refusal of an
 existing directory and detection of an edit. It uses no media or network.
 
 ```sh

@@ -4,6 +4,7 @@ import {execFileSync, spawnSync} from 'node:child_process'
 import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {devNull, tmpdir} from 'node:os'
 import {join} from 'node:path'
+import {refs, refDigest} from './recovery.mjs'
 
 const base = mkdtempSync(join(tmpdir(),'flow checkout '))
 const env = Object.fromEntries(Object.entries(process.env)
@@ -14,6 +15,9 @@ Object.assign(env, {GIT_CONFIG_NOSYSTEM:'1',GIT_CONFIG_GLOBAL:devNull,GIT_ALLOW_
 const exec = {env,encoding:'utf8',timeout:30000,shell:false}
 const git = (cwd,...args) => execFileSync('git',args,{...exec,cwd}).trimEnd()
 const sources = join(base,'sources')
+const mirrors = join(base,'mirrors')
+const bundles = join(base,'bundles')
+const recovered = join(base,'restored inputs')
 const tools = join(base,'tools','colocation')
 const docs = join(base,'docs','work','88','colocation')
 const candidate = join(base,'new checkout µ')
@@ -33,13 +37,31 @@ function source(name) {
     mkdirSync(join(root,'identity'))
   }
   git(root,'commit','--quiet','-m',name)
-  return {name,repository:'egohygiene/' + name,destination:name === 'flow' ? '.' : 'projects/' + name,
+  const mirror = join(mirrors,name + '.git')
+  execFileSync('git',['clone','--quiet','--mirror','--no-hardlinks','--template=',root,mirror],
+    {...exec,cwd:base,env:{...env,GIT_ALLOW_PROTOCOL:'file'}})
+  git(mirror,'bundle','create',join(bundles,name + '.bundle'),'--branches','--tags')
+  const recovery = {branch_count:1,tag_count:0,refs_sha256:refDigest(refs(
+    git(mirror,'show-ref','--heads','--tags') + '\n'))}
+  return {name,repository:'egohygiene/' + name,branch:'main',tags:[],recovery,destination:name === 'flow' ? '.' : 'projects/' + name,
     source_commit:git(root,'rev-parse','HEAD'),source_tree:git(root,'rev-parse','HEAD^{tree}'),
     gitlinks,counts:{entries:1+gitlinks.length,bytes:name.length,executable:0,links:0,gitlinks:gitlinks.length}}
 }
 
-function run(args, failure) {
-  const p = spawnSync(process.execPath,[join(tools,'rehearse.mjs'),'--source-parent',sources,...args],
+function restore(extra, status = 0) {
+  const p = spawnSync(process.execPath,[join(tools,'restore.mjs'),'--mirror-parent',mirrors,
+    '--bundle-parent',bundles,...extra],{...exec,cwd:base})
+  if (p.error) throw p.error
+  assert.equal(p.status,status,p.stderr)
+  if (status === 1) {
+    assert.equal(p.stdout,'')
+    return
+  }
+  return JSON.parse(p.stdout)
+}
+
+function run(args, failure, parent = sources) {
+  const p = spawnSync(process.execPath,[join(tools,'rehearse.mjs'),'--source-parent',parent,...args],
     {...exec,cwd:base})
   if (p.error) throw p.error
   if (failure) {
@@ -53,8 +75,8 @@ function run(args, failure) {
 }
 
 try {
-  for (const path of [tools,docs,sources]) mkdirSync(path,{recursive:true})
-  for (const name of ['rehearse','projection','boundaries','candidate']) {
+  for (const path of [tools,docs,sources,mirrors,bundles]) mkdirSync(path,{recursive:true})
+  for (const name of ['rehearse','projection','boundaries','candidate','restore','recovery']) {
     copyFileSync(new URL('./' + name + '.mjs',import.meta.url),join(tools,name + '.mjs'))
   }
   const repositories = ['flow','renderflow','optiflow','aniflow'].map(source)
@@ -63,6 +85,30 @@ try {
     // Four UTF-8 sample filenames, ASCII owner bytes and the uninitialized link.
     projection:{projects_tree:'ae0be2a1ff23e42951873d4ca6f8c59c369a3344',root_tree:'3e81a65c4dbac7439a804673e737bcb31787ee96'},
   }))
+  const ordinary = restore([])
+  assert.equal(ordinary.snapshot_matches,true)
+  assert.equal(ordinary.reports.length,4)
+  assert.equal(ordinary.retained_pinned_sources,undefined)
+  restore(['--restore-sources',join(mirrors,'new')],1)
+  restore(['--restore-sources',sources],1)
+  const mirror = join(mirrors,'flow.git')
+  const pin = repositories[0]
+  const next = git(mirror,'commit-tree',pin.source_tree,'-p',pin.source_commit,'-m','later tip')
+  git(mirror,'update-ref','refs/heads/main',next,pin.source_commit)
+  restore([],1) // Bundle is now stale.
+  git(mirror,'bundle','create',join(bundles,'flow.bundle'),'--branches','--tags')
+  const retained = restore(['--restore-sources',recovered],3)
+  assert.equal(retained.snapshot_matches,false)
+  assert.equal(retained.retained_pinned_sources,true)
+  assert.equal(retained.cleanup_authorized,false)
+  for (const repo of repositories) {
+    const root = join(recovered,repo.name)
+    assert.equal(git(root,'rev-parse','HEAD'),repo.source_commit)
+    assert.equal(git(root,'remote'),'')
+    assert.equal(git(root,'rev-parse','refs/heads/main'),repo.name === 'flow' ? next : repo.source_commit)
+    assert.equal(retained.reports.find(r => r.name === repo.name).pinned_checkout,repo.source_commit)
+  }
+  restore(['--restore-sources',recovered],1)
   const create = ['--create-candidate',candidate]
   const verify = ['--candidate-root',candidate]
   assert.equal(run([]).commits_created,0)
@@ -70,7 +116,7 @@ try {
   run([...create,...verify],/one new/)
   run(['--create-candidate',join(sources,'flow','nested')],/outside all Git/)
   assert.equal(existsSync(candidate),false)
-  const report = run(create)
+  const report = run(create,undefined,recovered)
   assert.equal(report.schema_version,'flow.layout-rehearsal/v2')
   assert.equal(report.commits_created,1)
   assert.equal(report.local_rehearsal_only,true)
