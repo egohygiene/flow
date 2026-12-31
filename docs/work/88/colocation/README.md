@@ -64,20 +64,58 @@ Pages settings, rules and integration configuration separately. Git does
 not retain those records. Keep permission-bearing credentials outside any
 inventory. Also preserve the exact Identity commit in a separate mirror.
 
-The following is an example recovery drill for one existing clean clone.
-Use new paths under a private directory, one per repository. Set `PIN`
-and `TREE` from the map. Repeat for each source before any cutover.
+### Verify four self-contained branch and tag bundles
+
+From a trusted Flow checkout with Git 2.39+, Node 20+ and Task v3, select
+a new location on private storage outside all four source trees. Allow
+space for four mirrors, their bundles and one temporary restore at a time.
+Use a private system temporary directory outside the mirrors. Confirm the
+four upstreams are still current before cloning. This example reads the
+network to create fresh mirrors. It never pushes to them.
 
 ```sh
-set -eu
-test ! -e "$BUNDLE" && test ! -e "$RESTORED" || exit 1
-git bundle create "$BUNDLE" --all
-git bundle verify "$BUNDLE"
-git clone --no-checkout "$BUNDLE" "$RESTORED"
-git -C "$RESTORED" fsck --full
-test "$(git -C "$RESTORED" rev-parse "$PIN^{tree}")" = "$TREE"
-git -C "$RESTORED" switch --detach "$PIN"
+(
+  set -eu
+  umask 077
+  base=$(mktemp -d "${PRIVATE_BACKUP_PARENT:?select private storage}/flow.XXXXXXXX")
+  printf 'Preserve this directory %s\n' "$base"
+  mkdir "$base/mirrors" "$base/bundles"
+  for name in flow renderflow optiflow aniflow
+  do
+    mirror="$base/mirrors/$name.git"
+    git clone --mirror "https://github.com/egohygiene/$name.git" "$mirror"
+    git -C "$mirror" bundle create "$base/bundles/$name.bundle" --branches --tags
+  done
+  task suite:restore:verify MIRROR_PARENT="$base/mirrors" BUNDLE_PARENT="$base/bundles"
+)
 ```
+
+To repeat the offline portion on the same immutable files, set `base` to
+the private directory printed above. Keep the JSON with the private backup.
+
+```sh
+node tools/colocation/restore.mjs --mirror-parent "$base/mirrors" --bundle-parent "$base/bundles"
+```
+
+The verifier initializes an empty bare repository for each restore. It
+checks bundle prerequisites without alternates, restores branches and tags
+only in scratch, runs a full object check and compares exact ref names and
+object IDs against the live local mirror. It requires the selected source
+commit and tree to survive on main and checks annotated tag targets. The
+scratch repository is removed after each attempt. The mirrors and bundles
+remain intact. The verifier never opens a working tree or contacts a remote.
+
+- Exit 0 means the restored branch and tag sets match the recorded snapshot.
+- Exit 3 from Node means the local restores passed but the dated inventory
+  differs. A new review branch or later main commit can cause this. Inspect
+  additions, movements and omissions against a fresh remote inventory.
+  Preserve both snapshots and reconcile drift before cleanup or cutover.
+- Other failures leave recovery unconfirmed. Repair the first failure and
+  repeat. Never infer success from an old report or a bundle's existence.
+
+The report omits local paths and ref names. It cannot prove upstream
+completeness, recover submodule contents or recover GitHub metadata.
+Preserve those separately and verify visibility and access independently.
 
 A working clone can omit upstream refs. Compare with the full mirror before
 relying on a bundle. If a source differs, stop and retain both histories.

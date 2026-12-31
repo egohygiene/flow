@@ -2,7 +2,8 @@
 
 **Phase B · preserve and rehearse.** The current writable sources are the
 four repositories below. Next, take fresh private mirrors, compare all branch
-and tag tips, and verify independent restores before any cleanup. Re-query
+and tag tips, and [verify independent restores](colocation/README.md#verify-four-self-contained-branch-and-tag-bundles)
+with `task suite:restore:verify` before any cleanup. Re-query
 open work and reconcile this review stack before choosing final import pins.
 The December 30, 2026 snapshot deliberately predates its own commit.
 
@@ -74,7 +75,9 @@ GitHub reads checked branch heads, issues, PRs, tags, release metadata, recent
 workflow failures and complete recursive trees. The [layout comparator](colocation/README.md)
 ran in isolated V8 on those entries. It matched 4,937 paths, 65,988,947
 logical bytes, 24 executables and one gitlink. The fourteen HEVC merges
-had zero observed Actions runs. The cloud workspace failed to start.
+had zero observed Actions runs. In isolated V8, 32 ref assertions passed
+and the ref comparator reproduced the four digests from 673 heads and
+three tag objects. The cloud workspace failed to start.
 No local mirror, bundle restore, Cargo build, native provider run, hosting
 transfer, publication or release was verified. The destination lookup
 returned 404, which leaves availability and transfer access unresolved.
