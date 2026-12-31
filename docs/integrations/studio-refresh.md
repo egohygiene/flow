@@ -71,6 +71,25 @@ task --silent suite:preview STUDIO_PRESET="$BASE/studio.json" \
   STUDIO_REFRESH_SHA256="$PIN"
 ```
 
+For a project folder containing `studio.json`, `work.json` and `refresh.json`,
+supply one directory. The reviewed refresh hash stays explicit. Use an
+absolute path to a trusted local binary through `FLOW_BIN` or leave it
+unset for the installed `flow` on PATH.
+
+```sh
+task suite:preview STUDIO_DIR="$BASE" STUDIO_REFRESH_SHA256="$PIN" \
+  STUDIO_PROFILE=storage STUDIO_TARGETS=listening,stream
+```
+
+An explicit file path overrides just its corresponding directory default.
+Without `STUDIO_DIR`, supply all three paths as above. Omit either optional
+selection variable to keep that field's existing packet or built-in default.
+The task passes each supplied value as a single argument. Flow's typed
+selector still checks the saved subset and the effective profile, records
+the origin of each field and refuses an incompatible combination.
+`task suite:preview:test` runs a disposable argument-recorder test on a
+POSIX host with Node and Task. It does not read a project.
+
 This is one entry point for the existing three typed documents. The
 preset owns installation and limits, work owns private inputs, and the
 packet owns the reviewed catalog and finite choices. Keep the operating
@@ -132,6 +151,16 @@ flow studio --preset "$BASE/studio.json" --work "$BASE/work.json" \
   --refresh "$NEXT" --expect-refresh-sha256 "$NEXT_PIN" \
   --previous-refresh "$PREVIOUS" --expect-previous-sha256 "$PREVIOUS_PIN" \
   --format json
+```
+
+The same comparison is available from the root task. Set both previous
+fields together. Here the next packet explicitly overrides the folder's
+refresh file.
+
+```sh
+task suite:preview STUDIO_DIR="$BASE" STUDIO_REFRESH="$NEXT" \
+  STUDIO_REFRESH_SHA256="$NEXT_PIN" STUDIO_PREVIOUS="$PREVIOUS" \
+  STUDIO_PREVIOUS_SHA256="$PREVIOUS_PIN"
 ```
 
 Both files need independent byte pins. The prior result must match its
