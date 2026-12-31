@@ -209,11 +209,23 @@ tasks:
     cmds:
       - cargo run --locked --bin flow -- project-cascade --preset "$PWD/examples/publishing/studio.json" --selection "$PWD/examples/publishing/work.json" --format json
 
+  suite:restore:verify:
+    desc: Restore four private local Git bundles into disposable repositories and compare their full ref sets
+    silent: true
+    requires:
+      vars: [MIRROR_PARENT, BUNDLE_PARENT]
+    env:
+      FLOW_MIRROR_PARENT: '{{.MIRROR_PARENT}}'
+      FLOW_BUNDLE_PARENT: '{{.BUNDLE_PARENT}}'
+    cmds:
+      - node tools/colocation/restore.mjs --mirror-parent "$FLOW_MIRROR_PARENT" --bundle-parent "$FLOW_BUNDLE_PARENT"
+
   suite:layout:test:
     desc: Test source projection and package boundaries using in-memory fixtures
     cmds:
       - node tools/colocation/test_boundaries.mjs
       - node tools/colocation/test_projection.mjs
+      - node tools/colocation/test_recovery.mjs
 
   suite:layout:check:
     desc: Rehearse pinned Git trees using local sibling clones
