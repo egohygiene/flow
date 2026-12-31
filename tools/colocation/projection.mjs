@@ -114,3 +114,27 @@ export function verifyTrees(projection, projects, root) {
     throw new Error('assembled Git trees differ from the reviewed layout')
   }
 }
+
+// Check the consumer-relative declaration before proposing a second,
+// root-relative registration. Do not edit the consumer or initialize it.
+export function identityOverlay(inventory, lock, declaration, registration, blob, tree) {
+  const proposal = inventory.identity_proposal
+  const link = inventory.repositories.find(r => r.name === 'optiflow').gitlinks[0]
+  const url = 'https://github.com/egohygiene/identity.git'
+  const path = 'projects/optiflow/identity'
+  if (proposal?.adoption_authorized !== false || !oid(blob) || !oid(tree) ||
+      proposal.registration_blob !== blob || proposal.root_tree !== tree ||
+      inventory.projection.root_tree === tree) throw new Error('unreviewed Identity overlay')
+  if (link?.path !== 'identity' || link.url !== url || !oid(link.source_commit) ||
+      lock.schema !== 'identity.consumer-lock/v1' || lock.consumer !== 'egohygiene/optiflow' ||
+      lock.repository !== 'egohygiene/identity' || lock.revision_kind !== 'git-commit' ||
+      lock.revision !== link.source_commit || lock.url !== url || lock.path !== link.path) {
+    throw new Error('consumer lock differs from Identity pin')
+  }
+  if (declaration !== '[submodule "identity"]\n\tpath = identity\n\turl = ' + url + '\n' ||
+      registration !== '[submodule "optiflow-identity"]\n\tpath = ' + path +
+        '\n\turl = ' + url + '\n\tupdate = none\n') {
+    throw new Error('unexpected Identity registration')
+  }
+  return {path:'.gitmodules',mode:'100644',type:'blob',sha:blob,size:registration.length}
+}

@@ -408,5 +408,10 @@
   "projection": {
     "projects_tree": "03cd54f557b3a0e837995d2fbcd049f4a420b562",
     "root_tree": "b7e7a9f06b36b9bc38f79dc9a27a15af5119381f"
+  },
+  "identity_proposal": {
+    "registration_blob": "c4d5847029d1471db5e12296a4a288382633ff75",
+    "root_tree": "3378f9152c4b1fd8a0de155523b77ad30bed871d",
+    "adoption_authorized": false
   }
 }

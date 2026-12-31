@@ -277,7 +277,7 @@ No root submodule registration was added. No source moved. This comparison
 covers path mapping and object identity. It cannot establish that a real
 Git client imported, checked out or built the proposed tree.
 
-In isolated V8, 19 boundary, 22 projection and 18 candidate assertions
+In isolated V8, 19 boundary, 32 projection and 18 candidate assertions
 passed with in-memory adapters. Run the native Node 20+ versions from the
 repository root.
 
@@ -412,6 +412,41 @@ repeatability. Check `cargo.compilers` for each lockfile. No sibling
 dependency, implicit network setup or change to a lockfile is required.
 A compiler version and frozen metadata alone cannot qualify a build.
 Use a second disposable copy for builds or further overlays.
+
+## Review the Identity registration
+
+Keep the pinned consumer-relative file under Optiflow. Git also needs
+a root declaration for discovery after import. The [proposed additional
+file](identity.gitmodules) is inert here. It maps only
+`projects/optiflow/identity` to the existing public origin, with automatic
+update disabled. It does not replace the existing lock or move the link.
+
+```sh
+task suite:layout:identity SUITE_PARENT="$SUITE_PARENT" CANDIDATE_ROOT="$CANDIDATE_ROOT"
+```
+
+Run after the mechanical check. The driver reads the pinned Optiflow
+consumer lock and nested declaration. It hashes one proposed file in
+scratch and compares the resulting Git tree with the inventory, including
+every preexisting entry. It verifies the working candidate separately.
+No file, commit or submodule appears in that checkout. Inspect
+`parity.identity_proposal` for the pin, tree and `applied=false`.
+
+| Object | Reviewed expectation |
+| --- | --- |
+| Additional root `.gitmodules` | `c4d5847029d1471db5e12296a4a288382633ff75` |
+| Tree with only that addition | `3378f9152c4b1fd8a0de155523b77ad30bed871d` |
+| Entries after addition | 4,948 including the original gitlink |
+
+This is evidence for [ADR-0022](../../../architecture/governance/proposals/ADR-0022-source-colocation.md).
+The Identity exception and final placement still need review. If adopted,
+use a separate commit after the unchanged import, refresh the expected IDs
+for new source pins and verify discovery in a clean clone. Check the root
+gitlink at `projects/optiflow/identity` against the component's lock.
+Keep validation and package checks relative to `projects/optiflow/`.
+Avoid a recursive suite checkout. Initializing the exact reviewed
+dependency and checking generated packages are separate steps. If the
+exception is declined, retain the baseline while reviewing an alternative.
 
 ## Exercise standalone builds
 

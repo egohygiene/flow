@@ -1,0 +1,4 @@
+[submodule "optiflow-identity"]
+	path = projects/optiflow/identity
+	url = https://github.com/egohygiene/identity.git
+	update = none
