@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {refs, refDigest, evaluate} from './recovery.mjs'
+import {refs, refDigest, evaluate, reviewHistory} from './recovery.mjs'
 
 const a = 'a'.repeat(40), b = 'b'.repeat(40), c = 'c'.repeat(40)
 const head = a + ' refs/heads/main\n'
@@ -34,4 +34,26 @@ for (const drift of [moved, extra, missing]) {
 for (const unsafe of [refs(other + tag), refs(head), refs(head + tag.replace(c, b))]) {
   assert.throws(() => inspect(unsafe, unsafe, unsafe))
 }
-console.log('Local recovery ref checks passed')
+const recovery = {branch_count:5,
+  non_default_disposition:{in_main_history:1,merged_pr_with_matching_head:1,other_matching_tree:1,distinct_tree:1},
+  retained_tips:{merged_pr_with_matching_head:[a],other_matching_tree:[b],distinct_tree:[c]}}
+const later = 'e'.repeat(40)
+const log = [later,a,b,c,''].join('\n')
+assert.deepEqual(reviewHistory(recovery,log),{expected:3,reachable:3,missing:[]})
+assert.deepEqual(reviewHistory(recovery,[later,b,''].join('\n')),{expected:3,reachable:1,missing:[a,c]})
+for (const invalid of ['',log.trimEnd(),'HEAD\n',log.replace(a,'0'.repeat(40)),log + '\n']) {
+  assert.throws(() => reviewHistory(recovery,invalid),/Git history/)
+}
+for (const change of [
+  r => delete r.retained_tips,
+  r => r.retained_tips.distinct_tree = [],
+  r => r.retained_tips.other_matching_tree = [a],
+  r => r.retained_tips.distinct_tree = ['bad'],
+  r => r.retained_tips.unknown = [later],
+  r => r.non_default_disposition.in_main_history--,
+]) {
+  const test = structuredClone(recovery)
+  change(test)
+  assert.throws(() => reviewHistory(test,log),/retained|disposition/)
+}
+console.log('Local recovery ref and retained history checks passed')

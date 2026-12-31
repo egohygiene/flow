@@ -49,6 +49,8 @@ offline and does not build or execute imported programs. Preserve
 merge and `clone/` is a fresh local clone using Git transport without
 alternates, hard links or a retained remote. Identity stays uninitialized.
 Inspect `restore.json`, `import.json`, `clone.json` and finally `summary.json`.
+Check [the 42 retained commits](history.md) under `reports[].retained_history`
+in the restore report, even if the pinned checkout succeeded.
 Only a complete run emits the summary. Check `snapshot_drift` for changes
 since the pinned inventory. New review branches are expected. A mismatch
 between the downloaded capture and its local restore stops the run.
@@ -347,8 +349,10 @@ toolchains in a later disposable checkout before adopting the layout.
 First verify the backups above and try the native smoke fixture. It makes
 four temporary local histories with a Unicode filename and an uninitialized
 gitlink. It tests backup and restore, drift, a stale bundle, a mismatched
-Identity checksum with unchanged refs, a later main tip, checkout creation from the restored pins, independent verification, refusal of an
-existing directory and detection of an edit. It uses no media or network.
+Identity checksum with unchanged refs, a lost archive commit with an
+equivalent tree, a later main tip, checkout creation from the restored
+pins, independent verification, refusal of an existing directory and
+detection of an edit. It uses no media or network.
 
 ```sh
 task suite:layout:test

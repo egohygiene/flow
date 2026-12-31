@@ -46,3 +46,37 @@ export function evaluate(repo, mirror, bundle, restored) {
   return {name:repo.name, main:head, pinned:repo.source_commit, branch_count:branches, tag_count:tags,
     refs_sha256:digest, snapshot_matches:matches, ref_review_required:!matches}
 }
+
+// git rev-list --branches --tags in the restored object store. A renamed
+// or advanced ref may still retain an older commit. An equal tree alone
+// cannot preserve its history.
+export function reviewHistory(recovery, history) {
+  const groups = ['merged_pr_with_matching_head','other_matching_tree','distinct_tree']
+  const oid = id => typeof id === 'string' && /^[0-9a-f]{40}$/.test(id) && !/^0+$/.test(id)
+  const expected = new Set()
+  const counts = recovery.non_default_disposition
+  const pins = recovery.retained_tips
+  if (!pins || Object.keys(pins).length !== groups.length ||
+      !Number.isSafeInteger(counts?.in_main_history) || counts.in_main_history < 0) {
+    throw new Error('missing retained history inventory')
+  }
+  for (const group of groups) {
+    const list = pins[group]
+    if (!Array.isArray(list) || list.length !== counts[group]) {
+      throw new Error('retained history count changed')
+    }
+    for (const id of list) {
+      if (!oid(id) || expected.has(id)) throw new Error('invalid or duplicate retained tip')
+      expected.add(id)
+    }
+  }
+  if (expected.size + counts.in_main_history + 1 !== recovery.branch_count) {
+    throw new Error('incomplete branch disposition')
+  }
+  if (typeof history !== 'string' || !history.endsWith('\n')) throw new Error('incomplete Git history')
+  const commits = history.slice(0,-1).split('\n')
+  if (!commits.every(oid)) throw new Error('invalid Git history')
+  const reachable = new Set(commits)
+  const missing = [...expected].filter(id => !reachable.has(id))
+  return {expected:expected.size, reachable:expected.size - missing.length, missing}
+}
