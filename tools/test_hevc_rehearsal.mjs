@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {candidate, exportMetrics, selectedControl, checkPackTools, checkExport, checkPreview, checkProbe, checkProbePreview, document, fixture, request, resolvePlan} from "./hevc_contract.mjs";
+import {candidate, checkRehearsal, exportMetrics, selectedControl, checkPackTools, checkExport, checkPreview, checkProbe, checkProbePreview, document, fixture, request, resolvePlan} from "./hevc_contract.mjs";
 
 const audio = "inputs/landscape-motion.mp4", silent = "negatives/video-only.mp4";
 const sha = "a".repeat(64);
@@ -276,5 +276,47 @@ test("record measured size increases honestly and keep elapsed time bounded", ()
   assert.equal(exportMetrics(400, 220, 0).bytes_saved, 180);
   for (const bad of [[0,1,1],[1,-1,1],[1,9*1024*1024,1],[1,1,-1],[1,1,Infinity]]) {
     assert.throws(() => exportMetrics(...bad));
+  }
+});
+
+test("bind the candidate receipt to one selected build and checked preset", () => {
+  const pins = {flow:sha, renderflow:"b".repeat(64), "optiflow-bench":"c".repeat(64)};
+  for (const route of ["software","macos-nv12","macos-p010le"]) {
+    const control = route === "software" ? {crf:23} : {quality:72};
+    const preset = {...request(route,"in","out").steps[0].preset, ...control};
+    const ready = {schema_version:"flow.hevc-export-rehearsal/v2", status:"complete",
+      preset, manifest_sha256:sha, program_sha256:pins, inputs_unchanged:true, uploaded:false,
+      release_qualified:false, probe_approval_refused_for_export:true, temporary_exports:2,
+      probe:{report:{preset,status:"ready",fallback:"none"},provider_sha256:pins.renderflow},
+      cases:[audio,silent].map(fixture => ({fixture,stale_approval_refused:true,existing_output_preserved:true}))};
+    const check = (report,exit = 0) => checkRehearsal(report,exit,route,control,pins);
+    assert.equal(check(ready),ready);
+    for (const mutate of [
+      x => x.program_sha256.flow = "d".repeat(64),
+      x => x.program_sha256["optiflow-bench"] = "e".repeat(64),
+      x => x.probe.provider_sha256 = "f".repeat(64),
+      x => x.preset.version++,
+      x => x.probe.report.fallback = "software",
+      x => x.release_qualified = true,
+      x => x.uploaded = true,
+      x => x.cases.reverse(),
+      x => x.cases[1].existing_output_preserved = false,
+      x => x.probe_approval_refused_for_export = false,
+      x => x.inputs_unchanged = false,
+    ]) {
+      const changed = structuredClone(ready);
+      mutate(changed);
+      assert.throws(() => check(changed));
+    }
+    const unavailable = structuredClone(ready);
+    Object.assign(unavailable, {status:"unavailable",temporary_exports:0,cases:[]});
+    delete unavailable.probe_approval_refused_for_export;
+    Object.assign(unavailable.probe.report,{status:"unavailable",reason:"initialization_failed"});
+    assert.equal(check(unavailable,4),unavailable);
+    assert.throws(() => check(unavailable));
+    assert.throws(() => check(ready,4));
+    assert.throws(() => check({...unavailable,temporary_exports:1},4));
+    unavailable.probe.report.reason = "";
+    assert.throws(() => check(unavailable,4));
   }
 });

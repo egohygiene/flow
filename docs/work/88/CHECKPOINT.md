@@ -57,7 +57,9 @@ annotated tag object itself. The peeled commit is recorded independently.
   machine-specific state. Stop for review if any appear in tracked sources.
 - **E · Entry point.** Prove all four independent builds, standalone CLIs
   and one root selection. Use [the standalone build task](colocation/README.md#exercise-standalone-builds)
-  for trusted code and cached dependencies. Extend typed profiles and record effective native
+  for trusted code and cached dependencies. Rehearse [one HEVC route](../192/README.md#rehearse-a-single-checkout-candidate)
+  with the checked-out tools on generated clips. Extend typed profiles
+  and record effective native
   settings and their origins. Keep private inputs outside the checkout.
 - **F–G · Hosting.** Verify name availability, team and app access, visibility,
   remotes, package URLs, tag namespaces, release assets, workflow permissions,
@@ -89,6 +91,9 @@ three tag objects. In-memory checks passed 19 package and compiler,
 three success and seven refusal paths for the checkout driver. The cloud
 workspace failed to start. Another 21 in-memory assertions checked the
 standalone build commands, CLI help and detection of source or tool drift.
-No local mirror, bundle restore, Cargo build, native provider run, hosting
+The HEVC contract tests passed 326 assertions in V8. Nine simulated
+build-driver scenarios covered the standalone run, software, two hardware
+refusals and five invalid inputs or changed results. These checks used
+simulated processes. No local mirror, bundle restore, Cargo build, native provider run, hosting
 transfer, publication or release was verified. The destination lookup
 returned 404, which leaves availability and transfer access unresolved.
