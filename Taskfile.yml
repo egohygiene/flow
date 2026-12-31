@@ -226,6 +226,7 @@ tasks:
       - node tools/colocation/test_boundaries.mjs
       - node tools/colocation/test_projection.mjs
       - node tools/colocation/test_candidate.mjs
+      - node tools/colocation/test_standalone.mjs
       - node tools/colocation/test_recovery.mjs
 
   suite:layout:check:
@@ -274,6 +275,17 @@ tasks:
       FLOW_CANDIDATE_ROOT: '{{.CANDIDATE_ROOT}}'
     cmds:
       - node tools/colocation/rehearse.mjs --source-parent "$SOURCE_PARENT" --candidate-root "$FLOW_CANDIDATE_ROOT"
+
+  suite:layout:build:
+    desc: Build four trusted local CLIs with frozen dependencies and check their help independently
+    silent: true
+    requires:
+      vars: [SUITE_PARENT, CANDIDATE_ROOT]
+    env:
+      SOURCE_PARENT: '{{.SUITE_PARENT}}'
+      FLOW_CANDIDATE_ROOT: '{{.CANDIDATE_ROOT}}'
+    cmds:
+      - node tools/colocation/build.mjs --source-parent "$SOURCE_PARENT" --candidate-root "$FLOW_CANDIDATE_ROOT"
 
   suite:preview:
     desc: Preview a reviewed Studio configuration using the installed Flow CLI

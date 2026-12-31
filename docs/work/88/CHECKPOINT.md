@@ -56,7 +56,8 @@ annotated tag object itself. The peeled commit is recorded independently.
   Exclude untracked files, caches, generated build outputs, secrets and
   machine-specific state. Stop for review if any appear in tracked sources.
 - **E · Entry point.** Prove all four independent builds, standalone CLIs
-  and one root selection. Extend typed profiles and record effective native
+  and one root selection. Use [the standalone build task](colocation/README.md#exercise-standalone-builds)
+  for trusted code and cached dependencies. Extend typed profiles and record effective native
   settings and their origins. Keep private inputs outside the checkout.
 - **F–G · Hosting.** Verify name availability, team and app access, visibility,
   remotes, package URLs, tag namespaces, release assets, workflow permissions,
@@ -86,7 +87,8 @@ and the ref comparator reproduced the four digests from 673 heads and
 three tag objects. In-memory checks passed 19 package and compiler,
 17 projection and 18 candidate assertions. A simulated Git adapter exercised
 three success and seven refusal paths for the checkout driver. The cloud
-workspace failed to start.
+workspace failed to start. Another 21 in-memory assertions checked the
+standalone build commands, CLI help and detection of source or tool drift.
 No local mirror, bundle restore, Cargo build, native provider run, hosting
 transfer, publication or release was verified. The destination lookup
 returned 404, which leaves availability and transfer access unresolved.
