@@ -38,7 +38,9 @@ annotated tag object itself. The peeled commit is recorded independently.
   and 11 more matched merged PR heads. Recheck these before cleanup. Keep
   25 other history tips with equivalent trees and six distinct trees for
   separate review. Preserve Identity's pinned commit separately. Back up
-  GitHub issues, comments, PR references, releases and assets independently.
+  GitHub issues, comments, PR references and releases independently.
+  [Preserve and recheck the six release files](colocation/README.md#preserve-release-files-separately)
+  independently of the source mirrors. Download verification remains open.
   A branch count or checksum cannot restore any files.
 - **C · Architecture.** Review [ADR-0022](../../architecture/governance/proposals/ADR-0022-source-colocation.md)
   and the Identity gitlink exception. ADR-0004 still governs active work.
