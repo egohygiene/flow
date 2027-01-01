@@ -195,10 +195,15 @@ try {
   const index = (...args) => execFileSync('git',args,{...exec,cwd:independent,
     env:{...env,GIT_ALTERNATE_OBJECT_DIRECTORIES:stores}}).trimEnd()
   index('read-tree',pin.source_tree)
+  // --prefix enables merge mode. Keep these reads index-only because
+  // the independent repository is bare. The initial plain read needs no -i.
   for (const repo of repositories.slice(1)) {
-    index('read-tree','--prefix=' + repo.destination + '/',repo.source_tree)
+    index('read-tree','-i','--prefix=' + repo.destination + '/',repo.source_tree)
   }
   const tree = index('write-tree')
+  for (const repo of repositories.slice(1)) {
+    assert.equal(index('rev-parse','--verify',tree + ':' + repo.destination),repo.source_tree)
+  }
   const projection = {root_tree:tree,projects_tree:index('rev-parse',tree + ':projects')}
   writeFileSync(inventoryFile,JSON.stringify({
     schema_version:'flow.source-preservation/v1',transfer_authorized:false,repositories,projection,
